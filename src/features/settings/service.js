@@ -69,6 +69,20 @@ export function normalizeReasoningEffort(value, fallback = 'off') {
   return 'off'
 }
 
+export const PHONETIC_MODES = [
+  { id: 'ipa', label: '国际音标', desc: '经典', detail: '仅展示英 / 美国际音标（IPA），保持简洁紧凑' },
+  { id: 'both', label: '双显', desc: '音标 + 拼读', detail: '同时展示国际音标与通俗拼读（英美读法相同时自动合并），无声认读并逐步熟悉音标' },
+  { id: 'respelling', label: '通俗拼读', desc: '零门槛', detail: '按汉语拼音习惯分音节与大写重音标示读法（如 e-KA-me-deit），不懂音标也能直接读准' },
+]
+
+export function normalizePhoneticMode(value, fallback = 'ipa') {
+  const id = String(value || '').trim().toLowerCase()
+  if (PHONETIC_MODES.some((item) => item.id === id)) return id
+  const fb = String(fallback || '').trim().toLowerCase()
+  if (PHONETIC_MODES.some((item) => item.id === fb)) return fb
+  return 'ipa'
+}
+
 export const DEFAULT_SETTINGS = {
   confetti: true,
   topicId: 'ai',
@@ -79,6 +93,7 @@ export const DEFAULT_SETTINGS = {
   reportLevel: 'B1',
   fsrsRetention: 0.9,
   reasoningEffort: 'off',
+  phoneticMode: 'ipa',
 }
 
 export const MAX_BANK_RETRIES = 5
@@ -137,6 +152,7 @@ export function normalizeSettings(raw, fallbackLevel) {
     reportLevel: normalizeReportLevel(source.reportLevel, fallbackLevel || DEFAULT_SETTINGS.reportLevel),
     fsrsRetention: normalizeFsrsRetention(source.fsrsRetention, DEFAULT_SETTINGS.fsrsRetention),
     reasoningEffort: normalizeReasoningEffort(source.reasoningEffort, DEFAULT_SETTINGS.reasoningEffort),
+    phoneticMode: normalizePhoneticMode(source.phoneticMode, DEFAULT_SETTINGS.phoneticMode),
   }
 }
 
@@ -167,6 +183,7 @@ export function createSettingsService({ dir, conf }) {
       levels: REPORT_LEVELS,
       retentions: FSRS_RETENTIONS,
       reasoningEfforts: REASONING_EFFORTS,
+      phoneticModes: PHONETIC_MODES,
     }
   }
 
@@ -188,6 +205,9 @@ export function createSettingsService({ dir, conf }) {
     }
     if (body.reasoningEffort !== undefined) {
       next.reasoningEffort = normalizeReasoningEffort(body.reasoningEffort, next.reasoningEffort)
+    }
+    if (body.phoneticMode !== undefined) {
+      next.phoneticMode = normalizePhoneticMode(body.phoneticMode, next.phoneticMode)
     }
     if (Array.isArray(body.customTopics)) next.customTopics = normalizeCustomTopics(body.customTopics)
     if (typeof body.topicId === 'string' && body.topicId) {

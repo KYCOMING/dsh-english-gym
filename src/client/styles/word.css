@@ -102,11 +102,14 @@
 .eg-word .eg-fb-ref {
   margin-top: 8px; padding: 0; background: transparent; font-family: var(--eg-en); font-size: 24px; font-weight: 600; text-align: center;
 }
-.eg-phonetics {
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin-top: 10px;
+.eg-phonetics-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px;
 }
-.eg-fb-ref + .eg-phonetics {
+.eg-fb-ref + .eg-phonetics-wrap {
   margin-top: 4px;
+}
+.eg-phonetics {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;
 }
 .eg-phonetic {
   display: inline-flex; align-items: center; gap: 5px; color: var(--eg-ink-2);
@@ -116,9 +119,120 @@
   background: var(--eg-bg-2); border: 1px solid var(--eg-line);
   color: var(--eg-ink-2); font: 600 10.5px/1.25 var(--eg-font);
 }
+.eg-phonetic-tag.is-respell {
+  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg-2));
+  border-color: color-mix(in srgb, var(--eg-accent) 24%, var(--eg-line));
+  color: var(--eg-ink);
+}
 .eg-phonetic-ipa {
   font-family: var(--eg-ipa); font-size: 13.5px; line-height: 1.4; letter-spacing: .01em;
   color: var(--eg-ink-2); user-select: text;
+}
+.eg-respell-word {
+  font-family: var(--eg-font); font-size: 13.5px; line-height: 1.4; letter-spacing: .015em;
+  color: var(--eg-ink-2); user-select: text;
+}
+.eg-respell-syl.is-stress {
+  color: var(--eg-ink); font-weight: 700;
+}
+.eg-respell-sep {
+  opacity: .45; margin: 0 .5px;
+}
+.eg-phonetic-tools {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.eg-phonetic-toggle,
+.eg-phonetic-help {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 20px; padding: 0 7px; border-radius: 999px;
+  background: transparent; border: 1px solid var(--eg-line);
+  color: var(--eg-ink-2); font: 500 11px/1 var(--eg-font); cursor: pointer;
+  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;
+}
+.eg-phonetic-help {
+  width: 20px; padding: 0; font-weight: 650;
+}
+.eg-phonetic-toggle:hover,
+.eg-phonetic-help:hover,
+.eg-phonetic-help.active {
+  background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink);
+}
+.eg-phonetic-toggle:focus-visible,
+.eg-phonetic-help:focus-visible {
+  outline: 2px solid var(--eg-accent); outline-offset: 1px;
+}
+.eg-respell-guide {
+  width: 100%; max-width: 440px; margin: 6px auto 0; padding: 10px 14px;
+  border-radius: 10px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);
+  text-align: left; animation: eg-view-in .16s var(--eg-ease) both;
+}
+.eg-respell-guide-head {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  padding: 0 24px 7px; margin-bottom: 8px; border-bottom: 1px solid var(--eg-line);
+  font-size: 11.5px; color: var(--eg-ink-2); text-align: center;
+}
+.eg-respell-guide-head strong { color: var(--eg-ink); font-weight: 700; }
+.eg-respell-guide-head code {
+  padding: 0 4px; border-radius: 4px; background: var(--eg-bg); border: 1px solid var(--eg-line);
+  font: 600 11px/1.3 var(--eg-font); color: var(--eg-ink);
+}
+.eg-respell-guide-close {
+  appearance: none; -webkit-appearance: none; position: absolute; right: 0; top: -1px;
+  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;
+  color: var(--eg-ink-2); font-size: 14px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.eg-respell-guide-close:hover { background: var(--eg-bg-3); color: var(--eg-ink); }
+.eg-respell-search-wrap {
+  position: relative; margin-bottom: 8px;
+}
+.eg-respell-search {
+  width: 100%; height: 28px; padding: 0 26px 0 9px;
+  border: 1px solid var(--eg-line); border-radius: 7px;
+  background: var(--eg-bg); color: var(--eg-ink);
+  font: 400 11.5px/1 var(--eg-font); outline: none;
+  transition: border-color var(--eg-dur) ease, box-shadow var(--eg-dur) ease;
+}
+.eg-respell-search::placeholder { color: var(--eg-ink-2); opacity: .75; }
+.eg-respell-search:focus {
+  border-color: var(--eg-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--eg-accent) 16%, transparent);
+}
+.eg-respell-search-clear {
+  appearance: none; -webkit-appearance: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;
+  color: var(--eg-ink-2); font-size: 13px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.eg-respell-search-clear:hover { background: var(--eg-bg-3); color: var(--eg-ink); }
+.eg-respell-guide-body {
+  max-height: 208px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+}
+.eg-respell-guide-group + .eg-respell-guide-group {
+  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--eg-line);
+}
+.eg-respell-guide-group-title {
+  margin-bottom: 6px; font: 600 11px/1.2 var(--eg-font); color: var(--eg-ink-2); text-align: center;
+}
+.eg-respell-guide-empty {
+  padding: 12px 0; font-size: 11.5px; color: var(--eg-ink-2); text-align: center;
+}
+.eg-respell-guide-grid {
+  width: fit-content; max-width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 5px 22px;
+}
+@container (max-width: 310px) {
+  .eg-respell-guide-grid { grid-template-columns: minmax(0, auto); }
+}
+.eg-respell-guide-item {
+  display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 1.45;
+}
+.eg-respell-guide-code {
+  flex: 0 0 auto; min-width: 44px; font-weight: 700; color: var(--eg-ink); font-family: var(--eg-font);
+}
+.eg-respell-guide-note {
+  min-width: 0; color: var(--eg-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .eg-word .eg-eg {
   width: 100%; max-width: 480px; margin: 12px auto 0; padding: 10px 15px;

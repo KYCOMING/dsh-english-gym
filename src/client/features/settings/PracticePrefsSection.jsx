@@ -4,9 +4,12 @@ export function PracticePrefsSection({
   settings,
   reasoningEfforts,
   activeReasoningEffort,
+  phoneticModes,
+  activePhoneticMode,
   onSave,
   onSetRetries,
   onChooseReasoningEffort,
+  onChoosePhoneticMode,
 }) {
   const effortOptions = Array.isArray(reasoningEfforts) ? reasoningEfforts : []
   const selectableEfforts = effortOptions.filter((item) => item.id !== 'off')
@@ -14,6 +17,14 @@ export function PracticePrefsSection({
   const thinkingOn = currentEffort !== 'off'
   const lastEnabledRef = useRef('low')
   const [hoverEffort, setHoverEffort] = useState(null)
+  const phoneticOptions = Array.isArray(phoneticModes) ? phoneticModes : []
+  const currentPhoneticMode = activePhoneticMode || 'ipa'
+  const [hoverPhonetic, setHoverPhonetic] = useState(null)
+  const activePhoneticObj =
+    phoneticOptions.find((item) => item.id === currentPhoneticMode) || phoneticOptions[0] || null
+  const shownPhoneticObj =
+    (hoverPhonetic ? phoneticOptions.find((item) => item.id === hoverPhonetic) : null) || activePhoneticObj
+  const previewMode = (shownPhoneticObj && shownPhoneticObj.id) || currentPhoneticMode
 
   useEffect(() => {
     if (currentEffort && currentEffort !== 'off') {
@@ -47,6 +58,49 @@ export function PracticePrefsSection({
               onClick={() => onSave({ confetti: !settings.confetti }, false)}
             />
           </div>
+        </div>
+        <div className="eg-setting-row">
+          <div className="eg-setting-info">
+            <div className="eg-setting-title">发音标注</div>
+            <div className="eg-setting-desc">
+              控制单词拼写反馈中的读音展示方式（静音工作场景推荐开启通俗拼读）。
+            </div>
+          </div>
+          <div className="eg-phonetic-mode-list" onMouseLeave={() => setHoverPhonetic(null)}>
+            {phoneticOptions.map((item) => {
+              const isActive = item.id === currentPhoneticMode
+              return (
+                <button
+                  type="button"
+                  key={item.id}
+                  className={'eg-effort-btn' + (isActive ? ' active' : '')}
+                  aria-pressed={isActive ? 'true' : 'false'}
+                  title={item.label + (item.desc ? ' · ' + item.desc : '')}
+                  onMouseEnter={() => setHoverPhonetic(item.id)}
+                  onFocus={() => setHoverPhonetic(item.id)}
+                  onBlur={() => setHoverPhonetic((prev) => (prev === item.id ? null : prev))}
+                  onClick={() => onChoosePhoneticMode && onChoosePhoneticMode(item.id)}
+                >
+                  <span className="eg-effort-label">{item.label}</span>
+                  {item.desc ? <span className="eg-effort-desc">{item.desc}</span> : null}
+                </button>
+              )
+            })}
+          </div>
+          <div className="eg-phonetic-preview" aria-label="发音标注示例">
+            <span className="eg-phonetic-preview-word">accommodate</span>
+            {previewMode === 'ipa' || previewMode === 'both' ? (
+              <span className="eg-phonetic-preview-ipa">/əˈkɑməˌdeɪt/</span>
+            ) : null}
+            {previewMode === 'respelling' || previewMode === 'both' ? (
+              <span className="eg-phonetic-preview-respell">
+                e-<strong>KA</strong>-me-deit
+              </span>
+            ) : null}
+          </div>
+          {shownPhoneticObj && shownPhoneticObj.detail ? (
+            <div className="eg-effort-detail eg-phonetic-detail">{shownPhoneticObj.detail}</div>
+          ) : null}
         </div>
         <div className="eg-setting-row">
           <div className="eg-setting-head">

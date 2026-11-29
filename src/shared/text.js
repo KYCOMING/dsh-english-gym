@@ -91,6 +91,7 @@ export function normalizePhonetic(value) {
   const raw = String(value == null ? '' : value)
     .trim()
     .replace(/^[/[\]\s]+|[/[\]\s]+$/g, '')
+    .replace(/\u03b5/g, '\u025b')
     .replace(/\u0279/g, 'r')
     .replace(/\u026b/g, 'l')
     .replace(/\u0261/g, 'g')

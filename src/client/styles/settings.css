@@ -73,8 +73,33 @@
 .eg-effort-list {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
 }
+.eg-phonetic-mode-list {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px;
+}
 @container (max-width: 279px) {
   .eg-effort-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eg-phonetic-mode-list { grid-template-columns: 1fr; }
+}
+.eg-phonetic-preview {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+  margin-top: 9px; margin-bottom: 6px; padding: 7px 10px;
+  border-radius: 8px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);
+  font-size: var(--eg-fs-xs); color: var(--eg-ink-2); text-align: center;
+}
+.eg-phonetic-preview-word {
+  font-family: var(--eg-en); font-weight: 600; color: var(--eg-ink);
+}
+.eg-phonetic-preview-ipa {
+  font-family: var(--eg-ipa); color: var(--eg-ink-2);
+}
+.eg-phonetic-preview-respell {
+  font-family: var(--eg-font); color: var(--eg-ink-2); letter-spacing: .015em;
+}
+.eg-phonetic-preview-respell strong {
+  color: var(--eg-ink); font-weight: 700;
+}
+.eg-phonetic-detail {
+  text-align: center;
 }
 .eg-effort-btn {
   appearance: none; -webkit-appearance: none;

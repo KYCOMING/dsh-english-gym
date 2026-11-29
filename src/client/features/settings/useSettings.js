@@ -29,6 +29,12 @@ export const FALLBACK_REASONING_EFFORTS = [
   { id: 'auto', label: '跟随', desc: '默认', detail: '不覆盖思考强度，跟随 DSH 当前默认模型的思考设置' },
 ]
 
+export const FALLBACK_PHONETIC_MODES = [
+  { id: 'ipa', label: '国际音标', desc: '经典', detail: '仅展示英 / 美国际音标（IPA），保持简洁紧凑' },
+  { id: 'both', label: '双显', desc: '音标 + 拼读', detail: '同时展示国际音标与通俗拼读（英美读法相同时自动合并），无声认读并逐步熟悉音标' },
+  { id: 'respelling', label: '通俗拼读', desc: '零门槛', detail: '按汉语拼音习惯分音节与大写重音标示读法（如 e-KA-me-deit），不懂音标也能直接读准' },
+]
+
 export function shortBankName(name) {
   return String(name || '').replace(/^内置\s*·\s*/, '')
 }
@@ -93,7 +99,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
 
       // Optimistically apply scalar and customTopics removals immediately so controls never flash disabled.
       const scalarPatch = {}
-      for (const key of ['confetti', 'sessionLink', 'bankLink', 'bankRetries', 'reportLevel', 'topicId', 'fsrsRetention', 'reasoningEffort']) {
+      for (const key of ['confetti', 'sessionLink', 'bankLink', 'bankRetries', 'reportLevel', 'topicId', 'fsrsRetention', 'reasoningEffort', 'phoneticMode']) {
         if (optimisticPatch && optimisticPatch[key] !== undefined) scalarPatch[key] = optimisticPatch[key]
       }
       const hasOptimisticTopics = Boolean(optimisticPatch && Array.isArray(optimisticPatch.customTopics))
@@ -180,11 +186,20 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     const fb = FALLBACK_REASONING_EFFORTS.find((f) => f.id === item.id)
     return item.detail || !fb ? item : { ...item, detail: fb.detail }
   })
+  const phoneticModes = (
+    data && Array.isArray(data.phoneticModes) && data.phoneticModes.length
+      ? data.phoneticModes
+      : FALLBACK_PHONETIC_MODES
+  ).map((item) => {
+    const fb = FALLBACK_PHONETIC_MODES.find((f) => f.id === item.id)
+    return item.detail || !fb ? item : { ...item, detail: fb.detail }
+  })
   const customTopics = settings.customTopics || []
   const activeId = settings.topicId
   const activeLevel = settings.reportLevel || 'B1'
   const activeRetention = Number.isFinite(Number(settings.fsrsRetention)) ? Number(settings.fsrsRetention) : 0.9
   const activeReasoningEffort = settings.reasoningEffort || 'off'
+  const activePhoneticMode = (shared.settings && shared.settings.phoneticMode) || settings.phoneticMode || 'ipa'
 
   const chooseDirection = (id) => {
     if (id === activeId) return
@@ -204,6 +219,11 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
   const chooseReasoningEffort = (value) => {
     if (!value || value === activeReasoningEffort) return
     save({ reasoningEffort: value }, false)
+  }
+
+  const choosePhoneticMode = (value) => {
+    if (!value || value === activePhoneticMode) return
+    save({ phoneticMode: value }, false)
   }
 
   const addCustom = (rawLabel) => {
@@ -327,11 +347,13 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     levels,
     retentions,
     reasoningEfforts,
+    phoneticModes,
     customTopics,
     activeId,
     activeLevel,
     activeRetention,
     activeReasoningEffort,
+    activePhoneticMode,
     banks,
     activeBankId,
     builtinBanks,
@@ -344,6 +366,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     chooseReportLevel,
     chooseRetention,
     chooseReasoningEffort,
+    choosePhoneticMode,
     addCustom,
     removeCustom,
     setRetries,

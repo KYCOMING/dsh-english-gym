@@ -59,7 +59,7 @@ var phrase_default = '/* ===== drill ===== */\n.eg-cap { color: var(--eg-ink-2);
 var report_default = '/* ===== report ===== */\n.eg-report { position: relative; text-align: left; width: 100%; }\n.eg-report .r-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.eg-rtitle {\n  font-family: var(--eg-en); font-size: 22px; line-height: 1.32; font-weight: 700;\n  letter-spacing: -.01em; margin: 0; overflow-wrap: break-word; min-width: 0; text-align: left; color: var(--eg-ink);\n}\n.eg-rmeta-row {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;\n  margin-top: 9px;\n}\n.eg-rmeta-left {\n  display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0;\n}\n.eg-rmeta {\n  display: inline-flex; align-items: center; gap: 6px;\n  padding: 3px 10px; border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;\n}\n.eg-renrich-pill {\n  display: inline-flex; align-items: center; gap: 5px;\n  padding: 3px 9px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 24%, transparent);\n  color: var(--eg-accent-ink); font-size: 11.5px; font-weight: 600; line-height: 1.3;\n}\n.eg-renrich-pill .eg-spin { width: 10px; height: 10px; border-width: 1.5px; }\n.eg-rrefresh {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px;\n  height: 26px; padding: 0 10px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .14s ease;\n}\n.eg-rrefresh:hover:not(:disabled) { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-rrefresh:active:not(:disabled) { transform: scale(.96); }\n.eg-rrefresh:disabled { opacity: .48; cursor: not-allowed; }\n.eg-rrefresh:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rnotice {\n  margin: 12px 0 0; padding: 8px 12px;\n  display: flex; align-items: center; justify-content: space-between; gap: 10px;\n  border: 1px solid color-mix(in srgb, var(--eg-warn) 35%, var(--eg-line)); border-radius: 9px;\n  background: color-mix(in srgb, var(--eg-warn) 8%, var(--eg-bg-2));\n  color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5;\n}\n.eg-rnotice-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }\n.eg-rnotice.is-err {\n  border-color: color-mix(in srgb, var(--eg-bad) 32%, var(--eg-line));\n  background: color-mix(in srgb, var(--eg-bad) 7%, var(--eg-bg-2));\n  color: var(--eg-bad);\n}\n.eg-rsum {\n  margin: 14px 0 0; padding: 11px 14px;\n  border: 1px solid var(--eg-line); border-left: 3px solid var(--eg-accent); border-radius: 10px;\n  background: var(--eg-bg-2); color: var(--eg-ink-2);\n  font-family: var(--eg-font); font-size: var(--eg-fs-sm); line-height: 1.65; text-align: left;\n}\n.eg-rp {\n  margin: 15px 0 0; width: 100%;\n  font-family: var(--eg-en); font-size: 15.5px; line-height: 1.78; color: var(--eg-ink); text-align: left;\n}\n.eg-rword {\n  display: inline;\n  padding: 0 3px;\n  border-radius: 4px;\n  background: var(--eg-hl-bg);\n  color: inherit;\n  border-bottom: 1.5px dotted var(--eg-hl-line);\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease;\n}\n.eg-rword:hover,\n.eg-rword.is-active {\n  background: var(--eg-hl-bg-active);\n  border-bottom-style: solid;\n  border-bottom-color: var(--eg-warn);\n}\n.eg-rword:focus-visible {\n  outline: 2px solid var(--eg-accent);\n  outline-offset: 1px;\n}\n/* ----- progressive translation: sentence → slot under the paragraph ----- */\n.eg-rsent {\n  border-radius: 4px;\n  -webkit-box-decoration-break: clone;\n  box-decoration-break: clone;\n  transition: background var(--eg-dur) ease;\n}\n.eg-rsent.can-reveal { cursor: pointer; }\n.eg-rsent.can-reveal:hover:not(:has(.eg-rword:hover)) { background: var(--eg-bg-2); }\n.eg-rsent.is-open { background: color-mix(in srgb, var(--eg-accent) 7%, transparent); }\n.eg-rsent.is-open:hover:not(:has(.eg-rword:hover)) { background: color-mix(in srgb, var(--eg-accent) 12%, transparent); }\n.eg-rsent:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rslash {\n  margin: 0 1px 0 4px;\n  color: var(--eg-accent-ink);\n  font-family: var(--eg-font);\n  font-weight: 600;\n  font-size: .86em;\n  opacity: .62;\n  user-select: none;\n  pointer-events: none;\n}\n.eg-rcore {\n  font-weight: 650;\n  text-decoration: underline;\n  text-decoration-color: color-mix(in srgb, var(--eg-accent) 44%, transparent);\n  text-decoration-thickness: 1.5px;\n  text-underline-offset: 3px;\n}\n.eg-rword.is-core { font-weight: 650; }\n.eg-rsent-n {\n  margin-left: 2px;\n  font: 700 9.5px/1 var(--eg-font);\n  color: var(--eg-accent-ink);\n  font-variant-numeric: tabular-nums;\n}\n.eg-rgist-btn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center;\n  height: 19px; margin-left: 7px; padding: 0 7px; vertical-align: 2px;\n  border-radius: 999px; border: 1px solid var(--eg-line); background: transparent;\n  color: var(--eg-ink-2); font: 600 10.5px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rgist-btn:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-rgist-btn[aria-expanded="true"] {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rgist-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rslot {\n  margin: 8px 0 0; padding: 8px 8px 8px 10px;\n  display: flex; flex-direction: column; gap: 6px;\n  border: 1px solid var(--eg-line); border-radius: 10px; background: var(--eg-bg-2);\n  animation: eg-rslot-in .18s var(--eg-ease) both;\n}\n.eg-rslot-row {\n  display: flex; align-items: flex-start; gap: 8px;\n  font: 500 var(--eg-fs-sm)/1.6 var(--eg-font); color: var(--eg-ink); text-align: left;\n  animation: eg-rslot-in .18s var(--eg-ease) both;\n}\n@keyframes eg-rslot-in {\n  from { opacity: 0; transform: translateY(-3px); }\n  to { opacity: 1; transform: none; }\n}\n.eg-rslot-tag {\n  flex: 0 0 auto; min-width: 20px; height: 18px; margin-top: 2px; padding: 0 5px; box-sizing: border-box;\n  display: inline-flex; align-items: center; justify-content: center;\n  border-radius: 5px; font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  background: color-mix(in srgb, var(--eg-accent) 12%, var(--eg-bg)); color: var(--eg-accent-ink);\n}\n.eg-rslot-row.is-gist .eg-rslot-tag { background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2); }\n.eg-rslot-row.is-gist .eg-rslot-zh { color: var(--eg-ink-2); }\n.eg-rslot-body { flex: 1 1 auto; min-width: 0; }\n.eg-rslot-zh { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }\n.eg-rslot-zh.is-pending { display: inline-flex; align-items: center; gap: 7px; color: var(--eg-ink-2); }\n.eg-rslot-zh.is-pending .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-rslot-tools { margin-top: 5px; display: flex; align-items: center; gap: 6px; }\n.eg-rslot-btn {\n  appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 21px; padding: 0 8px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rslot-btn:hover:not(:disabled) { border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-rslot-btn.is-active {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rslot-btn:disabled { opacity: .55; cursor: wait; }\n.eg-rslot-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rexplain {\n  margin-top: 7px; padding: 8px 10px; border-radius: 8px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg);\n  display: flex; flex-direction: column; gap: 6px;\n  font-size: var(--eg-fs-xs); line-height: 1.6;\n  animation: eg-rslot-in .18s var(--eg-ease) both;\n}\n.eg-rexplain-sec { display: flex; align-items: flex-start; gap: 7px; }\n.eg-rexplain-label {\n  flex: 0 0 auto; margin-top: 2px; padding: 1px 6px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.3 var(--eg-font);\n}\n.eg-rexplain-text { flex: 1 1 auto; min-width: 0; color: var(--eg-ink); overflow-wrap: anywhere; }\n.eg-rexplain-pts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }\n.eg-rexplain-pt { overflow-wrap: anywhere; }\n.eg-rexplain-phrase {\n  font-family: var(--eg-en); font-weight: 700; color: var(--eg-ink); margin-right: 6px;\n}\n.eg-rexplain-note { color: var(--eg-ink-2); }\n.eg-rexplain-loading { display: flex; align-items: center; gap: 7px; color: var(--eg-ink-2); }\n.eg-rexplain-loading .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-rexplain-err { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--eg-bad); }\n.eg-rslot-x {\n  appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; padding: 0;\n  display: inline-flex; align-items: center; justify-content: center;\n  border: none; border-radius: 5px; background: transparent; color: var(--eg-ink-2);\n  font: 600 13px/1 var(--eg-font); cursor: pointer; opacity: 0;\n  transition: opacity var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rslot-row:hover .eg-rslot-x, .eg-rslot-x:focus-visible { opacity: 1; }\n.eg-rslot-x:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-rslot-x:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n@media (hover: none) { .eg-rslot-x { opacity: 1; } }\n.eg-rpop {\n  position: absolute;\n  z-index: 20;\n  width: max-content;\n  min-width: 152px;\n  max-width: min(244px, 100%);\n  padding: 10px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--eg-line-2);\n  background: var(--eg-bg);\n  box-shadow: 0 10px 28px rgba(17, 22, 31, .16), 0 2px 6px rgba(17, 22, 31, .08);\n  color: var(--eg-ink);\n  text-align: center;\n  visibility: hidden;\n  pointer-events: auto;\n}\n.eg-rpop.is-pinned {\n  padding-left: 24px;\n  padding-right: 24px;\n}\n.eg-rpop.is-ready {\n  visibility: visible;\n  animation: eg-rpop-in .14s var(--eg-ease) both;\n}\n@keyframes eg-rpop-in {\n  from { opacity: 0; transform: translateY(4px) scale(.97); }\n  to { opacity: 1; transform: none; }\n}\n.eg-rpop::after {\n  content: "";\n  position: absolute;\n  left: var(--eg-arrow-x, 20px);\n  bottom: -5px;\n  width: 8px;\n  height: 8px;\n  background: var(--eg-bg);\n  border-right: 1px solid var(--eg-line-2);\n  border-bottom: 1px solid var(--eg-line-2);\n  transform: translateX(-50%) rotate(45deg);\n}\n.eg-rpop.is-below::after {\n  bottom: auto;\n  top: -5px;\n  border-right: none;\n  border-bottom: none;\n  border-left: 1px solid var(--eg-line-2);\n  border-top: 1px solid var(--eg-line-2);\n}\n.eg-rpop-head {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n}\n.eg-rpop-title {\n  display: flex;\n  align-items: baseline;\n  justify-content: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  min-width: 0;\n}\n.eg-rpop-word {\n  font-family: var(--eg-en);\n  font-size: 14.5px;\n  font-weight: 700;\n  line-height: 1.3;\n  color: var(--eg-ink);\n  overflow-wrap: anywhere;\n}\n.eg-rpop-lemma {\n  font-family: var(--eg-en);\n  font-size: 11.5px;\n  color: var(--eg-ink-2);\n}\n.eg-rpop-close {\n  appearance: none; -webkit-appearance: none;\n  position: absolute;\n  top: 6px;\n  right: 6px;\n  width: 18px;\n  height: 18px;\n  margin: 0;\n  padding: 0;\n  border: none;\n  border-radius: 5px;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 13px/1 var(--eg-font);\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rpop-close:hover { background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-rpop-close:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-rpop-tags {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin-top: 4px;\n}\n.eg-rpop-pos,\n.eg-rpop-bank {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 6px;\n  border-radius: 999px;\n  font: 600 10.5px/1.35 var(--eg-font);\n}\n.eg-rpop-pos {\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2);\n}\n.eg-rpop-bank {\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 24%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rpop-zh {\n  margin-top: 5px;\n  font: 500 var(--eg-fs-xs)/1.5 var(--eg-font);\n  color: var(--eg-ink);\n  text-align: center;\n  overflow-wrap: anywhere;\n}\n.eg-practice { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--eg-line); }\n.eg-ptitle {\n  display: flex; align-items: center; justify-content: flex-start; gap: 7px;\n  font-size: var(--eg-fs-xs); font-weight: 650; letter-spacing: .03em; color: var(--eg-ink-2);\n  margin-bottom: 10px;\n}\n.eg-q {\n  margin: 0; padding: 13px 15px; border: 1px solid var(--eg-line); border-radius: 11px;\n  background: var(--eg-bg); transition: border-color var(--eg-dur) ease;\n}\n.eg-q + .eg-q { margin-top: 10px; }\n.eg-q.reveal { border-color: var(--eg-line-2); }\n.eg-q-head { display: flex; gap: 9px; align-items: flex-start; justify-content: flex-start; text-align: left; }\n.eg-q-n {\n  flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; border-radius: 6px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line); color: var(--eg-ink);\n  display: inline-flex; align-items: center; justify-content: center;\n  font: 700 11px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-q-zh { font-size: var(--eg-fs-sm); font-weight: 500; line-height: 1.6; color: var(--eg-ink); text-align: left; }\n.eg-q-toggle {\n  appearance: none; -webkit-appearance: none;\n  margin-top: 10px; display: inline-flex; align-items: center; gap: 5px;\n  min-height: 27px; padding: 4px 10px; border-radius: 7px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2);\n  cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease, border-color var(--eg-dur) ease;\n}\n.eg-q-toggle:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-q-toggle:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-q-toggle .caret { display: inline-block; transition: transform .22s var(--eg-ease); }\n.eg-q.reveal .eg-q-toggle .caret { transform: rotate(90deg); }\n.eg-q-en {\n  margin-top: 10px; padding: 10px 13px; border-radius: 8px;\n  border: 1px solid var(--eg-line); border-left: 2.5px solid var(--eg-accent);\n  background: var(--eg-bg-2); font-family: var(--eg-en); font-size: 14.5px; line-height: 1.6;\n  color: var(--eg-ink); text-align: left;\n}\n.eg-practice-pending {\n  display: flex; align-items: center; gap: 8px; padding: 12px 14px;\n  border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg-2);\n  color: var(--eg-ink-2); font-size: var(--eg-fs-xs);\n}\n.eg-practice-pending .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-practice-err {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px;\n  border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg-2);\n  color: var(--eg-bad); font-size: var(--eg-fs-xs);\n}\n.eg-report-foot {\n  margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--eg-line);\n  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;\n}\n.eg-report-foot-hint { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.4; }\n.eg-report-foot-err { display: inline-flex; align-items: center; gap: 8px; color: var(--eg-bad); font-size: var(--eg-fs-xs); line-height: 1.4; }\n.eg-report .eg-actions { justify-content: flex-start; margin-top: 18px; }\n\n';
 
 // src/client/styles/word.css
-var word_default = "/* ===== word training ===== */\n.eg-letters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }\n.eg-letters.is-bad { animation: eg-shake .32s cubic-bezier(.36, .07, .19, .97) both; }\n@keyframes eg-shake {\n  0%, 100% { transform: translateX(0); }\n  20% { transform: translateX(-5px); }\n  42% { transform: translateX(5px); }\n  64% { transform: translateX(-3px); }\n  84% { transform: translateX(2px); }\n}\n.eg-letter {\n  flex: 1 1 0; min-width: 8px; max-width: 38px; width: auto; height: 48px; padding: 0; text-align: center;\n  border: none; border-bottom: 2px solid var(--eg-line-2); border-radius: 6px 6px 0 0;\n  background: transparent; color: var(--eg-ink);\n  font: 600 22px/1 var(--eg-font); text-transform: lowercase; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease, box-shadow var(--eg-dur) ease, transform .14s var(--eg-spring);\n}\n.eg-letter:hover { border-bottom-color: var(--eg-ink-2); background: var(--eg-bg-2); }\n.eg-letter:focus { border-bottom-color: var(--eg-accent); background: var(--eg-bg-2); box-shadow: 0 3px 0 -1px color-mix(in srgb, var(--eg-accent) 26%, transparent); }\n.eg-letter.is-pop { animation: eg-letter-pop .16s var(--eg-spring); }\n@keyframes eg-letter-pop {\n  0% { transform: scale(.9); }\n  55% { transform: scale(1.1); }\n  100% { transform: scale(1); }\n}\n.eg-letter.ok { border-bottom-color: var(--eg-ok); color: var(--eg-ok); }\n.eg-letters.is-ok .eg-letter.ok {\n  animation: eg-letter-ok .34s var(--eg-spring) calc(var(--i, 0) * 34ms) both;\n}\n@keyframes eg-letter-ok {\n  0% { transform: translateY(0) scale(1); }\n  45% { transform: translateY(-5px) scale(1.08); }\n  100% { transform: translateY(0) scale(1); }\n}\n.eg-letter.bad { border-bottom-color: var(--eg-bad); color: var(--eg-bad); }\n.eg-letters.answered .eg-letter { cursor: default; }\n/* word training: centred column */\n.eg-word {\n  container-type: inline-size;\n  width: 100%; max-width: 640px; margin-left: auto; margin-right: auto;\n  height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; text-align: center;\n}\n.eg-word-main {\n  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;\n  min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 0 14px;\n  scrollbar-width: none; -ms-overflow-style: none;\n}\n.eg-word-main::-webkit-scrollbar { display: none; width: 0; height: 0; }\n.eg-word-stage { width: 100%; margin: auto 0; display: flex; flex-direction: column; align-items: center; animation: eg-view-in .18s var(--eg-ease) both; }\n.eg-word .eg-pos {\n  display: inline-flex; align-items: center; margin: 0 0 4px; padding: 3px 10px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 11.5px/1.2 var(--eg-font);\n}\n.eg-word .eg-zh {\n  max-width: 500px;\n  font-family: var(--eg-font); font-size: 23px; font-weight: 700; letter-spacing: -.01em; line-height: 1.42;\n  margin-top: 6px; color: var(--eg-ink); text-wrap: balance; overflow-wrap: break-word;\n}\n.eg-word .eg-zh.is-long { font-size: 20px; }\n.eg-word .eg-zh.is-xlong { font-size: 18px; line-height: 1.48; }\n.eg-word .eg-letters { justify-content: center; margin-top: 18px; width: 100%; }\n.eg-word .eg-foot { justify-content: center; width: 100%; margin-top: 24px; }\n.eg-word .eg-foot .eg-kbd { margin-left: 0; }\n.eg-word .eg-fb {\n  width: 100%; text-align: center; margin-top: 14px; padding: 0; border: none; border-radius: 0; background: transparent;\n}\n.eg-word .eg-fb-top { justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }\n.eg-word .eg-fb-actions { justify-content: center; }\n.eg-word .eg-fb > .eg-fb-actions:first-child { margin-top: 0; gap: 8px; flex-wrap: wrap; justify-content: center; }\n.eg-word .eg-fb-actions .eg-btn { padding: 0 10px; }\n.eg-word-miss-wrap {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .13s var(--eg-ease) .08s, opacity .08s ease;\n}\n.eg-word-miss-wrap.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease) .1s, opacity .14s ease .16s;\n}\n.eg-word-miss { padding-top: 12px; font-size: var(--eg-fs-xs); font-weight: 550; color: var(--eg-bad); }\n.eg-word-miss.is-reveal { padding-top: 2px; margin-bottom: 4px; }\n.eg-word-reveal {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .14s var(--eg-ease) .095s, opacity .09s ease;\n}\n.eg-word-reveal .eg-collapse-inner {\n  transform: translateY(-4px);\n  transition: transform .09s ease;\n}\n.eg-word-reveal.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease), opacity .14s ease .12s;\n}\n.eg-word-reveal.open .eg-collapse-inner {\n  transform: none;\n  transition: transform .15s var(--eg-ease) .12s;\n}\n.eg-word-foot { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--eg-line); }\n.eg-word-foot .eg-btn { padding: 0 12px; }\n.eg-word .eg-fb-ref {\n  margin-top: 8px; padding: 0; background: transparent; font-family: var(--eg-en); font-size: 24px; font-weight: 600; text-align: center;\n}\n.eg-phonetics {\n  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin-top: 10px;\n}\n.eg-fb-ref + .eg-phonetics {\n  margin-top: 4px;\n}\n.eg-phonetic {\n  display: inline-flex; align-items: center; gap: 5px; color: var(--eg-ink-2);\n}\n.eg-phonetic-tag {\n  display: inline-flex; align-items: center; justify-content: center; padding: 1px 5px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-phonetic-ipa {\n  font-family: var(--eg-ipa); font-size: 13.5px; line-height: 1.4; letter-spacing: .01em;\n  color: var(--eg-ink-2); user-select: text;\n}\n.eg-word .eg-eg {\n  width: 100%; max-width: 480px; margin: 12px auto 0; padding: 10px 15px;\n  border: none; border-radius: 10px; background: var(--eg-bg-2); text-align: center;\n  transition: background var(--eg-dur) ease;\n}\n.eg-word .eg-eg.done { animation: eg-view-in .22s var(--eg-ease) both; }\n.eg-word .eg-word-reveal .eg-fb-ref,\n.eg-word .eg-word-reveal .eg-eg.done {\n  animation: none;\n}\n.eg-word .eg-eg-en { font: 15px/1.65 var(--eg-en); color: var(--eg-ink); overflow-wrap: anywhere; }\n.eg-word .eg-eg-zh { margin-top: 5px; font: var(--eg-fs-xs)/1.6 var(--eg-font); color: var(--eg-ink-2); }\n.eg-eg-hit {\n  padding: 1px 4px; border-radius: 4px;\n  background: color-mix(in srgb, var(--eg-accent) 13%, transparent);\n  color: var(--eg-ink); font-weight: 700;\n}\n/* ===== word bank bar ===== */\n.eg-bankbar { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 0 10px; margin: 0; border-bottom: 1px solid var(--eg-line); }\n.eg-srs-bar {\n  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px;\n  padding: 2px 2px 10px; margin: 0 0 6px; border-bottom: 1px solid var(--eg-line);\n}\n.eg-srs-hint {\n  font: 400 11px/1.4 var(--eg-font); color: var(--eg-ink-2); text-align: center;\n}\n.eg-srs-meta {\n  font: 500 11px/1.3 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n  opacity: .82; text-align: center;\n}\n.eg-srs-modes {\n  position: relative; display: inline-flex; align-items: center; gap: 3px; padding: 2px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-srs-indicator {\n  position: absolute; top: 2px; bottom: 2px; left: 0; z-index: 0;\n  border-radius: 999px; background: var(--eg-bg);\n  box-shadow: 0 1px 2px rgba(17, 22, 31, .08); pointer-events: none;\n  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;\n  will-change: transform, width;\n}\n.eg-srs-mode {\n  position: relative; z-index: 1;\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px;\n  border: none; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer; white-space: nowrap;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-srs-mode:hover:not(.active):not(:disabled) { color: var(--eg-ink); }\n.eg-srs-mode.active { color: var(--eg-ink); }\n.eg-srs-modes:not(.has-slider) .eg-srs-mode.active { background: var(--eg-bg); box-shadow: 0 1px 2px rgba(17, 22, 31, .08); }\n.eg-srs-mode:disabled { opacity: .6; cursor: not-allowed; }\n.eg-srs-mode:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-srs-due {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-warn) 18%, transparent);\n  color: var(--eg-warn); font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-word-meta {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 2px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-pos-text { color: var(--eg-ink-2); }\n.eg-meta-sep { opacity: .45; }\n.eg-srs-tag {\n  display: inline-flex; align-items: center; gap: 6px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-srs-tag.is-review {\n  color: var(--eg-warn); font-weight: 600;\n}\n.eg-srs-dots { display: inline-flex; align-items: center; gap: 2.5px; }\n.eg-srs-dot {\n  width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--eg-line-2); display: inline-block;\n}\n.eg-srs-dot.on { background: currentColor; }\n.eg-srs-hard {\n  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-bad) 10%, transparent);\n  border: 1px solid color-mix(in srgb, var(--eg-bad) 26%, transparent);\n  color: var(--eg-bad); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-srs-next {\n  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-ok) 12%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-ok) 26%, transparent);\n  color: var(--eg-ok); font: 600 11.5px/1.3 var(--eg-font);\n}\n.eg-fsrs-rate {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px;\n  margin-top: 9px; padding: 4px 8px; border-radius: 999px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-fsrs-rate-lbl {\n  font: 600 11px/1 var(--eg-font); color: var(--eg-ink-2); padding-left: 2px;\n}\n.eg-fsrs-rate-btns {\n  display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px;\n}\n.eg-fsrs-btn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;\n  border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease, transform .12s ease;\n}\n.eg-fsrs-btn:hover:not(.active):not(:disabled) {\n  background: var(--eg-bg); border-color: var(--eg-line); color: var(--eg-ink);\n}\n.eg-fsrs-btn:active:not(:disabled) { transform: scale(.96); }\n.eg-fsrs-btn.active {\n  background: var(--eg-bg); border-color: color-mix(in srgb, var(--eg-accent) 42%, var(--eg-line));\n  color: var(--eg-ink); box-shadow: 0 1px 2px rgba(17, 22, 31, .08);\n}\n.eg-fsrs-btn:disabled { opacity: .6; cursor: not-allowed; }\n.eg-fsrs-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-fsrs-key {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 14px; height: 14px; padding: 0 3px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font: 600 10px/1 var(--eg-font); color: var(--eg-ink-2);\n}\n.eg-fsrs-btn.active .eg-fsrs-key {\n  background: color-mix(in srgb, var(--eg-accent) 12%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 30%, transparent);\n  color: var(--eg-accent);\n}\n.eg-fsrs-iv {\n  font: 500 11px/1 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n}\n.eg-fsrs-btn.active .eg-fsrs-iv { color: var(--eg-ok); font-weight: 600; }\n.eg-srs-done {\n  margin: auto; padding: 22px 20px; max-width: 380px; width: 100%;\n  border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg-2);\n  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n.eg-srs-done-title { font: 700 15px/1.35 var(--eg-font); color: var(--eg-ink); }\n.eg-srs-done-sub { font: 500 var(--eg-fs-xs)/1.5 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-banklabel { flex: 0 0 auto; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n@container (max-width: 315px) {\n  .eg-banklabel { display: none; }\n}\n.eg-select {\n  flex: 1 1 auto; min-width: 0; max-width: 280px; height: 34px; padding: 0 26px 0 12px; border: 1px solid var(--eg-line);\n  border-radius: 999px; background: var(--eg-bg-2); color: var(--eg-ink); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font); outline: none; appearance: none;\n  background-image: linear-gradient(45deg, transparent 50%, var(--eg-ink-2) 50%), linear-gradient(135deg, var(--eg-ink-2) 50%, transparent 50%);\n  background-position: calc(100% - 13px) 13px, calc(100% - 9px) 13px; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;\n  transition: border-color var(--eg-dur) ease, background-color var(--eg-dur) ease;\n}\n.eg-select:hover { border-color: var(--eg-line-2); }\n.eg-select:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-bankbtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;\n  min-height: 34px; padding: 0 12px; border: 1px solid var(--eg-line); border-radius: 999px;\n  background: var(--eg-bg); color: var(--eg-ink-2); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .14s ease;\n}\n.eg-bankbtn:hover { border-color: var(--eg-line-2); color: var(--eg-ink); background: var(--eg-bg-2); }\n.eg-bankbtn:active { transform: scale(.95); }\n.eg-bankbtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-notice { margin: 0 0 12px; padding: 8px 11px; border-radius: 9px; background: color-mix(in srgb, var(--eg-ok) 9%, transparent); border: 1px solid color-mix(in srgb, var(--eg-ok) 28%, transparent); color: var(--eg-ink); font-size: var(--eg-fs-xs); line-height: 1.5; animation: eg-view-in .2s var(--eg-ease) both; }\n\n/* ===== word bank import ===== */\n.eg-import { width: 100%; max-width: 520px; margin: 0 auto; text-align: left; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-import-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }\n.eg-import-title { font-size: var(--eg-fs-md); font-weight: 700; color: var(--eg-ink); line-height: 1.3; }\n.eg-import-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }\n.eg-import-back, .eg-filebtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px;\n  border: 1px solid var(--eg-line); border-radius: 8px; background: var(--eg-bg);\n  color: var(--eg-ink-2); cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font); white-space: nowrap;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-import-back:hover, .eg-filebtn:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-import-back:focus-visible, .eg-filebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-import-sub { margin-top: 4px; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-field { margin-top: 10px; }\n.eg-field label { display: block; margin-bottom: 6px; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n.eg-text {\n  width: 100%; height: 34px; padding: 0 11px; border: 1px solid var(--eg-line); border-radius: 8px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-sm)/1 var(--eg-font); outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-text:hover { border-color: var(--eg-line-2); }\n.eg-text:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-textarea-wrap { position: relative; margin-top: 10px; }\n.eg-textarea {\n  width: 100%; min-height: 86px; resize: vertical; padding: 9px 11px; border: 1px solid var(--eg-line); border-radius: 10px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-xs)/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-textarea-wrap.over .eg-textarea, .eg-textarea-wrap:hover .eg-textarea { border-color: var(--eg-accent); background: color-mix(in srgb, var(--eg-accent) 5%, var(--eg-bg-2)); }\n.eg-textarea:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-preview { margin-top: 12px; border: 1px solid var(--eg-line); border-radius: 10px; overflow: hidden; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-preview-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--eg-bg-2); font-size: var(--eg-fs-xs); color: var(--eg-ink-2); }\n.eg-preview-top strong { color: var(--eg-ink); }\n.eg-preview-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--eg-line); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-preview-row .w { flex: 0 0 38%; font-weight: 650; overflow-wrap: anywhere; }\n.eg-preview-row .ph { font-family: var(--eg-ipa); color: var(--eg-ink-2); font-size: 11.5px; margin-left: 6px; font-weight: 400; }\n.eg-preview-row .m { flex: 1 1 auto; color: var(--eg-ink-2); overflow-wrap: anywhere; }\n.eg-preview-row .ex { flex: 1 0 100%; color: var(--eg-ink-2); font-family: var(--eg-en); font-style: italic; overflow-wrap: anywhere; }\n.eg-preview-errors { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--eg-bad) 7%, transparent); border: 1px solid color-mix(in srgb, var(--eg-bad) 24%, transparent); }\n.eg-preview-errors .er { font-size: var(--eg-fs-xs); line-height: 1.55; color: var(--eg-bad); }\n.eg-import-foot { display: flex; gap: 8px; margin-top: 10px; }\n\n";
+var word_default = "/* ===== word training ===== */\n.eg-letters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }\n.eg-letters.is-bad { animation: eg-shake .32s cubic-bezier(.36, .07, .19, .97) both; }\n@keyframes eg-shake {\n  0%, 100% { transform: translateX(0); }\n  20% { transform: translateX(-5px); }\n  42% { transform: translateX(5px); }\n  64% { transform: translateX(-3px); }\n  84% { transform: translateX(2px); }\n}\n.eg-letter {\n  flex: 1 1 0; min-width: 8px; max-width: 38px; width: auto; height: 48px; padding: 0; text-align: center;\n  border: none; border-bottom: 2px solid var(--eg-line-2); border-radius: 6px 6px 0 0;\n  background: transparent; color: var(--eg-ink);\n  font: 600 22px/1 var(--eg-font); text-transform: lowercase; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease, box-shadow var(--eg-dur) ease, transform .14s var(--eg-spring);\n}\n.eg-letter:hover { border-bottom-color: var(--eg-ink-2); background: var(--eg-bg-2); }\n.eg-letter:focus { border-bottom-color: var(--eg-accent); background: var(--eg-bg-2); box-shadow: 0 3px 0 -1px color-mix(in srgb, var(--eg-accent) 26%, transparent); }\n.eg-letter.is-pop { animation: eg-letter-pop .16s var(--eg-spring); }\n@keyframes eg-letter-pop {\n  0% { transform: scale(.9); }\n  55% { transform: scale(1.1); }\n  100% { transform: scale(1); }\n}\n.eg-letter.ok { border-bottom-color: var(--eg-ok); color: var(--eg-ok); }\n.eg-letters.is-ok .eg-letter.ok {\n  animation: eg-letter-ok .34s var(--eg-spring) calc(var(--i, 0) * 34ms) both;\n}\n@keyframes eg-letter-ok {\n  0% { transform: translateY(0) scale(1); }\n  45% { transform: translateY(-5px) scale(1.08); }\n  100% { transform: translateY(0) scale(1); }\n}\n.eg-letter.bad { border-bottom-color: var(--eg-bad); color: var(--eg-bad); }\n.eg-letters.answered .eg-letter { cursor: default; }\n/* word training: centred column */\n.eg-word {\n  container-type: inline-size;\n  width: 100%; max-width: 640px; margin-left: auto; margin-right: auto;\n  height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; text-align: center;\n}\n.eg-word-main {\n  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;\n  min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 0 14px;\n  scrollbar-width: none; -ms-overflow-style: none;\n}\n.eg-word-main::-webkit-scrollbar { display: none; width: 0; height: 0; }\n.eg-word-stage { width: 100%; margin: auto 0; display: flex; flex-direction: column; align-items: center; animation: eg-view-in .18s var(--eg-ease) both; }\n.eg-word .eg-pos {\n  display: inline-flex; align-items: center; margin: 0 0 4px; padding: 3px 10px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 11.5px/1.2 var(--eg-font);\n}\n.eg-word .eg-zh {\n  max-width: 500px;\n  font-family: var(--eg-font); font-size: 23px; font-weight: 700; letter-spacing: -.01em; line-height: 1.42;\n  margin-top: 6px; color: var(--eg-ink); text-wrap: balance; overflow-wrap: break-word;\n}\n.eg-word .eg-zh.is-long { font-size: 20px; }\n.eg-word .eg-zh.is-xlong { font-size: 18px; line-height: 1.48; }\n.eg-word .eg-letters { justify-content: center; margin-top: 18px; width: 100%; }\n.eg-word .eg-foot { justify-content: center; width: 100%; margin-top: 24px; }\n.eg-word .eg-foot .eg-kbd { margin-left: 0; }\n.eg-word .eg-fb {\n  width: 100%; text-align: center; margin-top: 14px; padding: 0; border: none; border-radius: 0; background: transparent;\n}\n.eg-word .eg-fb-top { justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }\n.eg-word .eg-fb-actions { justify-content: center; }\n.eg-word .eg-fb > .eg-fb-actions:first-child { margin-top: 0; gap: 8px; flex-wrap: wrap; justify-content: center; }\n.eg-word .eg-fb-actions .eg-btn { padding: 0 10px; }\n.eg-word-miss-wrap {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .13s var(--eg-ease) .08s, opacity .08s ease;\n}\n.eg-word-miss-wrap.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease) .1s, opacity .14s ease .16s;\n}\n.eg-word-miss { padding-top: 12px; font-size: var(--eg-fs-xs); font-weight: 550; color: var(--eg-bad); }\n.eg-word-miss.is-reveal { padding-top: 2px; margin-bottom: 4px; }\n.eg-word-reveal {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .14s var(--eg-ease) .095s, opacity .09s ease;\n}\n.eg-word-reveal .eg-collapse-inner {\n  transform: translateY(-4px);\n  transition: transform .09s ease;\n}\n.eg-word-reveal.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease), opacity .14s ease .12s;\n}\n.eg-word-reveal.open .eg-collapse-inner {\n  transform: none;\n  transition: transform .15s var(--eg-ease) .12s;\n}\n.eg-word-foot { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--eg-line); }\n.eg-word-foot .eg-btn { padding: 0 12px; }\n.eg-word .eg-fb-ref {\n  margin-top: 8px; padding: 0; background: transparent; font-family: var(--eg-en); font-size: 24px; font-weight: 600; text-align: center;\n}\n.eg-phonetics-wrap {\n  display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px;\n}\n.eg-fb-ref + .eg-phonetics-wrap {\n  margin-top: 4px;\n}\n.eg-phonetics {\n  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;\n}\n.eg-phonetic {\n  display: inline-flex; align-items: center; gap: 5px; color: var(--eg-ink-2);\n}\n.eg-phonetic-tag {\n  display: inline-flex; align-items: center; justify-content: center; padding: 1px 5px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-phonetic-tag.is-respell {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg-2));\n  border-color: color-mix(in srgb, var(--eg-accent) 24%, var(--eg-line));\n  color: var(--eg-ink);\n}\n.eg-phonetic-ipa {\n  font-family: var(--eg-ipa); font-size: 13.5px; line-height: 1.4; letter-spacing: .01em;\n  color: var(--eg-ink-2); user-select: text;\n}\n.eg-respell-word {\n  font-family: var(--eg-font); font-size: 13.5px; line-height: 1.4; letter-spacing: .015em;\n  color: var(--eg-ink-2); user-select: text;\n}\n.eg-respell-syl.is-stress {\n  color: var(--eg-ink); font-weight: 700;\n}\n.eg-respell-sep {\n  opacity: .45; margin: 0 .5px;\n}\n.eg-phonetic-tools {\n  display: inline-flex; align-items: center; gap: 4px;\n}\n.eg-phonetic-toggle,\n.eg-phonetic-help {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 20px; padding: 0 7px; border-radius: 999px;\n  background: transparent; border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 500 11px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-phonetic-help {\n  width: 20px; padding: 0; font-weight: 650;\n}\n.eg-phonetic-toggle:hover,\n.eg-phonetic-help:hover,\n.eg-phonetic-help.active {\n  background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink);\n}\n.eg-phonetic-toggle:focus-visible,\n.eg-phonetic-help:focus-visible {\n  outline: 2px solid var(--eg-accent); outline-offset: 1px;\n}\n.eg-respell-guide {\n  width: 100%; max-width: 440px; margin: 6px auto 0; padding: 10px 14px;\n  border-radius: 10px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  text-align: left; animation: eg-view-in .16s var(--eg-ease) both;\n}\n.eg-respell-guide-head {\n  position: relative; display: flex; align-items: center; justify-content: center;\n  padding: 0 24px 7px; margin-bottom: 8px; border-bottom: 1px solid var(--eg-line);\n  font-size: 11.5px; color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-head strong { color: var(--eg-ink); font-weight: 700; }\n.eg-respell-guide-head code {\n  padding: 0 4px; border-radius: 4px; background: var(--eg-bg); border: 1px solid var(--eg-line);\n  font: 600 11px/1.3 var(--eg-font); color: var(--eg-ink);\n}\n.eg-respell-guide-close {\n  appearance: none; -webkit-appearance: none; position: absolute; right: 0; top: -1px;\n  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;\n  color: var(--eg-ink-2); font-size: 14px; line-height: 1; cursor: pointer;\n  display: inline-flex; align-items: center; justify-content: center;\n}\n.eg-respell-guide-close:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-respell-search-wrap {\n  position: relative; margin-bottom: 8px;\n}\n.eg-respell-search {\n  width: 100%; height: 28px; padding: 0 26px 0 9px;\n  border: 1px solid var(--eg-line); border-radius: 7px;\n  background: var(--eg-bg); color: var(--eg-ink);\n  font: 400 11.5px/1 var(--eg-font); outline: none;\n  transition: border-color var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-respell-search::placeholder { color: var(--eg-ink-2); opacity: .75; }\n.eg-respell-search:focus {\n  border-color: var(--eg-accent);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--eg-accent) 16%, transparent);\n}\n.eg-respell-search-clear {\n  appearance: none; -webkit-appearance: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);\n  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;\n  color: var(--eg-ink-2); font-size: 13px; line-height: 1; cursor: pointer;\n  display: inline-flex; align-items: center; justify-content: center;\n}\n.eg-respell-search-clear:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-respell-guide-body {\n  max-height: 208px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;\n}\n.eg-respell-guide-group + .eg-respell-guide-group {\n  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--eg-line);\n}\n.eg-respell-guide-group-title {\n  margin-bottom: 6px; font: 600 11px/1.2 var(--eg-font); color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-empty {\n  padding: 12px 0; font-size: 11.5px; color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-grid {\n  width: fit-content; max-width: 100%; margin: 0 auto;\n  display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 5px 22px;\n}\n@container (max-width: 310px) {\n  .eg-respell-guide-grid { grid-template-columns: minmax(0, auto); }\n}\n.eg-respell-guide-item {\n  display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 1.45;\n}\n.eg-respell-guide-code {\n  flex: 0 0 auto; min-width: 44px; font-weight: 700; color: var(--eg-ink); font-family: var(--eg-font);\n}\n.eg-respell-guide-note {\n  min-width: 0; color: var(--eg-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.eg-word .eg-eg {\n  width: 100%; max-width: 480px; margin: 12px auto 0; padding: 10px 15px;\n  border: none; border-radius: 10px; background: var(--eg-bg-2); text-align: center;\n  transition: background var(--eg-dur) ease;\n}\n.eg-word .eg-eg.done { animation: eg-view-in .22s var(--eg-ease) both; }\n.eg-word .eg-word-reveal .eg-fb-ref,\n.eg-word .eg-word-reveal .eg-eg.done {\n  animation: none;\n}\n.eg-word .eg-eg-en { font: 15px/1.65 var(--eg-en); color: var(--eg-ink); overflow-wrap: anywhere; }\n.eg-word .eg-eg-zh { margin-top: 5px; font: var(--eg-fs-xs)/1.6 var(--eg-font); color: var(--eg-ink-2); }\n.eg-eg-hit {\n  padding: 1px 4px; border-radius: 4px;\n  background: color-mix(in srgb, var(--eg-accent) 13%, transparent);\n  color: var(--eg-ink); font-weight: 700;\n}\n/* ===== word bank bar ===== */\n.eg-bankbar { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 0 10px; margin: 0; border-bottom: 1px solid var(--eg-line); }\n.eg-srs-bar {\n  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px;\n  padding: 2px 2px 10px; margin: 0 0 6px; border-bottom: 1px solid var(--eg-line);\n}\n.eg-srs-hint {\n  font: 400 11px/1.4 var(--eg-font); color: var(--eg-ink-2); text-align: center;\n}\n.eg-srs-meta {\n  font: 500 11px/1.3 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n  opacity: .82; text-align: center;\n}\n.eg-srs-modes {\n  position: relative; display: inline-flex; align-items: center; gap: 3px; padding: 2px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-srs-indicator {\n  position: absolute; top: 2px; bottom: 2px; left: 0; z-index: 0;\n  border-radius: 999px; background: var(--eg-bg);\n  box-shadow: 0 1px 2px rgba(17, 22, 31, .08); pointer-events: none;\n  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;\n  will-change: transform, width;\n}\n.eg-srs-mode {\n  position: relative; z-index: 1;\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px;\n  border: none; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer; white-space: nowrap;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-srs-mode:hover:not(.active):not(:disabled) { color: var(--eg-ink); }\n.eg-srs-mode.active { color: var(--eg-ink); }\n.eg-srs-modes:not(.has-slider) .eg-srs-mode.active { background: var(--eg-bg); box-shadow: 0 1px 2px rgba(17, 22, 31, .08); }\n.eg-srs-mode:disabled { opacity: .6; cursor: not-allowed; }\n.eg-srs-mode:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-srs-due {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-warn) 18%, transparent);\n  color: var(--eg-warn); font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-word-meta {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 2px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-pos-text { color: var(--eg-ink-2); }\n.eg-meta-sep { opacity: .45; }\n.eg-srs-tag {\n  display: inline-flex; align-items: center; gap: 6px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-srs-tag.is-review {\n  color: var(--eg-warn); font-weight: 600;\n}\n.eg-srs-dots { display: inline-flex; align-items: center; gap: 2.5px; }\n.eg-srs-dot {\n  width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--eg-line-2); display: inline-block;\n}\n.eg-srs-dot.on { background: currentColor; }\n.eg-srs-hard {\n  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-bad) 10%, transparent);\n  border: 1px solid color-mix(in srgb, var(--eg-bad) 26%, transparent);\n  color: var(--eg-bad); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-srs-next {\n  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-ok) 12%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-ok) 26%, transparent);\n  color: var(--eg-ok); font: 600 11.5px/1.3 var(--eg-font);\n}\n.eg-fsrs-rate {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px;\n  margin-top: 9px; padding: 4px 8px; border-radius: 999px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-fsrs-rate-lbl {\n  font: 600 11px/1 var(--eg-font); color: var(--eg-ink-2); padding-left: 2px;\n}\n.eg-fsrs-rate-btns {\n  display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px;\n}\n.eg-fsrs-btn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;\n  border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease, transform .12s ease;\n}\n.eg-fsrs-btn:hover:not(.active):not(:disabled) {\n  background: var(--eg-bg); border-color: var(--eg-line); color: var(--eg-ink);\n}\n.eg-fsrs-btn:active:not(:disabled) { transform: scale(.96); }\n.eg-fsrs-btn.active {\n  background: var(--eg-bg); border-color: color-mix(in srgb, var(--eg-accent) 42%, var(--eg-line));\n  color: var(--eg-ink); box-shadow: 0 1px 2px rgba(17, 22, 31, .08);\n}\n.eg-fsrs-btn:disabled { opacity: .6; cursor: not-allowed; }\n.eg-fsrs-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-fsrs-key {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 14px; height: 14px; padding: 0 3px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font: 600 10px/1 var(--eg-font); color: var(--eg-ink-2);\n}\n.eg-fsrs-btn.active .eg-fsrs-key {\n  background: color-mix(in srgb, var(--eg-accent) 12%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 30%, transparent);\n  color: var(--eg-accent);\n}\n.eg-fsrs-iv {\n  font: 500 11px/1 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n}\n.eg-fsrs-btn.active .eg-fsrs-iv { color: var(--eg-ok); font-weight: 600; }\n.eg-srs-done {\n  margin: auto; padding: 22px 20px; max-width: 380px; width: 100%;\n  border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg-2);\n  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n.eg-srs-done-title { font: 700 15px/1.35 var(--eg-font); color: var(--eg-ink); }\n.eg-srs-done-sub { font: 500 var(--eg-fs-xs)/1.5 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-banklabel { flex: 0 0 auto; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n@container (max-width: 315px) {\n  .eg-banklabel { display: none; }\n}\n.eg-select {\n  flex: 1 1 auto; min-width: 0; max-width: 280px; height: 34px; padding: 0 26px 0 12px; border: 1px solid var(--eg-line);\n  border-radius: 999px; background: var(--eg-bg-2); color: var(--eg-ink); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font); outline: none; appearance: none;\n  background-image: linear-gradient(45deg, transparent 50%, var(--eg-ink-2) 50%), linear-gradient(135deg, var(--eg-ink-2) 50%, transparent 50%);\n  background-position: calc(100% - 13px) 13px, calc(100% - 9px) 13px; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;\n  transition: border-color var(--eg-dur) ease, background-color var(--eg-dur) ease;\n}\n.eg-select:hover { border-color: var(--eg-line-2); }\n.eg-select:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-bankbtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;\n  min-height: 34px; padding: 0 12px; border: 1px solid var(--eg-line); border-radius: 999px;\n  background: var(--eg-bg); color: var(--eg-ink-2); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .14s ease;\n}\n.eg-bankbtn:hover { border-color: var(--eg-line-2); color: var(--eg-ink); background: var(--eg-bg-2); }\n.eg-bankbtn:active { transform: scale(.95); }\n.eg-bankbtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-notice { margin: 0 0 12px; padding: 8px 11px; border-radius: 9px; background: color-mix(in srgb, var(--eg-ok) 9%, transparent); border: 1px solid color-mix(in srgb, var(--eg-ok) 28%, transparent); color: var(--eg-ink); font-size: var(--eg-fs-xs); line-height: 1.5; animation: eg-view-in .2s var(--eg-ease) both; }\n\n/* ===== word bank import ===== */\n.eg-import { width: 100%; max-width: 520px; margin: 0 auto; text-align: left; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-import-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }\n.eg-import-title { font-size: var(--eg-fs-md); font-weight: 700; color: var(--eg-ink); line-height: 1.3; }\n.eg-import-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }\n.eg-import-back, .eg-filebtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px;\n  border: 1px solid var(--eg-line); border-radius: 8px; background: var(--eg-bg);\n  color: var(--eg-ink-2); cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font); white-space: nowrap;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-import-back:hover, .eg-filebtn:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-import-back:focus-visible, .eg-filebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-import-sub { margin-top: 4px; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-field { margin-top: 10px; }\n.eg-field label { display: block; margin-bottom: 6px; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n.eg-text {\n  width: 100%; height: 34px; padding: 0 11px; border: 1px solid var(--eg-line); border-radius: 8px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-sm)/1 var(--eg-font); outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-text:hover { border-color: var(--eg-line-2); }\n.eg-text:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-textarea-wrap { position: relative; margin-top: 10px; }\n.eg-textarea {\n  width: 100%; min-height: 86px; resize: vertical; padding: 9px 11px; border: 1px solid var(--eg-line); border-radius: 10px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-xs)/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-textarea-wrap.over .eg-textarea, .eg-textarea-wrap:hover .eg-textarea { border-color: var(--eg-accent); background: color-mix(in srgb, var(--eg-accent) 5%, var(--eg-bg-2)); }\n.eg-textarea:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-preview { margin-top: 12px; border: 1px solid var(--eg-line); border-radius: 10px; overflow: hidden; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-preview-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--eg-bg-2); font-size: var(--eg-fs-xs); color: var(--eg-ink-2); }\n.eg-preview-top strong { color: var(--eg-ink); }\n.eg-preview-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--eg-line); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-preview-row .w { flex: 0 0 38%; font-weight: 650; overflow-wrap: anywhere; }\n.eg-preview-row .ph { font-family: var(--eg-ipa); color: var(--eg-ink-2); font-size: 11.5px; margin-left: 6px; font-weight: 400; }\n.eg-preview-row .m { flex: 1 1 auto; color: var(--eg-ink-2); overflow-wrap: anywhere; }\n.eg-preview-row .ex { flex: 1 0 100%; color: var(--eg-ink-2); font-family: var(--eg-en); font-style: italic; overflow-wrap: anywhere; }\n.eg-preview-errors { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--eg-bad) 7%, transparent); border: 1px solid color-mix(in srgb, var(--eg-bad) 24%, transparent); }\n.eg-preview-errors .er { font-size: var(--eg-fs-xs); line-height: 1.55; color: var(--eg-bad); }\n.eg-import-foot { display: flex; gap: 8px; margin-top: 10px; }\n\n";
 
 // src/client/styles/settings.css
 var settings_default = `/* ===== settings ===== */
@@ -137,8 +137,33 @@ var settings_default = `/* ===== settings ===== */
 .eg-effort-list {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
 }
+.eg-phonetic-mode-list {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px;
+}
 @container (max-width: 279px) {
   .eg-effort-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eg-phonetic-mode-list { grid-template-columns: 1fr; }
+}
+.eg-phonetic-preview {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+  margin-top: 9px; margin-bottom: 6px; padding: 7px 10px;
+  border-radius: 8px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);
+  font-size: var(--eg-fs-xs); color: var(--eg-ink-2); text-align: center;
+}
+.eg-phonetic-preview-word {
+  font-family: var(--eg-en); font-weight: 600; color: var(--eg-ink);
+}
+.eg-phonetic-preview-ipa {
+  font-family: var(--eg-ipa); color: var(--eg-ink-2);
+}
+.eg-phonetic-preview-respell {
+  font-family: var(--eg-font); color: var(--eg-ink-2); letter-spacing: .015em;
+}
+.eg-phonetic-preview-respell strong {
+  color: var(--eg-ink); font-weight: 700;
+}
+.eg-phonetic-detail {
+  text-align: center;
 }
 .eg-effort-btn {
   appearance: none; -webkit-appearance: none;
@@ -566,7 +591,7 @@ var store = {
   stats: null,
   sessionId: "",
   wordModeRequest: null,
-  settings: { confetti: true, topicId: "ai", customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, reportLevel: "B1", fsrsRetention: 0.9, reasoningEffort: "off" },
+  settings: { confetti: true, topicId: "ai", customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, reportLevel: "B1", fsrsRetention: 0.9, reasoningEffort: "off", phoneticMode: "ipa" },
   burst: 0,
   listeners: /* @__PURE__ */ new Set(),
   emit() {
@@ -2065,12 +2090,534 @@ function LetterGrid({ cells, answered, ok, reference, busy, inputRefs, onSetCell
 
 // src/client/features/word/WordFeedback.jsx
 var import_react15 = __toESM(require("react"), 1);
-function PhoneticRow({ uk, us, phonetic }) {
-  if (!uk && !us && !phonetic) return null;
-  if (uk || us) {
-    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-phonetics", "aria-label": "英美音标" }, uk ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + uk + "/")) : null, us ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + us + "/")) : null);
+
+// src/shared/respelling.js
+var RESPELLING_GUIDE = [
+  // Vowels / Rhymes (16)
+  { group: "vowel", code: "a", eg: "car", note: "拼音 啊（car / cat / cup）" },
+  { group: "vowel", code: "o", eg: "water", note: "拼音 哦（hot / water / law）" },
+  { group: "vowel", code: "e", eg: "about", note: "拼音 额（about / bed）" },
+  { group: "vowel", code: "i", eg: "see", note: "拼音 衣（see / sit）" },
+  { group: "vowel", code: "u", eg: "food", note: "拼音 乌（food / book）" },
+  { group: "vowel", code: "er", eg: "bird", note: "拼音 儿·卷舌（bird / water）" },
+  { group: "vowel", code: "ei", eg: "day", note: "拼音 ei（day / nation）" },
+  { group: "vowel", code: "ai", eg: "island", note: "拼音 ai（eye / island）" },
+  { group: "vowel", code: "ou", eg: "go", note: "拼音 ou（go / ocean）" },
+  { group: "vowel", code: "ao", eg: "now", note: "拼音 ao（now / doubt）" },
+  { group: "vowel", code: "oi", eg: "boy", note: "拼音 o+i（boy / coin）" },
+  { group: "vowel", code: "ar", eg: "car", note: "啊+卷舌（car / star）" },
+  { group: "vowel", code: "or", eg: "more", note: "哦+卷舌（more / door）" },
+  { group: "vowel", code: "air", eg: "care", note: "爱+卷舌（care / air）" },
+  { group: "vowel", code: "ier", eg: "here", note: "衣+卷舌（here / ear）" },
+  { group: "vowel", code: "uer", eg: "pure", note: "乌+卷舌（pure / tour）" },
+  // Consonants (23)
+  { group: "consonant", code: "th", eg: "think", note: "咬舌轻/浊音（think / this）" },
+  { group: "consonant", code: "zh", eg: "vision", note: "浊音 日（vision / genre）" },
+  { group: "consonant", code: "sh", eg: "she", note: "拼音 sh 嘘（she / nation）" },
+  { group: "consonant", code: "ch", eg: "church", note: "拼音 ch 吃（church / chair）" },
+  { group: "consonant", code: "j", eg: "judge", note: "类似“吉”（judge / job）" },
+  { group: "consonant", code: "ng", eg: "sing", note: "后鼻音 嗯（sing / king）" },
+  { group: "consonant", code: "v", eg: "vision", note: "上齿轻咬下唇（very / vision）" },
+  { group: "consonant", code: "r", eg: "red", note: "卷舌轻读 r（red / right）" },
+  { group: "consonant", code: "y", eg: "yes", note: "拼音 y 衣（yes / queue）" },
+  { group: "consonant", code: "w", eg: "water", note: "拼音 w 乌（water / we）" },
+  { group: "consonant", code: "p", eg: "pen", note: "拼音 p 轻送气（pen / map）" },
+  { group: "consonant", code: "b", eg: "book", note: "拼音 b（book / big）" },
+  { group: "consonant", code: "t", eg: "time", note: "拼音 t 轻读（time / cat）" },
+  { group: "consonant", code: "d", eg: "day", note: "拼音 d（day / good）" },
+  { group: "consonant", code: "k", eg: "key", note: "拼音 k（key / back）" },
+  { group: "consonant", code: "g", eg: "go", note: "拼音 g（go / big）" },
+  { group: "consonant", code: "f", eg: "food", note: "拼音 f（food / off）" },
+  { group: "consonant", code: "s", eg: "see", note: "拼音 s（see / bus）" },
+  { group: "consonant", code: "z", eg: "zoo", note: "浊音 z（zoo / is）" },
+  { group: "consonant", code: "h", eg: "hat", note: "拼音 h 轻呼气（hat / hi）" },
+  { group: "consonant", code: "m", eg: "map", note: "拼音 m 闭唇（map / time）" },
+  { group: "consonant", code: "n", eg: "no", note: "拼音 n 鼻音（no / sun）" },
+  { group: "consonant", code: "l", eg: "law", note: "拼音 l（law / all）" }
+];
+function filterRespellingGuide(query) {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return RESPELLING_GUIDE;
+  const scored = [];
+  RESPELLING_GUIDE.forEach((item, index) => {
+    const code = item.code.toLowerCase();
+    const eg = item.eg.toLowerCase();
+    const note = item.note.toLowerCase();
+    let rank = 99;
+    if (code === q) rank = 0;
+    else if (code.startsWith(q)) rank = 1;
+    else if (code.includes(q)) rank = 2;
+    else if (eg.includes(q) || note.includes(q)) rank = 3;
+    if (rank < 99) scored.push({ item, rank, index });
+  });
+  scored.sort((a, b) => a.rank - b.rank || a.index - b.index);
+  return scored.map((entry) => entry.item);
+}
+var ONSETS_3 = /* @__PURE__ */ new Set(["spr", "str", "skr", "spl", "skw", "skj", "spj", "stj"]);
+var ONSETS_2 = /* @__PURE__ */ new Set([
+  "pr",
+  "br",
+  "tr",
+  "dr",
+  "kr",
+  "gr",
+  "fr",
+  "θr",
+  "ʃr",
+  "pl",
+  "bl",
+  "kl",
+  "gl",
+  "fl",
+  "sl",
+  "tw",
+  "dw",
+  "kw",
+  "gw",
+  "sw",
+  "θw",
+  "sp",
+  "st",
+  "sk",
+  "sm",
+  "sn",
+  "sf",
+  "pj",
+  "bj",
+  "tj",
+  "dj",
+  "kj",
+  "gj",
+  "fj",
+  "vj",
+  "mj",
+  "nj",
+  "hj",
+  "lj",
+  "sj",
+  "zj",
+  "θj"
+]);
+var TRIPHTHONGS = [
+  ["aɪə", "ai", "e"],
+  ["aɪɝ", "ai", "er"],
+  ["aɪɚ", "ai", "er"],
+  ["aʊə", "ao", "e"],
+  ["aʊɝ", "ao", "er"],
+  ["aʊɚ", "ao", "er"],
+  ["eɪə", "ei", "e"],
+  ["əʊə", "ou", "e"],
+  ["oʊə", "ou", "e"]
+];
+var VOWELS = [
+  // Diphthongs
+  ["eɪ", "ei"],
+  ["aɪ", "ai"],
+  ["ɔɪ", "oi"],
+  ["oɪ", "oi"],
+  ["aʊ", "ao"],
+  ["əʊ", "ou"],
+  ["əu", "ou"],
+  ["oʊ", "ou"],
+  ["ɪə", "ier"],
+  ["iə", "ier"],
+  ["ɛə", "air"],
+  ["eə", "air"],
+  ["ʊə", "uer"],
+  ["uə", "uer"],
+  // Long / r-colored / US tense vowels
+  ["iː", "i"],
+  ["uː", "u"],
+  ["ɑː", "a"],
+  ["ɔː", "o"],
+  ["ɜː", "er"],
+  ["ɝ", "er"],
+  ["ɚ", "er"],
+  ["i", "i"],
+  ["u", "u"],
+  ["ɑ", "a"],
+  ["ɔ", "o"],
+  ["o", "o"],
+  ["ɜ", "er"],
+  // Short / lax vowels
+  ["æ", "a"],
+  ["ɛ", "e"],
+  ["e", "e"],
+  ["ɪ", "i"],
+  ["ɒ", "o"],
+  ["ʌ", "a"],
+  ["ʊ", "u"],
+  ["a", "a"],
+  // Schwa / near-open central
+  ["ə", "e"],
+  ["ɐ", "e"]
+];
+var CONSONANTS = [
+  ["tʃ", "ch"],
+  ["dʒ", "j"],
+  ["ʃ", "sh"],
+  ["ʒ", "zh"],
+  ["θ", "th"],
+  ["ð", "th"],
+  ["ŋ", "ng"],
+  ["j", "y"],
+  ["p", "p"],
+  ["b", "b"],
+  ["t", "t"],
+  ["d", "d"],
+  ["k", "k"],
+  ["g", "g"],
+  ["f", "f"],
+  ["v", "v"],
+  ["s", "s"],
+  ["z", "z"],
+  ["h", "h"],
+  ["m", "m"],
+  ["n", "n"],
+  ["l", "l"],
+  ["r", "r"],
+  ["w", "w"]
+];
+var R_MERGE = /* @__PURE__ */ new Map([
+  ["ɑ", "ar"],
+  ["ɑː", "ar"],
+  ["ɔ", "or"],
+  ["ɔː", "or"],
+  ["ɛ", "air"],
+  ["e", "air"],
+  ["i", "ier"],
+  ["iː", "ier"],
+  ["ɪ", "ier"],
+  ["ʊ", "uer"],
+  ["u", "uer"],
+  ["uː", "uer"]
+]);
+var CENTRING_DIPHTHONGS = /* @__PURE__ */ new Set(["ɪə", "iə", "ɛə", "eə", "ʊə", "uə"]);
+function cleanIpaForRespelling(ipa) {
+  let s = String(ipa == null ? "" : ipa).trim();
+  if (!s) return "";
+  s = s.replace(/\(for\s+[^)]+\)/gi, "");
+  s = s.replace(/^[/[\]\s]+|[/[\]\s]+$/g, "");
+  s = s.replace(/\(r\)(?=\s|$)/g, "");
+  s = s.replace(/[()]/g, "");
+  s = s.replace(/\u03b5/g, "ɛ").replace(/\u0279/g, "r").replace(/\u026b/g, "l").replace(/\u0261/g, "g").replace(/'/g, "ˈ").replace(/:/g, "ː").replace(/[.\s]+/g, "");
+  return s.trim();
+}
+function tokenizeIpa(cleaned) {
+  const s = String(cleaned || "");
+  const tokens = [];
+  let i = 0;
+  let pendingStress = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === "ˈ") {
+      pendingStress = 1;
+      i += 1;
+      continue;
+    }
+    if (ch === "ˌ") {
+      if (pendingStress !== 1) pendingStress = 2;
+      i += 1;
+      continue;
+    }
+    if (ch === "ː") {
+      i += 1;
+      continue;
+    }
+    let matched = false;
+    for (const [pat, firstPart, secondPart] of TRIPHTHONGS) {
+      if (s.startsWith(pat, i)) {
+        tokens.push({
+          kind: "V",
+          ipa: pat.slice(0, 2),
+          rep: firstPart,
+          splitSecond: secondPart,
+          stress: pendingStress
+        });
+        pendingStress = 0;
+        i += pat.length;
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
+    for (const [pat, rep] of VOWELS) {
+      if (pat === "iə" && (s.startsWith("əʊ", i + 1) || s.startsWith("əu", i + 1))) {
+        continue;
+      }
+      if (s.startsWith(pat, i)) {
+        tokens.push({
+          kind: "V",
+          ipa: pat,
+          rep,
+          splitSecond: "",
+          stress: pendingStress
+        });
+        pendingStress = 0;
+        i += pat.length;
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
+    for (const [pat, rep] of CONSONANTS) {
+      if (s.startsWith(pat, i)) {
+        tokens.push({
+          kind: "C",
+          ipa: pat,
+          rep,
+          preStress: pendingStress
+        });
+        pendingStress = 0;
+        i += pat.length;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) i += 1;
   }
-  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-phonetics", "aria-label": "音标" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + phonetic + "/")));
+  let carry = 0;
+  for (const tok of tokens) {
+    if (tok.kind === "C") {
+      if (tok.preStress) {
+        carry = tok.preStress === 1 || carry === 1 ? 1 : 2;
+      }
+    } else if (tok.kind === "V" && carry) {
+      tok.stress = tok.stress === 1 || carry === 1 ? 1 : 2;
+      carry = 0;
+    }
+  }
+  return tokens;
+}
+function isValidOnset(cs) {
+  if (cs.length === 0) return true;
+  if (cs.length === 1) return cs[0].ipa !== "ŋ";
+  const key = cs.map((c) => c.ipa).join("");
+  if (cs.length === 2) return ONSETS_2.has(key);
+  if (cs.length === 3) return ONSETS_3.has(key);
+  return false;
+}
+function splitConsonants(cs) {
+  let split = cs.length;
+  for (let k = 0; k <= cs.length; k += 1) {
+    if (isValidOnset(cs.slice(k))) {
+      split = k;
+      break;
+    }
+  }
+  return [cs.slice(0, split), cs.slice(split)];
+}
+function ipaToSyllables(ipa, options = {}) {
+  const cleaned = cleanIpaForRespelling(ipa);
+  if (!cleaned) return [];
+  const word = String(options.word || "").trim();
+  if (word.length >= 4 && cleaned.replace(/[ˈˌː]/g, "").length <= 1) {
+    return [];
+  }
+  const tokens = tokenizeIpa(cleaned);
+  const vowelIndexes = [];
+  for (let i = 0; i < tokens.length; i += 1) {
+    if (tokens[i].kind === "V") vowelIndexes.push(i);
+  }
+  if (!vowelIndexes.length) return [];
+  const syls = vowelIndexes.map(() => ({ onset: [], vowel: null, coda: [], stress: 0 }));
+  syls[0].onset = tokens.slice(0, vowelIndexes[0]);
+  for (let s = 0; s < vowelIndexes.length; s += 1) {
+    const v = tokens[vowelIndexes[s]];
+    syls[s].vowel = v;
+    syls[s].stress = v.stress;
+    if (s + 1 < vowelIndexes.length) {
+      const between = tokens.slice(vowelIndexes[s] + 1, vowelIndexes[s + 1]);
+      const [coda, onset] = splitConsonants(between);
+      syls[s].coda = coda;
+      syls[s + 1].onset = onset;
+    } else {
+      syls[s].coda = tokens.slice(vowelIndexes[s] + 1);
+    }
+  }
+  const expanded = [];
+  for (let s = 0; s < syls.length; s += 1) {
+    const syl = syls[s];
+    const v = syl.vowel;
+    const onsetStr = syl.onset.map((c) => c.rep).join("");
+    let codaArr = syl.coda.slice();
+    if (v.splitSecond) {
+      expanded.push({ rawText: onsetStr + v.rep, stress: syl.stress === 1 ? 1 : syl.stress });
+      const codaStr2 = codaArr.map((c) => c.rep).join("");
+      expanded.push({ rawText: v.splitSecond + codaStr2, stress: 0 });
+      continue;
+    }
+    let vStr = v.rep;
+    if (codaArr.length > 0 && codaArr[0].ipa === "r" && R_MERGE.has(v.ipa)) {
+      vStr = R_MERGE.get(v.ipa);
+      codaArr = codaArr.slice(1);
+    } else if (CENTRING_DIPHTHONGS.has(v.ipa) && codaArr.length === 0 && syls[s + 1] && syls[s + 1].onset.length > 0 && syls[s + 1].onset[0].ipa === "r") {
+      syls[s + 1].onset = syls[s + 1].onset.slice(1);
+    } else if ((v.ipa === "ə" || v.ipa === "ɐ") && v.stress === 1) {
+      vStr = "a";
+    }
+    const codaStr = codaArr.map((c) => c.rep).join("");
+    const rawText = onsetStr + vStr + codaStr;
+    if (rawText) {
+      expanded.push({ rawText, stress: syl.stress });
+    }
+  }
+  if (!expanded.length) return [];
+  const isMulti = expanded.length > 1;
+  return expanded.map((item) => {
+    const isPrimary = isMulti && item.stress === 1;
+    const cleanText = item.rawText.replace(/[^A-Za-z]/g, "");
+    return {
+      text: isPrimary ? cleanText.toUpperCase() : cleanText.toLowerCase(),
+      stress: isPrimary ? 1 : item.stress === 2 ? 2 : 0
+    };
+  }).filter((item) => item.text.length > 0);
+}
+function buildRespellingDisplay({ uk, us, phonetic, word } = {}) {
+  const ukSyllables = uk ? ipaToSyllables(uk, { accent: "uk", word }) : [];
+  const usSyllables = us ? ipaToSyllables(us, { accent: "us", word }) : [];
+  const genericSyllables = !uk && !us && phonetic ? ipaToSyllables(phonetic, { accent: "us", word }) : [];
+  const ukText = ukSyllables.map((s) => s.text).join("-");
+  const usText = usSyllables.map((s) => s.text).join("-");
+  const genericText = genericSyllables.map((s) => s.text).join("-");
+  if (ukSyllables.length && usSyllables.length) {
+    if (ukText.toLowerCase() === usText.toLowerCase()) {
+      return { kind: "merged", syllables: usSyllables, text: usText };
+    }
+    return {
+      kind: "dual",
+      uk: { syllables: ukSyllables, text: ukText },
+      us: { syllables: usSyllables, text: usText }
+    };
+  }
+  if (ukSyllables.length) {
+    return { kind: "single", tag: "英", syllables: ukSyllables, text: ukText };
+  }
+  if (usSyllables.length) {
+    return { kind: "single", tag: "美", syllables: usSyllables, text: usText };
+  }
+  if (genericSyllables.length) {
+    return { kind: "single", tag: "", syllables: genericSyllables, text: genericText };
+  }
+  return null;
+}
+
+// src/client/features/word/WordFeedback.jsx
+var MODE_META = {
+  ipa: { next: "both", label: "拼读", title: "开启通俗拼读（音标 + 拼读）" },
+  both: { next: "respelling", label: "仅拼读", title: "当前：音标 + 拼读，点击切换为仅通俗拼读" },
+  respelling: { next: "ipa", label: "音标", title: "当前：仅通俗拼读，点击切回国际音标" }
+};
+function RespellingSyllables({ syllables }) {
+  if (!Array.isArray(syllables) || !syllables.length) return null;
+  return /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-respell-word" }, syllables.map((syl, idx) => /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, { key: idx }, idx > 0 ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-respell-sep", "aria-hidden": "true" }, "-") : null, /* @__PURE__ */ import_react15.default.createElement("span", { className: syl.stress === 1 ? "eg-respell-syl is-stress" : "eg-respell-syl" }, syl.text))));
+}
+function PhoneticRow({ uk, us, phonetic, word }) {
+  const shared = useShared();
+  const mode = shared.settings && shared.settings.phoneticMode || "ipa";
+  const [guideOpen, setGuideOpen] = (0, import_react15.useState)(false);
+  const [guideQuery, setGuideQuery] = (0, import_react15.useState)("");
+  const wrapRef = (0, import_react15.useRef)(null);
+  const respelling = (0, import_react15.useMemo)(() => buildRespellingDisplay({ uk, us, phonetic, word }), [uk, us, phonetic, word]);
+  const filteredGuide = (0, import_react15.useMemo)(() => filterRespellingGuide(guideQuery), [guideQuery]);
+  const vowelGuide = (0, import_react15.useMemo)(() => filteredGuide.filter((item) => item.group === "vowel"), [filteredGuide]);
+  const consonantGuide = (0, import_react15.useMemo)(() => filteredGuide.filter((item) => item.group === "consonant"), [filteredGuide]);
+  const showIpa = mode === "ipa" || mode === "both" || !respelling;
+  const showRespelling = Boolean(respelling && (mode === "respelling" || mode === "both"));
+  (0, import_react15.useEffect)(() => {
+    setGuideOpen(false);
+    setGuideQuery("");
+  }, [uk, us, phonetic, word, mode]);
+  (0, import_react15.useEffect)(() => {
+    if (!guideOpen) {
+      setGuideQuery("");
+      return void 0;
+    }
+    const onPointerDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setGuideOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (guideQuery) setGuideQuery("");
+        else setGuideOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [guideOpen, guideQuery]);
+  if (!uk && !us && !phonetic) return null;
+  const modeMeta = MODE_META[mode] || MODE_META.ipa;
+  const cycleMode = (e) => {
+    if (e && e.detail > 0 && e.currentTarget) e.currentTarget.blur();
+    const next = modeMeta.next;
+    store.setSettings({ phoneticMode: next });
+    api("/settings", {
+      method: "POST",
+      body: JSON.stringify({ phoneticMode: next })
+    }).catch(() => {
+    });
+  };
+  const toggleGuide = (e) => {
+    if (e && e.detail > 0 && e.currentTarget) e.currentTarget.blur();
+    setGuideOpen((prev) => !prev);
+  };
+  const tools = respelling ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tools" }, /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "eg-phonetic-toggle",
+      title: modeMeta.title,
+      onClick: cycleMode
+    },
+    modeMeta.label
+  ), showRespelling ? /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "eg-phonetic-help" + (guideOpen ? " active" : ""),
+      "aria-expanded": guideOpen ? "true" : "false",
+      "aria-label": "通俗拼读速查说明",
+      title: "查看通俗拼读规则与常见音节对照",
+      onClick: toggleGuide
+    },
+    "?"
+  ) : null) : null;
+  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-phonetics-wrap", ref: wrapRef }, showIpa ? uk || us ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-phonetics", "aria-label": "英美音标" }, uk ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + uk + "/")) : null, us ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + us + "/")) : null, tools) : /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-phonetics", "aria-label": "音标" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + phonetic + "/")), tools) : null, showRespelling ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-phonetics eg-respell-row", "aria-label": "通俗拼读" }, respelling.kind === "dual" ? /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react15.default.createElement(RespellingSyllables, { syllables: respelling.uk.syllables })), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react15.default.createElement(RespellingSyllables, { syllables: respelling.us.syllables }))) : /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-phonetic-tag is-respell" }, respelling.tag || "拼读"), /* @__PURE__ */ import_react15.default.createElement(RespellingSyllables, { syllables: respelling.syllables })), !showIpa ? tools : null) : null, guideOpen && showRespelling ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide", role: "region", "aria-label": "通俗拼读速查" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-head" }, /* @__PURE__ */ import_react15.default.createElement("span", null, /* @__PURE__ */ import_react15.default.createElement("strong", null, "大写加粗"), " = 重读音节 · ", /* @__PURE__ */ import_react15.default.createElement("code", null, "-"), " = 音节拆分"), /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "eg-respell-guide-close",
+      "aria-label": "关闭速查",
+      onClick: () => setGuideOpen(false)
+    },
+    "×"
+  )), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-search-wrap" }, /* @__PURE__ */ import_react15.default.createElement(
+    "input",
+    {
+      type: "text",
+      className: "eg-respell-search",
+      value: guideQuery,
+      onChange: (e) => setGuideQuery(e.target.value),
+      placeholder: "搜索拼读符号（共 39 种），如 air / th / zh…",
+      "aria-label": "搜索拼读符号"
+    }
+  ), guideQuery ? /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "eg-respell-search-clear",
+      "aria-label": "清空搜索",
+      onClick: () => setGuideQuery("")
+    },
+    "×"
+  ) : null), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-body" }, !vowelGuide.length && !consonantGuide.length ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-empty" }, "未找到「" + guideQuery.trim() + "」对应的拼读说明") : /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, vowelGuide.length ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-group" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-group-title" }, "元音 / 韵母（" + vowelGuide.length + "）"), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-grid" }, vowelGuide.map((item) => /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-item", key: item.code }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-respell-guide-code" }, item.code), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-respell-guide-note" }, item.note))))) : null, consonantGuide.length ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-group" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-group-title" }, "辅音 / 声母（" + consonantGuide.length + "）"), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-grid" }, consonantGuide.map((item) => /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-respell-guide-item", key: item.code }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-respell-guide-code" }, item.code), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-respell-guide-note" }, item.note))))) : null))) : null);
 }
 function WordFeedback({ res, revealed, busy, rateBusy, onRate }) {
   if (!res) return null;
@@ -2094,9 +2641,9 @@ function WordFeedback({ res, revealed, busy, rateBusy, onRate }) {
         /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-fsrs-lbl" }, opt.label),
         /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-fsrs-iv" }, preview.text)
       );
-    }))) : null, res.reference && /[^a-zA-Z]/.test(res.reference) ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference) : null, /* @__PURE__ */ import_react15.default.createElement(PhoneticRow, { uk: res.uk, us: res.us, phonetic: res.phonetic }), /* @__PURE__ */ import_react15.default.createElement(ExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }));
+    }))) : null, res.reference && /[^a-zA-Z]/.test(res.reference) ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference) : null, /* @__PURE__ */ import_react15.default.createElement(PhoneticRow, { uk: res.uk, us: res.us, phonetic: res.phonetic, word: res.reference }), /* @__PURE__ */ import_react15.default.createElement(ExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }));
   }
-  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-fb bad" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse eg-word-miss-wrap" + (!revealed ? " open" : ""), "aria-hidden": revealed ? "true" : "false" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-word-miss" }, (res.revealed ? "已按错误记录，可再试一次或查看答案 · " : "拼写有误，可再试一次或查看答案 · ") + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")))), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse eg-word-reveal" + (revealed ? " open" : ""), "aria-hidden": revealed ? "false" : "true" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse-inner" }, res.revealed ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-word-miss is-reveal" }, "已按错误记录，可点“再试一次”拼写 · " + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")) : null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference), /* @__PURE__ */ import_react15.default.createElement(PhoneticRow, { uk: res.uk, us: res.us, phonetic: res.phonetic }), /* @__PURE__ */ import_react15.default.createElement(ExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }))));
+  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-fb bad" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse eg-word-miss-wrap" + (!revealed ? " open" : ""), "aria-hidden": revealed ? "true" : "false" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-word-miss" }, (res.revealed ? "已按错误记录，可再试一次或查看答案 · " : "拼写有误，可再试一次或查看答案 · ") + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")))), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse eg-word-reveal" + (revealed ? " open" : ""), "aria-hidden": revealed ? "false" : "true" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse-inner" }, res.revealed ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-word-miss is-reveal" }, "已按错误记录，可点“再试一次”拼写 · " + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")) : null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference), /* @__PURE__ */ import_react15.default.createElement(PhoneticRow, { uk: res.uk, us: res.us, phonetic: res.phonetic, word: res.reference }), /* @__PURE__ */ import_react15.default.createElement(ExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }))));
 }
 
 // src/client/features/word/WordPractice.jsx
@@ -3714,6 +4261,11 @@ var FALLBACK_REASONING_EFFORTS = [
   { id: "high", label: "高", desc: "深度", detail: "深度思考，表达更细腻严谨，但等待时间会明显变长" },
   { id: "auto", label: "跟随", desc: "默认", detail: "不覆盖思考强度，跟随 DSH 当前默认模型的思考设置" }
 ];
+var FALLBACK_PHONETIC_MODES = [
+  { id: "ipa", label: "国际音标", desc: "经典", detail: "仅展示英 / 美国际音标（IPA），保持简洁紧凑" },
+  { id: "both", label: "双显", desc: "音标 + 拼读", detail: "同时展示国际音标与通俗拼读（英美读法相同时自动合并），无声认读并逐步熟悉音标" },
+  { id: "respelling", label: "通俗拼读", desc: "零门槛", detail: "按汉语拼音习惯分音节与大写重音标示读法（如 e-KA-me-deit），不懂音标也能直接读准" }
+];
 function shortBankName2(name) {
   return String(name || "").replace(/^内置\s*·\s*/, "");
 }
@@ -3766,7 +4318,7 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
       setError("");
       const optimisticPatch = optimisticOverride !== void 0 ? optimisticOverride : typeof patchOrBuilder === "function" ? null : patchOrBuilder;
       const scalarPatch = {};
-      for (const key of ["confetti", "sessionLink", "bankLink", "bankRetries", "reportLevel", "topicId", "fsrsRetention", "reasoningEffort"]) {
+      for (const key of ["confetti", "sessionLink", "bankLink", "bankRetries", "reportLevel", "topicId", "fsrsRetention", "reasoningEffort", "phoneticMode"]) {
         if (optimisticPatch && optimisticPatch[key] !== void 0) scalarPatch[key] = optimisticPatch[key];
       }
       const hasOptimisticTopics = Boolean(optimisticPatch && Array.isArray(optimisticPatch.customTopics));
@@ -3847,11 +4399,16 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
     const fb = FALLBACK_REASONING_EFFORTS.find((f) => f.id === item.id);
     return item.detail || !fb ? item : { ...item, detail: fb.detail };
   });
+  const phoneticModes = (data && Array.isArray(data.phoneticModes) && data.phoneticModes.length ? data.phoneticModes : FALLBACK_PHONETIC_MODES).map((item) => {
+    const fb = FALLBACK_PHONETIC_MODES.find((f) => f.id === item.id);
+    return item.detail || !fb ? item : { ...item, detail: fb.detail };
+  });
   const customTopics = settings.customTopics || [];
   const activeId = settings.topicId;
   const activeLevel = settings.reportLevel || "B1";
   const activeRetention = Number.isFinite(Number(settings.fsrsRetention)) ? Number(settings.fsrsRetention) : 0.9;
   const activeReasoningEffort = settings.reasoningEffort || "off";
+  const activePhoneticMode = shared.settings && shared.settings.phoneticMode || settings.phoneticMode || "ipa";
   const chooseDirection = (id) => {
     if (id === activeId) return;
     save({ topicId: id }, true);
@@ -3867,6 +4424,10 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
   const chooseReasoningEffort = (value) => {
     if (!value || value === activeReasoningEffort) return;
     save({ reasoningEffort: value }, false);
+  };
+  const choosePhoneticMode = (value) => {
+    if (!value || value === activePhoneticMode) return;
+    save({ phoneticMode: value }, false);
   };
   const addCustom = (rawLabel) => {
     const label = String(rawLabel || "").trim();
@@ -3982,11 +4543,13 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
     levels,
     retentions,
     reasoningEfforts,
+    phoneticModes,
     customTopics,
     activeId,
     activeLevel,
     activeRetention,
     activeReasoningEffort,
+    activePhoneticMode,
     banks,
     activeBankId,
     builtinBanks,
@@ -3999,6 +4562,7 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
     chooseReportLevel,
     chooseRetention,
     chooseReasoningEffort,
+    choosePhoneticMode,
     addCustom,
     removeCustom,
     setRetries,
@@ -4014,9 +4578,12 @@ function PracticePrefsSection({
   settings,
   reasoningEfforts,
   activeReasoningEffort,
+  phoneticModes,
+  activePhoneticMode,
   onSave,
   onSetRetries,
-  onChooseReasoningEffort
+  onChooseReasoningEffort,
+  onChoosePhoneticMode
 }) {
   const effortOptions = Array.isArray(reasoningEfforts) ? reasoningEfforts : [];
   const selectableEfforts = effortOptions.filter((item) => item.id !== "off");
@@ -4024,6 +4591,12 @@ function PracticePrefsSection({
   const thinkingOn = currentEffort !== "off";
   const lastEnabledRef = (0, import_react28.useRef)("low");
   const [hoverEffort, setHoverEffort] = (0, import_react28.useState)(null);
+  const phoneticOptions = Array.isArray(phoneticModes) ? phoneticModes : [];
+  const currentPhoneticMode = activePhoneticMode || "ipa";
+  const [hoverPhonetic, setHoverPhonetic] = (0, import_react28.useState)(null);
+  const activePhoneticObj = phoneticOptions.find((item) => item.id === currentPhoneticMode) || phoneticOptions[0] || null;
+  const shownPhoneticObj = (hoverPhonetic ? phoneticOptions.find((item) => item.id === hoverPhonetic) : null) || activePhoneticObj;
+  const previewMode = shownPhoneticObj && shownPhoneticObj.id || currentPhoneticMode;
   (0, import_react28.useEffect)(() => {
     if (currentEffort && currentEffort !== "off") {
       lastEnabledRef.current = currentEffort;
@@ -4041,7 +4614,25 @@ function PracticePrefsSection({
       "aria-label": "彩带庆祝",
       onClick: () => onSave({ confetti: !settings.confetti }, false)
     }
-  ))), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-title" }, "深度思考"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-desc" }, "关闭后将跳过思考过程以大幅加快文章生成、出题与讲解速度；开启后可按需调节模型思考强度（仅对支持思考的模型生效）。")), /* @__PURE__ */ import_react28.default.createElement(
+  ))), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-title" }, "发音标注"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-desc" }, "控制单词拼写反馈中的读音展示方式（静音工作场景推荐开启通俗拼读）。")), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-phonetic-mode-list", onMouseLeave: () => setHoverPhonetic(null) }, phoneticOptions.map((item) => {
+    const isActive = item.id === currentPhoneticMode;
+    return /* @__PURE__ */ import_react28.default.createElement(
+      "button",
+      {
+        type: "button",
+        key: item.id,
+        className: "eg-effort-btn" + (isActive ? " active" : ""),
+        "aria-pressed": isActive ? "true" : "false",
+        title: item.label + (item.desc ? " · " + item.desc : ""),
+        onMouseEnter: () => setHoverPhonetic(item.id),
+        onFocus: () => setHoverPhonetic(item.id),
+        onBlur: () => setHoverPhonetic((prev) => prev === item.id ? null : prev),
+        onClick: () => onChoosePhoneticMode && onChoosePhoneticMode(item.id)
+      },
+      /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-effort-label" }, item.label),
+      item.desc ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-effort-desc" }, item.desc) : null
+    );
+  })), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-phonetic-preview", "aria-label": "发音标注示例" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-phonetic-preview-word" }, "accommodate"), previewMode === "ipa" || previewMode === "both" ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-phonetic-preview-ipa" }, "/əˈkɑməˌdeɪt/") : null, previewMode === "respelling" || previewMode === "both" ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-phonetic-preview-respell" }, "e-", /* @__PURE__ */ import_react28.default.createElement("strong", null, "KA"), "-me-deit") : null), shownPhoneticObj && shownPhoneticObj.detail ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-effort-detail eg-phonetic-detail" }, shownPhoneticObj.detail) : null), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-title" }, "深度思考"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-desc" }, "关闭后将跳过思考过程以大幅加快文章生成、出题与讲解速度；开启后可按需调节模型思考强度（仅对支持思考的模型生效）。")), /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       type: "button",
@@ -4389,11 +4980,13 @@ function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportConfigChan
     levels,
     retentions,
     reasoningEfforts,
+    phoneticModes,
     customTopics,
     activeId,
     activeLevel,
     activeRetention,
     activeReasoningEffort,
+    activePhoneticMode,
     activeBankId,
     builtinBanks,
     customBanks,
@@ -4405,6 +4998,7 @@ function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportConfigChan
     chooseReportLevel,
     chooseRetention,
     chooseReasoningEffort,
+    choosePhoneticMode,
     addCustom,
     removeCustom,
     setRetries,
@@ -4438,9 +5032,12 @@ function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportConfigChan
       settings,
       reasoningEfforts,
       activeReasoningEffort,
+      phoneticModes,
+      activePhoneticMode,
       onSave: save,
       onSetRetries: setRetries,
-      onChooseReasoningEffort: chooseReasoningEffort
+      onChooseReasoningEffort: chooseReasoningEffort,
+      onChoosePhoneticMode: choosePhoneticMode
     }
   ), /* @__PURE__ */ import_react33.default.createElement(
     WordBankSection,
