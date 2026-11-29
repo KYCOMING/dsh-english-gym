@@ -7,10 +7,13 @@ import {
   applyWordReview,
   computeRetrievability,
   ensureFsrsMemory,
+  FSRS_DEFAULT_WEIGHTS,
   FSRS_RATING,
   inspectWordMemory,
   markWordMastered,
   MASTERY_STABILITY_DAYS,
+  MIN_GOOD_REVIEW_MS,
+  MIN_HARD_REVIEW_MS,
   pickWordSrs,
   previewWordRatings,
   SHORT_TERM_MS,
@@ -47,6 +50,8 @@ test('applyWordReview handles FSRS-6 initial ratings, misses, retries, early con
 
   const missRetry = applyWordReview(miss1.memory, { correct: false, clean: false, countLapse: false, now: t0 + 5000 })
   assert.equal(missRetry.memory.lapses, 1)
+  assert.equal(missRetry.memory.stability, miss1.memory.stability)
+  assert.equal(missRetry.memory.difficulty, miss1.memory.difficulty)
 
   // Retry-after-miss spelled right (clean=false) stays in 5m consolidation
   const retryCorrect = applyWordReview(missRetry.memory, { correct: true, clean: false, now: t0 + 10_000 })
@@ -499,4 +504,79 @@ test('createWordService.checkWord with giveUp marks wrong, reveals metadata, avo
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('same-question retries and giveUp do not decay stability or inflate difficulty beyond first miss', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-word-retry-decay-'))
+  try {
+    const svc = createWordService({ dir })
+    svc.importBank({
+      name: 'Retry Decay Bank',
+      content: 'desirable\t值得向往的；可取的\n',
+    })
+
+    const q = svc.nextWord({ mode: 'new' })
+    svc.checkWord({ id: q.id, answer: 'desirabel' })
+    const afterFirstMiss = { ...loadState(dir).wordMemory.desirable }
+
+    svc.checkWord({ id: q.id, answer: 'desirabl' })
+    svc.checkWord({ id: q.id, answer: 'desirble' })
+    svc.checkWord({ id: q.id, answer: '', revealed: true, giveUp: true })
+    const afterRetries = loadState(dir).wordMemory.desirable
+
+    assert.equal(afterRetries.lapses, 1)
+    assert.equal(afterRetries.stability, afterFirstMiss.stability)
+    assert.equal(afterRetries.difficulty, afterFirstMiss.difficulty)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('graduating from 5m consolidation schedules >= 12h/1d/2d and recovers collapsed sub-day records', () => {
+  const t0 = 1_700_000_000_000
+  const miss = applyWordReview(null, { correct: false, clean: false, countLapse: true, now: t0 })
+  const retry = applyWordReview(miss.memory, { correct: true, clean: false, now: t0 + 10_000 })
+  const gradAt = retry.memory.dueAt
+
+  const previews = previewWordRatings(retry.memory, { now: gradAt })
+  assert.ok(previews)
+  assert.ok(previews.hard.intervalMs >= MIN_HARD_REVIEW_MS)
+  assert.ok(previews.good.intervalMs >= MIN_GOOD_REVIEW_MS)
+  assert.ok(previews.easy.intervalMs >= 2 * DAY)
+
+  for (const [k, rating] of [
+    ['hard', FSRS_RATING.HARD],
+    ['good', FSRS_RATING.GOOD],
+    ['easy', FSRS_RATING.EASY],
+  ]) {
+    const applied = applyWordReview(retry.memory, { correct: true, clean: true, rating, now: gradAt })
+    assert.equal(applied.nextIntervalMs, previews[k].intervalMs)
+  }
+
+  // Collapsed legacy/buggy record (e.g., S=0.017, D=9.6) escapes immediately on clean recall
+  let collapsed = {
+    state: 'review',
+    stability: 0.017,
+    difficulty: 9.6,
+    dueAt: t0,
+    lastAt: t0 - 25 * 60 * 1000,
+    reps: 8,
+    lapses: 3,
+    mastered: false,
+    fsrs: 6,
+  }
+  const escaped = applyWordReview(collapsed, { correct: true, clean: true, rating: FSRS_RATING.GOOD, now: t0 })
+  assert.ok(escaped.nextIntervalMs >= MIN_GOOD_REVIEW_MS)
+  assert.ok(escaped.stability >= FSRS_DEFAULT_WEIGHTS[0])
+
+  let mem = escaped.memory
+  let steps = 1
+  while (!mem.mastered && steps < 16) {
+    const next = applyWordReview(mem, { correct: true, clean: true, rating: FSRS_RATING.GOOD, now: mem.dueAt })
+    assert.ok(next.mastered || next.nextIntervalMs >= MIN_GOOD_REVIEW_MS)
+    mem = next.memory
+    steps += 1
+  }
+  assert.equal(mem.mastered, true)
+  assert.ok(steps <= 16)
 })

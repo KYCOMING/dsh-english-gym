@@ -4,6 +4,8 @@ const DAY = 24 * HOUR
 
 export const SHORT_TERM_MS = 5 * MINUTE
 export const MIN_GRADUATE_MS = 10 * MINUTE
+export const MIN_HARD_REVIEW_MS = 12 * HOUR
+export const MIN_GOOD_REVIEW_MS = DAY
 export const DEFAULT_REQUEST_RETENTION = 0.9
 export const MASTERY_STABILITY_DAYS = 90
 export const FSRS_MAX_FAMILIARITY = 5
@@ -255,10 +257,19 @@ function computeRecallCandidate(prev, rating, now, retention) {
       const r = computeRetrievability(elapsedDays, prev.stability)
       stability = nextRecallStability(prev.difficulty, prev.stability, r, rating)
     }
+    const minRecallStability =
+      rating === FSRS_RATING.EASY
+        ? FSRS_DEFAULT_WEIGHTS[0] * 1.6
+        : rating === FSRS_RATING.GOOD
+          ? FSRS_DEFAULT_WEIGHTS[0]
+          : FSRS_DEFAULT_WEIGHTS[0] * 0.6
+    if (stability < minRecallStability) stability = minRecallStability
     difficulty = nextDifficulty(prev.difficulty, rating)
   }
 
   let intervalMs = intervalDaysToMs(nextIntervalDays(stability, retention))
+  const minIntervalMs = rating >= FSRS_RATING.GOOD ? MIN_GOOD_REVIEW_MS : MIN_HARD_REVIEW_MS
+  if (intervalMs < minIntervalMs) intervalMs = minIntervalMs
   if (prev && prev.state === 'review' && Number.isFinite(prev.dueAt) && now < prev.dueAt && rating >= FSRS_RATING.GOOD) {
     const remaining = Math.max(MIN_GRADUATE_MS, prev.dueAt - now)
     if (intervalMs < remaining) {
@@ -324,6 +335,10 @@ export function applyWordReview(
       stability = initStability(FSRS_RATING.AGAIN)
       difficulty = initDifficulty(FSRS_RATING.AGAIN)
       state = 'learning'
+    } else if (!correct && !countLapse) {
+      stability = prev.stability
+      difficulty = prev.difficulty
+      state = prev.state === 'review' ? 'relearning' : prev.state
     } else {
       const elapsedDays = prev.lastAt > 0 ? Math.max(0, (now - prev.lastAt) / DAY) : 0
       const r = prev.mastered ? 0.5 : computeRetrievability(elapsedDays, prev.stability)
