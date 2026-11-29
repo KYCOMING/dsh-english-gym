@@ -4030,7 +4030,7 @@ function PracticePrefsSection({
       "aria-label": "会话关联",
       onClick: () => onSave({ sessionLink: !settings.sessionLink }, "phrase")
     }
-  ))), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-title" }, "词库关联"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-desc" }, "开启后，短语出题和今日文章会从当前词库挑词，自然融入句子和文章（不硬塞）。")), /* @__PURE__ */ import_react28.default.createElement(
+  ))), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-title" }, "词库关联"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-setting-desc" }, "开启后，短语出题和今日文章会从当前词库挑词（优先关联待复习单词），自然融入句子和文章（不硬塞）。")), /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       type: "button",

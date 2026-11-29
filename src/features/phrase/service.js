@@ -5,7 +5,7 @@ import { generateQuestion } from './generate.js'
 import { readSessionExcerpt } from './session.js'
 import { recordStudy } from '../activity/service.js'
 import { normalizeSettings } from '../settings/service.js'
-import { pickBankCandidates } from '../word/sample.js'
+import { countDueBankWords, pickBankCandidates } from '../word/sample.js'
 
 function prunePending(state) {
   const entries = Object.entries(state.pending || {})
@@ -112,8 +112,11 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
       }
       const topic = typeof getTopic === 'function' ? getTopic() : conf.topic
       const words = opts.bankLink ? pickBankCandidates(dir, snapshot, 24) : []
+      const hasDueWords = words.some((w) => w && w.due)
       const retries = opts.bankLink ? opts.bankRetries : 0
       let best = null
+      let bestDueCount = -1
+      let bestCount = -1
       let last = null
       for (let attempt = 0; attempt <= retries; attempt += 1) {
         checkAborted()
@@ -129,9 +132,13 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
         last = q
         if (!q || q.fallback) break
         const usedCount = Array.isArray(q.used) ? q.used.length : 0
-        const bestCount = best && Array.isArray(best.used) ? best.used.length : -1
-        if (!best || usedCount > bestCount) best = q
-        if (!words.length || usedCount > 0) break
+        const dueCount = hasDueWords ? countDueBankWords(q.used, words) : 0
+        if (!best || dueCount > bestDueCount || (dueCount === bestDueCount && usedCount > bestCount)) {
+          best = q
+          bestDueCount = dueCount
+          bestCount = usedCount
+        }
+        if (!words.length || (hasDueWords ? dueCount > 0 : usedCount > 0)) break
       }
       const chosen = best || last
       picked = {

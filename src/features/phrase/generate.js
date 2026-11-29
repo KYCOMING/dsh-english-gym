@@ -342,10 +342,25 @@ export async function generateQuestion(
       `phrases or collocations the answer should use (e.g. "business trip; get to know"), plus optionally ` +
       `a brief English sentence frame. English only, never the full translation, max ~15 words.\n`
     if (candidates.length) {
-      prompt +=
-        `Optional vocabulary from the learner's current word bank. Weave 2-4 of these into the English sentence ` +
-        `ONLY where they fit naturally; skip the rest, never force them, and never list or mention them:\n` +
-        `${formatCandidateList(candidates)}\n`
+      const dueCandidates = candidates.filter((c) => c && c.due)
+      const otherCandidates = candidates.filter((c) => !c || !c.due)
+      if (dueCandidates.length && otherCandidates.length) {
+        prompt +=
+          `PRIORITY — words due for review (strongly prefer weaving 1-3 of these into the English sentence where they fit naturally):\n` +
+          `${formatCandidateList(dueCandidates)}\n` +
+          `Secondary vocabulary from the same word bank (only use if none of the due-for-review words fit naturally; never force any word, and never list or mention them):\n` +
+          `${formatCandidateList(otherCandidates)}\n`
+      } else if (dueCandidates.length) {
+        prompt +=
+          `Optional vocabulary due for review from the learner's current word bank. Weave 2-4 of these into the English sentence ` +
+          `ONLY where they fit naturally; skip the rest, never force them, and never list or mention them:\n` +
+          `${formatCandidateList(dueCandidates)}\n`
+      } else {
+        prompt +=
+          `Optional vocabulary from the learner's current word bank. Weave 2-4 of these into the English sentence ` +
+          `ONLY where they fit naturally; skip the rest, never force them, and never list or mention them:\n` +
+          `${formatCandidateList(candidates)}\n`
+      }
     }
   }
   prompt +=

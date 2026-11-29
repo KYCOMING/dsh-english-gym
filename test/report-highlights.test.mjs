@@ -75,6 +75,29 @@ test('normalizeReportHighlights prioritizes bank words, inherits POS, and falls 
   assert.ok(fallback.every((h) => h.fromBank === true))
 })
 
+test('normalizeReportHighlights keeps due bank words ahead of non-due bank words when capped and strips internal fields', () => {
+  const body = 'Teams must maintain steady throughput while resolving a compact backlog and latent defect.'
+  const candidates = [
+    { word: 'steady', meaning: '稳定的', pos: 'adj', due: false },
+    { word: 'throughput', meaning: '吞吐量', pos: 'n', due: false },
+    { word: 'compact', meaning: '紧凑的', pos: 'adj', due: true },
+    { word: 'latent', meaning: '潜在的', pos: 'adj', due: true },
+  ]
+  const raw = [
+    { word: 'steady', pos: 'adj', zh: '稳定的' },
+    { word: 'throughput', pos: 'n', zh: '吞吐量' },
+    { word: 'compact', pos: 'adj', zh: '紧凑的' },
+    { word: 'latent', pos: 'adj', zh: '潜在的' },
+  ]
+
+  const capped = normalizeReportHighlights(raw, body, candidates, 2)
+  assert.deepEqual(
+    capped.map((h) => h.word),
+    ['compact', 'latent'],
+  )
+  assert.ok(capped.every((h) => h.fromBank === true && !('_due' in h) && !('_index' in h)))
+})
+
 test('segmentReportParagraphs highlights first occurrence only, longest-first, preserving case', () => {
   const paragraphs = [
     'Compact models stay compact when engineers burn through limits.',

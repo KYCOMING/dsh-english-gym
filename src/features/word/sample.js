@@ -18,22 +18,32 @@ function shuffle(list) {
   return arr
 }
 
-function toCandidate(entry) {
+function toCandidate(entry, due = false) {
   return {
     word: clean(entry.word),
     meaning: String(entry.meaning || '').trim().slice(0, 40),
     pos: String(entry.pos || '').trim(),
+    due: Boolean(due),
   }
+}
+
+function dueRetrievability(fsrs, now) {
+  if (fsrs.lastAt > 0) {
+    return computeRetrievability(Math.max(0, (now - fsrs.lastAt) / DAY_MS), fsrs.stability)
+  }
+  const overdueDays = Number.isFinite(fsrs.dueAt) ? Math.max(0, (now - fsrs.dueAt) / DAY_MS) : 0
+  return computeRetrievability(overdueDays + fsrs.stability, fsrs.stability)
 }
 
 /**
  * Pick a handful of words from the learner's active word bank, for prompts that
- * should softly incorporate current vocabulary. Prefers recently studied words
- * (up to half the pool) and fills the rest with random bank words.
+ * should softly incorporate current vocabulary. Strongly prioritizes words due
+ * for review (ordered by FSRS urgency) and fills remaining slots with weak/learning,
+ * recently studied, and unseen bank words.
  *
- * @returns {Array<{word:string, meaning:string, pos:string}>}
+ * @returns {Array<{word:string, meaning:string, pos:string, due:boolean}>}
  */
-export function pickBankCandidates(dir, state, count = 24) {
+export function pickBankCandidates(dir, state, count = 24, options = {}) {
   const bank = resolveActiveBank(dir, state)
   const entries = bank && Array.isArray(bank.entries) ? bank.entries : []
   const wanted = Math.max(1, Math.min(60, Number(count) || 24))
@@ -45,16 +55,17 @@ export function pickBankCandidates(dir, state, count = 24) {
     if (word.length < 2 || word.length > 24) continue
     const key = word.toLowerCase()
     if (byWord.has(key)) continue
-    byWord.set(key, toCandidate(entry))
+    byWord.set(key, toCandidate(entry, false))
   }
   const all = Array.from(byWord.values())
   if (!all.length) return []
 
   const memMap = state && state.wordMemory && typeof state.wordMemory === 'object' ? state.wordMemory : {}
-  const now = Date.now()
+  const now = Number.isFinite(Number(options && options.now)) ? Number(options.now) : Date.now()
   const recent = new Set((state && Array.isArray(state.wordRecent) ? state.wordRecent : []).map((w) => String(w).toLowerCase()))
 
-  const dueOrLapsedPool = []
+  const duePool = []
+  const weakPool = []
   const learningPool = []
   const recentPool = []
   const restPool = []
@@ -65,10 +76,18 @@ export function pickBankCandidates(dir, state, count = 24) {
     if (fsrs) {
       if (fsrs.mastered === true) continue
       const isDue = Number.isFinite(fsrs.dueAt) && fsrs.dueAt <= now
-      const elapsedDays = fsrs.lastAt > 0 ? Math.max(0, (now - fsrs.lastAt) / DAY_MS) : 0
-      const r = fsrs.lastAt > 0 ? computeRetrievability(elapsedDays, fsrs.stability) : 1
-      if (isDue || fsrs.lapses > 0 || fsrs.difficulty >= 7 || r < 0.85) dueOrLapsedPool.push(item)
-      else learningPool.push(item)
+      if (isDue) {
+        duePool.push({
+          item: { ...item, due: true },
+          fsrs,
+          r: dueRetrievability(fsrs, now),
+        })
+      } else {
+        const elapsedDays = fsrs.lastAt > 0 ? Math.max(0, (now - fsrs.lastAt) / DAY_MS) : 0
+        const r = fsrs.lastAt > 0 ? computeRetrievability(elapsedDays, fsrs.stability) : 1
+        if (fsrs.lapses > 0 || fsrs.difficulty >= 7 || r < 0.85) weakPool.push(item)
+        else learningPool.push(item)
+      }
     } else if (recent.has(key)) {
       recentPool.push(item)
     } else {
@@ -76,10 +95,21 @@ export function pickBankCandidates(dir, state, count = 24) {
     }
   }
 
+  // Match pickWordSrs urgency: short-term consolidation (learning/relearning) by dueAt,
+  // then review cards by lowest retrievability R first, then earlier dueAt.
+  duePool.sort((a, b) => {
+    const aShort = a.fsrs.state === 'learning' || a.fsrs.state === 'relearning' ? 0 : 1
+    const bShort = b.fsrs.state === 'learning' || b.fsrs.state === 'relearning' ? 0 : 1
+    if (aShort !== bShort) return aShort - bShort
+    if (aShort === 0) return (Number(a.fsrs.dueAt) || 0) - (Number(b.fsrs.dueAt) || 0)
+    if (Math.abs(a.r - b.r) > 1e-6) return a.r - b.r
+    return (Number(a.fsrs.dueAt) || 0) - (Number(b.fsrs.dueAt) || 0)
+  })
+
   const picked = []
   const seen = new Set()
   const takeFrom = (pool, limit) => {
-    for (const item of shuffle(pool)) {
+    for (const item of pool) {
       if (picked.length >= wanted || limit <= 0) return
       const key = item.word.toLowerCase()
       if (seen.has(key)) continue
@@ -89,14 +119,41 @@ export function pickBankCandidates(dir, state, count = 24) {
     }
   }
 
-  const srsBudget = Math.ceil(wanted / 2)
-  takeFrom(dueOrLapsedPool, srsBudget)
-  takeFrom(learningPool, Math.max(0, srsBudget - picked.length))
-  takeFrom(recentPool, Math.max(0, Math.ceil(wanted / 2) - picked.length))
-  takeFrom(restPool, wanted - picked.length)
-  // Small banks or mostly-mastered banks may not fill the quota; top up from whatever is left.
-  if (picked.length < wanted) takeFrom(all, wanted - picked.length)
+  takeFrom(
+    duePool.map((x) => x.item),
+    wanted,
+  )
+  if (picked.length < wanted) {
+    const srsBudget = Math.ceil(wanted / 2)
+    takeFrom(shuffle(weakPool), Math.max(0, srsBudget - picked.length))
+    takeFrom(shuffle(learningPool), Math.max(0, srsBudget - picked.length))
+    takeFrom(shuffle(recentPool), Math.max(0, srsBudget - picked.length))
+    takeFrom(shuffle(restPool), wanted - picked.length)
+  }
+  // Small banks or heavily studied banks may still have unmastered words left in capped pools;
+  // top up from those before falling back to mastered words in `all`.
+  if (picked.length < wanted) takeFrom(shuffle(weakPool), wanted - picked.length)
+  if (picked.length < wanted) takeFrom(shuffle(learningPool), wanted - picked.length)
+  if (picked.length < wanted) takeFrom(shuffle(recentPool), wanted - picked.length)
+  if (picked.length < wanted) takeFrom(shuffle(all), wanted - picked.length)
   return picked
+}
+
+/** Count unique bank words marked `due: true` that appear in `usedWords`. */
+export function countDueBankWords(usedWords, candidates) {
+  const dueSet = new Set()
+  for (const c of Array.isArray(candidates) ? candidates : []) {
+    if (!c || !c.due) continue
+    const key = clean(c.word).toLowerCase()
+    if (key) dueSet.add(key)
+  }
+  if (!dueSet.size) return 0
+  const matched = new Set()
+  for (const w of Array.isArray(usedWords) ? usedWords : []) {
+    const key = clean(w).toLowerCase()
+    if (key && dueSet.has(key)) matched.add(key)
+  }
+  return matched.size
 }
 
 function escapeRegExp(text) {

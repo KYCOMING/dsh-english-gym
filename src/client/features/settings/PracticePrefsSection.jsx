@@ -128,7 +128,7 @@ export function PracticePrefsSection({
             <div className="eg-setting-info">
               <div className="eg-setting-title">词库关联</div>
               <div className="eg-setting-desc">
-                开启后，短语出题和今日文章会从当前词库挑词，自然融入句子和文章（不硬塞）。
+                开启后，短语出题和今日文章会从当前词库挑词（优先关联待复习单词），自然融入句子和文章（不硬塞）。
               </div>
             </div>
             <button

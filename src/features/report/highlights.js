@@ -67,6 +67,7 @@ export function normalizeReportHighlights(rawHighlights, body, candidates = [], 
         word: w,
         meaning: String(c.meaning || '').trim().replace(/\s+/g, ' ').slice(0, 48),
         pos: normalizePos(c.pos),
+        due: Boolean(c.due),
       })
     }
   }
@@ -94,7 +95,7 @@ export function normalizeReportHighlights(rawHighlights, body, candidates = [], 
     if (!pos && bankHit && bankHit.pos) pos = bankHit.pos
 
     seen.add(key)
-    const entry = { word, zh, fromBank: Boolean(bankHit), _index: m.index }
+    const entry = { word, zh, fromBank: Boolean(bankHit), _due: Boolean(bankHit && bankHit.due), _index: m.index }
     if (lemma) entry.lemma = lemma
     if (pos) entry.pos = pos
     valid.push(entry)
@@ -117,7 +118,7 @@ export function normalizeReportHighlights(rawHighlights, body, candidates = [], 
       const m = termBoundaryRegex(c.word, 'i').exec(source)
       if (!m) continue
       seenFb.add(key)
-      const entry = { word: c.word, zh: c.meaning, fromBank: true, _index: m.index }
+      const entry = { word: c.word, zh: c.meaning, fromBank: true, _due: Boolean(c.due), _index: m.index }
       if (c.pos) entry.pos = c.pos
       deduped.push(entry)
     }
@@ -126,12 +127,13 @@ export function normalizeReportHighlights(rawHighlights, body, candidates = [], 
     )
   }
 
-  // Prioritize incorporated word-bank words first, then remaining items in model order up to cap.
-  const bankItems = deduped.filter((item) => item.fromBank)
+  // Prioritize incorporated due bank words, then other bank words, then remaining items up to cap.
+  const dueBankItems = deduped.filter((item) => item.fromBank && item._due)
+  const otherBankItems = deduped.filter((item) => item.fromBank && !item._due)
   const otherItems = deduped.filter((item) => !item.fromBank)
-  const kept = [...bankItems, ...otherItems].slice(0, cap)
+  const kept = [...dueBankItems, ...otherBankItems, ...otherItems].slice(0, cap)
 
-  // Sort by first appearance in the article and strip internal _index.
+  // Sort by first appearance in the article and strip internal fields.
   kept.sort((a, b) => a._index - b._index)
-  return kept.map(({ _index, ...rest }) => rest)
+  return kept.map(({ _index, _due, ...rest }) => rest)
 }

@@ -4,7 +4,7 @@ import { enrichReportContent } from './enrich.js'
 import { explainReportSentence, normalizeExplanation } from './explain.js'
 import { REPORT_SCHEMA } from './structure.js'
 import { normalizeSettings } from '../settings/service.js'
-import { pickBankCandidates } from '../word/sample.js'
+import { countDueBankWords, pickBankCandidates } from '../word/sample.js'
 import { pruneOldReports } from '../activity/cleanup.js'
 
 function applyEnrichmentPreservingExplain(latest, enriched) {
@@ -67,18 +67,25 @@ export function createReportService({ ctx, conf, dir, getTopic, getReportLevel, 
     if (reportInflight.has(key)) return reportInflight.get(key)
     const job = (async () => {
       const words = bankLink ? pickBankCandidates(dir, state, 15) : []
+      const hasDueWords = words.some((w) => w && w.due)
       const retries = bankLink ? opts.bankRetries : 0
       const reasoningEffort = resolveReasoningEffort()
       let best = null
+      let bestDueCount = -1
+      let bestCount = -1
       let last = null
       for (let attempt = 0; attempt <= retries; attempt += 1) {
         const r = await generateReport(ctx, conf, { level, date: day, topic, words, reasoningEffort })
         last = r
         if (!r || r.fallback) break
         const usedCount = Array.isArray(r.bankWords) ? r.bankWords.length : 0
-        const bestCount = best && Array.isArray(best.bankWords) ? best.bankWords.length : -1
-        if (!best || usedCount > bestCount) best = r
-        if (!words.length || usedCount >= 2) break
+        const dueCount = hasDueWords ? countDueBankWords(r.bankWords, words) : 0
+        if (!best || dueCount > bestDueCount || (dueCount === bestDueCount && usedCount > bestCount)) {
+          best = r
+          bestDueCount = dueCount
+          bestCount = usedCount
+        }
+        if (!words.length || (hasDueWords ? dueCount > 0 && usedCount >= Math.min(2, words.length) : usedCount >= 2)) break
       }
       const report = best || last
       report.topic = topic

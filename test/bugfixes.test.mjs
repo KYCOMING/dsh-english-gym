@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { completeText } from '../src/core/llm.js'
+import { generateQuestion } from '../src/features/phrase/generate.js'
 import { createPhraseService } from '../src/features/phrase/service.js'
 import { createReportService } from '../src/features/report/service.js'
 import { generateReport } from '../src/features/report/generate.js'
@@ -317,6 +318,222 @@ test('cleanup rejects invalid ranges with 400, protects mastered words on partia
     const resAll = executeCleanup(dir, { range: 'all', clearMemory: true, now })
     assert.equal(resAll.removed.memoryWords, 1)
     assert.deepEqual(loadState(dir).wordMemory, {})
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('generateQuestion and generateReport prioritize due-for-review words in prompts', async () => {
+  const prompts = []
+  const ctx = {
+    get(name) {
+      if (name !== 'llm') return null
+      return {
+        async *stream(opts) {
+          const text = opts && opts.messages && opts.messages[0] && opts.messages[0].content && opts.messages[0].content[0].text
+          prompts.push(String(text || ''))
+          if (prompts.length <= 2) {
+            yield {
+              type: 'text-delta',
+              text: JSON.stringify({ zh: '我们需要优化缓存。', en: 'We need to optimize the cache.', hint: 'optimize cache' }),
+            }
+          } else {
+            yield {
+              type: 'text-delta',
+              text: JSON.stringify({
+                title: 'Cache Latency Report',
+                summary_zh: '缓存与延迟。',
+                paragraphs: ['Teams optimize cache latency carefully.'],
+                highlights: [{ word: 'latency', pos: 'n', zh: '延迟' }],
+              }),
+            }
+          }
+          yield { type: 'finish', reason: { kind: 'stop' } }
+        },
+      }
+    },
+  }
+  const conf = { provider: 'mock', model: 'mock-model', level: 'B1', topic: 'software engineering' }
+
+  // Mixed due + non-due for phrase
+  await generateQuestion(ctx, conf, {
+    words: [
+      { word: 'latency', meaning: '延迟', pos: 'n', due: true },
+      { word: 'compact', meaning: '紧凑的', pos: 'adj', due: false },
+    ],
+  })
+  assert.ok(prompts[0].includes('PRIORITY — words due for review'))
+  assert.ok(prompts[0].includes('Secondary vocabulary'))
+  assert.ok(prompts[0].indexOf('latency') < prompts[0].indexOf('compact'))
+
+  // All-due for phrase
+  await generateQuestion(ctx, conf, {
+    words: [{ word: 'latency', meaning: '延迟', pos: 'n', due: true }],
+  })
+  assert.ok(prompts[1].includes('due for review'))
+  assert.ok(!prompts[1].includes('Secondary vocabulary'))
+
+  // Mixed due + non-due for report
+  await generateReport(ctx, conf, {
+    words: [
+      { word: 'latency', meaning: '延迟', pos: 'n', due: true },
+      { word: 'compact', meaning: '紧凑的', pos: 'adj', due: false },
+    ],
+  })
+  assert.ok(prompts[2].includes('DUE FOR REVIEW'))
+  assert.ok(prompts[2].includes('other optional words'))
+  assert.ok(prompts[2].indexOf('latency') < prompts[2].indexOf('compact'))
+
+  // All-due for report
+  await generateReport(ctx, conf, {
+    words: [{ word: 'latency', meaning: '延迟', pos: 'n', due: true }],
+  })
+  assert.ok(prompts[3].includes('DUE FOR REVIEW'))
+  assert.ok(!prompts[3].includes('other optional words'))
+})
+
+test('createPhraseService and createReportService retry non-due hits when due words exist and fall back cleanly', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-due-retry-'))
+  try {
+    const conf = { provider: 'mock', model: 'mock-model', level: 'B1', topic: 'software engineering' }
+    const wordSvc = createWordService({ dir })
+    wordSvc.importBank({ name: 'Due Retry Bank', content: 'latency\t延迟\ncompact\t紧凑的\n' })
+    createSettingsService({ dir, conf }).update({ bankLink: true, bankRetries: 1, sessionLink: false, topicId: 'software' })
+
+    // Mark 'latency' as due for review and leave 'compact' unseen (non-due).
+    const state = loadState(dir)
+    const now = Date.now()
+    state.wordMemory = {
+      latency: { state: 'review', stability: 1.5, difficulty: 5, lastAt: now - 5 * 86_400_000, dueAt: now - 10_000, reps: 2, lapses: 0, mastered: false },
+    }
+    saveState(dir, state)
+
+    // 1. Phrase: attempt 1 hits non-due 'compact', attempt 2 hits due 'latency' -> picks attempt 2
+    let phraseCall = 0
+    const phraseCtx = {
+      get(name) {
+        if (name !== 'llm') return null
+        return {
+          async *stream() {
+            phraseCall += 1
+            if (phraseCall === 1) {
+              yield {
+                type: 'text-delta',
+                text: JSON.stringify({ zh: '这是一个紧凑的方案。', en: 'This is a compact design.', hint: 'compact design' }),
+              }
+            } else {
+              yield {
+                type: 'text-delta',
+                text: JSON.stringify({ zh: '我们需要降低网络延迟。', en: 'We need to reduce network latency.', hint: 'reduce latency' }),
+              }
+            }
+            yield { type: 'finish', reason: { kind: 'stop' } }
+          },
+        }
+      },
+    }
+    const phraseSvc = createPhraseService({ ctx: phraseCtx, conf, dir, getTopic: () => 'software engineering' })
+    const q1 = await phraseSvc.nextQuestion({})
+    assert.equal(phraseCall, 2)
+    assert.deepEqual(q1.bankWords, ['latency'])
+
+    // 2. Phrase fallback: attempt 1 hits non-due 'compact', attempt 2 throws -> keeps attempt 1
+    let phraseFailCall = 0
+    const phraseFallbackCtx = {
+      get(name) {
+        if (name !== 'llm') return null
+        return {
+          async *stream() {
+            phraseFailCall += 1
+            if (phraseFailCall === 1) {
+              yield {
+                type: 'text-delta',
+                text: JSON.stringify({ zh: '这是一个紧凑的方案。', en: 'This is a compact design.', hint: 'compact design' }),
+              }
+              yield { type: 'finish', reason: { kind: 'stop' } }
+              return
+            }
+            throw new Error('transient retry failure')
+          },
+        }
+      },
+    }
+    const phraseFallbackSvc = createPhraseService({ ctx: phraseFallbackCtx, conf, dir, getTopic: () => 'software engineering' })
+    const q2 = await phraseFallbackSvc.nextQuestion({})
+    assert.equal(phraseFailCall, 2)
+    assert.deepEqual(q2.bankWords, ['compact'])
+
+    // 3. Report: attempt 1 hits non-due 'compact' only, attempt 2 hits due 'latency' -> picks attempt 2
+    let reportCall = 0
+    const reportCtx = {
+      get(name) {
+        if (name !== 'llm') return null
+        return {
+          async *stream() {
+            reportCall += 1
+            if (reportCall === 1) {
+              yield {
+                type: 'text-delta',
+                text: JSON.stringify({
+                  title: 'Compact Design Notes',
+                  summary_zh: '紧凑设计。',
+                  paragraphs: ['A compact architecture simplifies deployment.'],
+                  highlights: [{ word: 'compact', pos: 'adj', zh: '紧凑的' }],
+                }),
+              }
+            } else {
+              yield {
+                type: 'text-delta',
+                text: JSON.stringify({
+                  title: 'Low Latency Pipeline',
+                  summary_zh: '低延迟流水线。',
+                  paragraphs: ['Engineers monitor latency across distributed services.'],
+                  highlights: [{ word: 'latency', pos: 'n', zh: '延迟' }],
+                }),
+              }
+            }
+            yield { type: 'finish', reason: { kind: 'stop' } }
+          },
+        }
+      },
+    }
+    const reportSvc = createReportService({ ctx: reportCtx, conf, dir, getTopic: () => 'software engineering' })
+    const report = await reportSvc.getReport(true)
+    assert.equal(reportCall, 2)
+    assert.equal(report.title, 'Low Latency Pipeline')
+    assert.deepEqual(report.bankWords, ['latency'])
+
+    // 4. Report fallback: attempt 1 hits non-due 'compact', attempt 2 throws -> keeps attempt 1
+    let reportFailCall = 0
+    const reportFallbackCtx = {
+      get(name) {
+        if (name !== 'llm') return null
+        return {
+          async *stream() {
+            reportFailCall += 1
+            if (reportFailCall === 1) {
+              yield {
+                type: 'text-delta',
+                text: JSON.stringify({
+                  title: 'Compact Fallback Kept',
+                  summary_zh: '紧凑保底。',
+                  paragraphs: ['A compact setup avoids needless overhead.'],
+                  highlights: [{ word: 'compact', pos: 'adj', zh: '紧凑的' }],
+                }),
+              }
+              yield { type: 'finish', reason: { kind: 'stop' } }
+              return
+            }
+            throw new Error('transient report retry error')
+          },
+        }
+      },
+    }
+    const reportFallbackSvc = createReportService({ ctx: reportFallbackCtx, conf, dir, getTopic: () => 'software engineering' })
+    const keptReport = await reportFallbackSvc.getReport(true)
+    assert.equal(reportFailCall, 2)
+    assert.equal(keptReport.title, 'Compact Fallback Kept')
+    assert.deepEqual(keptReport.bankWords, ['compact'])
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

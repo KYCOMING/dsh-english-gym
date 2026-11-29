@@ -69,9 +69,23 @@ export async function generateReport(ctx, config, { level, date, topic, words, r
     '- "highlights": 6-8 key vocabulary items (~2-3 per paragraph; skip ultra-basic words, numbers, and proper nouns). ' +
     'Each "word" MUST be an exact substring from the article (without "|"), with concise in-context "zh" (<= 20 chars), short "pos" (n, v, adj, adv, phrase), and optional "lemma" when inflected.\n'
   if (candidates.length) {
-    prompt +=
-      `Word bank (naturally weave 3-5 where they fit; never force; list incorporated ones in "highlights" first): ` +
-      `${formatCompactCandidateList(candidates)}\n`
+    const dueCandidates = candidates.filter((c) => c && c.due)
+    const otherCandidates = candidates.filter((c) => !c || !c.due)
+    if (dueCandidates.length && otherCandidates.length) {
+      prompt +=
+        `Word bank — DUE FOR REVIEW (strongly prioritize naturally weaving these first; never force; list incorporated ones in "highlights" first): ` +
+        `${formatCompactCandidateList(dueCandidates)}\n` +
+        `Word bank — other optional words (only supplement up to 3-5 total woven words where they fit naturally): ` +
+        `${formatCompactCandidateList(otherCandidates)}\n`
+    } else if (dueCandidates.length) {
+      prompt +=
+        `Word bank — DUE FOR REVIEW (naturally weave 3-5 where they fit; never force; list incorporated ones in "highlights" first): ` +
+        `${formatCompactCandidateList(dueCandidates)}\n`
+    } else {
+      prompt +=
+        `Word bank (naturally weave 3-5 where they fit; never force; list incorporated ones in "highlights" first): ` +
+        `${formatCompactCandidateList(candidates)}\n`
+    }
   }
   prompt +=
     'Reply with ONLY this JSON: {"title":"...","summary_zh":"...","paragraphs":["Paragraph 1 with | chunks.","Paragraph 2...","Paragraph 3..."],"highlights":[{"word":"...","lemma":"...","pos":"...","zh":"..."}]}'

@@ -18,7 +18,7 @@ import {
 } from '../src/features/word/srs.js'
 import { createWordService } from '../src/features/word/service.js'
 import { createSettingsService } from '../src/features/settings/service.js'
-import { pickBankCandidates } from '../src/features/word/sample.js'
+import { countDueBankWords, pickBankCandidates } from '../src/features/word/sample.js'
 import { formatPos, formatMeaning } from '../src/client/core/text.js'
 import { saveState } from '../src/core/store.js'
 
@@ -364,6 +364,77 @@ test('createWordService accepts letters-only answers for hyphenated and apostrop
         assert.equal(res.reference, "o'clock")
       }
     }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('pickBankCandidates fills quota 100% from due words sorted by FSRS urgency, and prioritizes unmastered words over mastered', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sample-due-prio-'))
+  try {
+    const svc = createWordService({ dir })
+    svc.importBank({
+      name: 'Due Priority Bank',
+      content: [
+        'alpha\t阿尔法',
+        'beta\t贝塔',
+        'gamma\t伽马',
+        'delta\t德尔塔',
+        'epsilon\t艾普西隆',
+        'zeta\t泽塔',
+      ].join('\n'),
+    })
+    const now = 1_750_000_000_000
+    const bankId = svc.listBanks().active
+
+    // Case 1: due words >= count -> 100% of picked are due words, sorted by FSRS urgency (short-term dueAt, then review lowest R)
+    const stateFullDue = {
+      wordBankId: bankId,
+      wordRecent: ['zeta'],
+      wordMemory: {
+        // review with high retrievability (less urgent)
+        alpha: { state: 'review', stability: 10, difficulty: 4, lastAt: now - 2 * DAY, dueAt: now - 1000, reps: 3, lapses: 0, mastered: false },
+        // review with low retrievability (more urgent than alpha)
+        beta: { state: 'review', stability: 1, difficulty: 6, lastAt: now - 5 * DAY, dueAt: now - 500, reps: 3, lapses: 0, mastered: false },
+        // short-term relearning (most urgent, later dueAt than delta)
+        gamma: { state: 'relearning', stability: 0.2, difficulty: 7, lastAt: now - 5000, dueAt: now - 1000, reps: 2, lapses: 1, mastered: false },
+        // short-term learning (most urgent, earliest dueAt)
+        delta: { state: 'learning', stability: 0.2, difficulty: 5, lastAt: now - 6000, dueAt: now - 2000, reps: 1, lapses: 0, mastered: false },
+        epsilon: markWordMastered(null, now),
+      },
+    }
+    saveState(dir, stateFullDue)
+    const fullPicked = pickBankCandidates(dir, stateFullDue, 4, { now })
+    assert.deepEqual(
+      fullPicked.map((w) => w.word),
+      ['delta', 'gamma', 'beta', 'alpha'],
+    )
+    assert.ok(fullPicked.every((w) => w.due === true))
+
+    // Case 2: 0 < due words < count, with small bank containing mastered + unmastered words
+    const statePartialDue = {
+      wordBankId: bankId,
+      wordRecent: ['zeta'],
+      wordMemory: {
+        alpha: { state: 'relearning', stability: 0.2, difficulty: 7, lastAt: now - 5000, dueAt: now - 1000, reps: 2, lapses: 1, mastered: false },
+        beta: { state: 'review', stability: 8, difficulty: 4, lastAt: now - 1 * DAY, dueAt: now + 5 * DAY, reps: 2, lapses: 0, mastered: false },
+        gamma: { state: 'review', stability: 3, difficulty: 8, lastAt: now - 1 * DAY, dueAt: now + 2 * DAY, reps: 2, lapses: 1, mastered: false },
+        delta: markWordMastered(null, now),
+        epsilon: markWordMastered(null, now),
+      },
+    }
+    saveState(dir, statePartialDue)
+    const partialPicked = pickBankCandidates(dir, statePartialDue, 4, { now })
+    assert.equal(partialPicked.length, 4)
+    assert.equal(partialPicked[0].word, 'alpha')
+    assert.equal(partialPicked[0].due, true)
+    assert.ok(partialPicked.slice(1).every((w) => w.due === false))
+    // Must not pull mastered words when 4 unmastered words exist in the bank.
+    assert.ok(!partialPicked.some((w) => w.word === 'delta' || w.word === 'epsilon'))
+
+    // countDueBankWords counts unique due words case-insensitively and ignores non-due bank words
+    assert.equal(countDueBankWords(['ALPHA', 'alpha', 'beta', 'zeta', 'unknown'], partialPicked), 1)
+    assert.equal(countDueBankWords(['Alpha', 'BETA', 'gamma'], fullPicked), 3)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
