@@ -1,4 +1,12 @@
-import { dayKey, deleteReportsBefore, listReportDays, loadState, saveState } from '../../core/store.js'
+import {
+  countCoachEntriesBefore,
+  dayKey,
+  deleteCoachEntriesBefore,
+  deleteReportsBefore,
+  listReportDays,
+  loadState,
+  saveState,
+} from '../../core/store.js'
 
 export const CLEANUP_RANGES = [
   { id: '7d', label: '7 天前', days: 7 },
@@ -35,6 +43,7 @@ function computeMatches(dir, state, { range, clearMemory = false, now = new Date
   const dailyKeys = Object.keys(state.daily || {}).filter(isOld)
   const daySet = new Set([...logKeys, ...dailyKeys])
   const reportDays = listReportDays(dir).filter(isOld)
+  const coachEntries = countCoachEntriesBefore(dir, cutoff)
 
   let memoryKeys = []
   if (clearMemory === true) {
@@ -56,6 +65,7 @@ function computeMatches(dir, state, { range, clearMemory = false, now = new Date
     dailyKeys,
     recordDays: daySet.size,
     reportDays,
+    coachEntries,
     memoryKeys,
   }
 }
@@ -70,6 +80,7 @@ export function previewCleanup(dir, { range, clearMemory = false, now = new Date
     cutoff: m.cutoff,
     recordDays: m.recordDays,
     reports: m.reportDays.length,
+    coachEntries: m.coachEntries,
     memoryWords: m.memoryKeys.length,
   }
 }
@@ -176,6 +187,7 @@ export function executeCleanup(dir, { range, clearMemory = false, now = new Date
   saveState(dir, state)
 
   const removedReports = deleteReportsBefore(dir, m.cutoff)
+  const removedCoachEntries = deleteCoachEntriesBefore(dir, m.cutoff)
 
   return {
     ok: true,
@@ -184,6 +196,7 @@ export function executeCleanup(dir, { range, clearMemory = false, now = new Date
     removed: {
       recordDays: m.recordDays,
       reports: removedReports,
+      coachEntries: removedCoachEntries,
       memoryWords: m.memoryKeys.length,
     },
   }

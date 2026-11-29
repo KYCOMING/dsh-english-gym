@@ -29,7 +29,7 @@ export function fitGeom(g) {
 export function pillAnchorGeom() {
   const vw = window.innerWidth || 1200
   const vh = window.innerHeight || 800
-  const w = 340
+  const w = 400
   const h = 440
   let cx = vw / 2
   let bottom = vh - 120

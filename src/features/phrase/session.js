@@ -12,7 +12,7 @@ const MAX_MESSAGE_CHARS = 220
 const MAX_TOTAL_CHARS = 760
 const MIN_MEANINGFUL_CHARS = 12
 
-function extractTextFromBlocks(content) {
+export function extractTextFromBlocks(content) {
   if (typeof content === 'string') return content
   if (!Array.isArray(content)) return ''
   const parts = []

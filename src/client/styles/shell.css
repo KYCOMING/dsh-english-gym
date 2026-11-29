@@ -1,32 +1,78 @@
 /* ===== pill (composer strip) ===== */
 .eg-pill {
-  display: flex; align-items: center; gap: 9px; width: 100%;
-  padding: 7px 10px; background: transparent; border: none; border-radius: 10px;
-  color: var(--eg-ink-2); font-family: var(--eg-font); font-size: var(--eg-fs-sm); text-align: left; cursor: pointer;
-  transition: background var(--eg-dur) ease, transform .12s ease;
+  display: inline-flex; align-items: center; gap: 0; height: 26px; padding: 2px;
+  background: var(--eg-bg); border: 1px solid var(--eg-line); border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(17, 22, 31, .04);
+  color: var(--eg-ink-2); font-family: var(--eg-font); font-size: var(--eg-fs-sm); text-align: left; cursor: pointer; white-space: nowrap;
+  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, box-shadow var(--eg-dur) ease, transform .12s ease;
 }
-.eg-pill:hover { background: var(--eg-bg-2); }
+.eg-pill:has(.eg-pill-item) { padding-right: 4px; }
+.eg-pill:hover {
+  background: var(--eg-bg);
+  border-color: var(--eg-line-2);
+  box-shadow: 0 1px 3px rgba(17, 22, 31, .07);
+}
+.eg-pill[aria-expanded="true"] {
+  background: var(--eg-bg);
+  border-color: var(--eg-line-2);
+  box-shadow: 0 1px 4px rgba(17, 22, 31, .09);
+}
 .eg-pill:active { transform: scale(.985); }
 .eg-pill:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }
 .eg-mono {
-  width: 22px; height: 22px; border-radius: 7px; flex: 0 0 auto;
+  width: 20px; height: 20px; border-radius: 999px; flex: 0 0 auto;
   background: var(--eg-accent); color: var(--eg-on-accent);
   display: flex; align-items: center; justify-content: center;
-  font: 700 var(--eg-fs-xs)/1 var(--eg-font); letter-spacing: .02em;
+  font: 700 10px/1 var(--eg-font); letter-spacing: .02em;
 }
-.eg-wordmark { font-weight: 650; color: var(--eg-ink); letter-spacing: .01em; }
-.eg-streak { color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }
-.eg-chip {
-  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; height: 20px; border-radius: 999px;
-  background: var(--eg-bg-3); color: var(--eg-ink-2); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+.eg-pill-item {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 6px; border-radius: 999px;
+  font-size: 11.5px; line-height: 1; font-variant-numeric: tabular-nums;
+  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;
 }
-.eg-chip.warn {
-  background: color-mix(in srgb, var(--eg-warn) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--eg-warn) 32%, transparent);
+.eg-mono + .eg-pill-item { margin-left: 2px; }
+.eg-pill-item + .eg-pill-item { margin-left: 5px; }
+.eg-pill-item + .eg-pill-item::before {
+  content: ""; position: absolute; left: -3px; top: 50%;
+  width: 1px; height: 10px; transform: translateY(-50%);
+  background: var(--eg-line); pointer-events: none;
+}
+.eg-pill-item.eg-streak { color: var(--eg-ink-2); font-weight: 500; }
+.eg-pill-item.is-review { color: var(--eg-warn); font-weight: 600; }
+.eg-pill-item.is-review:hover { background: color-mix(in srgb, var(--eg-warn) 10%, transparent); }
+.eg-pill-item.is-coach { gap: 5px; font-weight: 600; }
+.eg-pill-item.is-coach.is-idle { color: var(--eg-ink-2); font-weight: 500; }
+.eg-pill-item.is-coach.is-idle:hover { background: color-mix(in srgb, var(--eg-ink) 5%, transparent); color: var(--eg-ink); }
+.eg-pill-item.is-coach.is-analyzing { color: var(--eg-accent-ink); }
+.eg-pill-item.is-coach.is-analyzing:hover { background: color-mix(in srgb, var(--eg-accent) 12%, transparent); }
+.eg-pill-item.is-coach.info {
+  color: var(--eg-accent-ink);
+  background: color-mix(in srgb, var(--eg-accent) 10%, transparent);
+}
+.eg-pill-item.is-coach.info:hover { background: color-mix(in srgb, var(--eg-accent) 16%, transparent); }
+.eg-pill-item.is-coach.ok {
+  color: var(--eg-ok);
+  background: color-mix(in srgb, var(--eg-ok) 10%, transparent);
+}
+.eg-pill-item.is-coach.ok:hover { background: color-mix(in srgb, var(--eg-ok) 16%, transparent); }
+.eg-pill-item.is-coach.warn {
   color: var(--eg-warn);
+  background: color-mix(in srgb, var(--eg-warn) 12%, transparent);
 }
-.eg-chev { margin-left: auto; opacity: .7; font-size: var(--eg-fs-xs); transition: transform .2s var(--eg-ease); }
-.eg-pill[aria-expanded="true"] .eg-chev { transform: rotate(90deg); }
+.eg-pill-item.is-coach.warn:hover { background: color-mix(in srgb, var(--eg-warn) 18%, transparent); }
+.eg-coach-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+  background: currentColor;
+}
+.eg-pill-item.is-coach.is-analyzing .eg-coach-dot,
+.eg-coach-listen-pill .eg-coach-dot {
+  animation: eg-coach-pulse 1.3s ease-in-out infinite;
+}
+@keyframes eg-coach-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .4; transform: scale(.78); }
+}
 
 /* ===== panel ===== */
 .eg-panel {
@@ -51,7 +97,8 @@
 }
 .eg-grip { color: var(--eg-ink-2); opacity: .7; font-size: var(--eg-fs-xs); letter-spacing: -2px; cursor: grab; width: 10px; flex: 0 0 auto; transition: opacity var(--eg-dur) ease; }
 .eg-head:hover .eg-grip { opacity: 1; }
-.eg-tabs { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0; margin-left: 0; min-width: 0; flex: 0 1 auto; }
+.eg-tabs { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0; margin-left: 0; min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; }
+.eg-tabs::-webkit-scrollbar { display: none; }
 .eg-tab {
   position: relative; padding: 5px 5px; border: none; background: transparent; cursor: pointer; white-space: nowrap;
   color: var(--eg-ink-2); font: 600 var(--eg-fs-xs)/1.2 var(--eg-font); border-radius: 7px;

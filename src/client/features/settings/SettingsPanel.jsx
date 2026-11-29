@@ -21,12 +21,14 @@ export function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportCon
     retentions,
     reasoningEfforts,
     phoneticModes,
+    liveCoachModes,
     customTopics,
     activeId,
     activeLevel,
     activeRetention,
     activeReasoningEffort,
     activePhoneticMode,
+    activeLiveCoachMode,
     activeBankId,
     builtinBanks,
     customBanks,
@@ -39,6 +41,7 @@ export function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportCon
     chooseRetention,
     chooseReasoningEffort,
     choosePhoneticMode,
+    chooseLiveCoachMode,
     addCustom,
     removeCustom,
     setRetries,
@@ -87,10 +90,13 @@ export function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportCon
         activeReasoningEffort={activeReasoningEffort}
         phoneticModes={phoneticModes}
         activePhoneticMode={activePhoneticMode}
+        liveCoachModes={liveCoachModes}
+        activeLiveCoachMode={activeLiveCoachMode}
         onSave={save}
         onSetRetries={setRetries}
         onChooseReasoningEffort={chooseReasoningEffort}
         onChoosePhoneticMode={choosePhoneticMode}
+        onChooseLiveCoachMode={chooseLiveCoachMode}
       />
       <WordBankSection
         activeBankId={activeBankId}

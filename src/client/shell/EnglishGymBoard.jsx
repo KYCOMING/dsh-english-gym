@@ -10,6 +10,7 @@ import { Drill } from '../features/phrase/Drill.jsx'
 import { WordPractice } from '../features/word/WordPractice.jsx'
 import { useDailyReport } from '../features/report/useDailyReport.js'
 import { Report } from '../features/report/Report.jsx'
+import { CoachStream } from '../features/coach/CoachStream.jsx'
 import { Dashboard, invalidateDashboardCache } from '../features/dashboard/Dashboard.jsx'
 import { SettingsPanel } from '../features/settings/SettingsPanel.jsx'
 
@@ -18,6 +19,7 @@ const useIsoLayoutEffect = React.useLayoutEffect || useEffect
 const TABS = [
   { id: 'word', label: '单词训练' },
   { id: 'drill', label: '短语训练' },
+  { id: 'coach', label: '口语伴随' },
   { id: 'report', label: '今日文章' },
   { id: 'dashboard', label: '看板' },
   { id: 'settings', label: '设置' },
@@ -38,6 +40,7 @@ export function EnglishGymBoard() {
   const [wordBankRev, setWordBankRev] = useState(0)
   const lastBurstRef = useRef(shared.burst || 0)
   const lastWordReqTickRef = useRef(0)
+  const lastCoachReqTickRef = useRef(0)
   const settingsLoadedRef = useRef(false)
 
   const {
@@ -125,6 +128,13 @@ export function EnglishGymBoard() {
   }, [shared.wordModeRequest])
 
   useEffect(() => {
+    const req = shared.openCoachRequest
+    if (!req || !req.tick || req.tick === lastCoachReqTickRef.current) return
+    lastCoachReqTickRef.current = req.tick
+    setTab('coach')
+  }, [shared.openCoachRequest])
+
+  useEffect(() => {
     if (open || !store.stats) refreshStats()
   }, [open])
 
@@ -205,6 +215,8 @@ export function EnglishGymBoard() {
             </div>
           ) : tab === 'word' ? (
             <WordPractice key="word" bankRev={wordBankRev} />
+          ) : tab === 'coach' ? (
+            <CoachStream open={open} active={tab === 'coach'} sessionId={shared.sessionId} />
           ) : tab === 'report' ? (
             <Report
               report={dailyReport.report}
@@ -228,6 +240,7 @@ export function EnglishGymBoard() {
               }}
               onDataCleared={({ range, clearMemory } = {}) => {
                 invalidateDashboardCache()
+                store.bumpCoachRev()
                 if (clearMemory || range === 'all') setWordBankRev((n) => n + 1)
                 if (range === 'all') {
                   drill.reset()
