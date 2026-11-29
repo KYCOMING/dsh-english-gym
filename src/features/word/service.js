@@ -131,7 +131,7 @@ export function createWordService({ dir }) {
     }
   }
 
-  function checkWord({ id, answer, revealed } = {}) {
+  function checkWord({ id, answer, revealed, giveUp } = {}) {
     const state = loadState(dir)
     const pending = id ? state.wordPending[id] : null
     if (!pending || pending.checked) {
@@ -139,12 +139,13 @@ export function createWordService({ dir }) {
       error.status = 409
       throw error
     }
-    const typed = spellingKey(answer || '')
+    const isGiveUp = giveUp === true
+    const typed = isGiveUp ? '' : spellingKey(answer || '')
     const target = spellingKey(pending.en)
-    const correct = typed === target && typed.length > 0
+    const correct = !isGiveUp && typed === target && typed.length > 0
     const now = Date.now()
     const key = normalizeWordKey(pending.en)
-    const clean = correct && !pending.hadMiss && !revealed
+    const clean = correct && !pending.hadMiss && !revealed && !isGiveUp
     const requestRetention = normalizeFsrsRetention(state.settings && state.settings.fsrsRetention)
     const beforeMem = state.wordMemory[key] ? { ...state.wordMemory[key] } : null
     const outcome = applyWordReview(beforeMem, {
@@ -188,6 +189,7 @@ export function createWordService({ dir }) {
 
     return {
       correct,
+      revealed: isGiveUp,
       reference: pending.en,
       zh: pending.zh,
       pos: pending.pos || '',

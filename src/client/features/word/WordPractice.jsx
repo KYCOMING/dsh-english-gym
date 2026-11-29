@@ -29,6 +29,7 @@ export function WordPractice({ bankRev = 0 } = {}) {
     rate,
     switchMode,
     submit,
+    revealAnswer,
     markMastered,
     retry,
     toggleReveal,
@@ -124,7 +125,13 @@ export function WordPractice({ bankRev = 0 } = {}) {
         </>
       ) : (
         <>
-          <button className="eg-btn primary" onClick={retry} disabled={busy}>
+          <button
+            className="eg-btn primary"
+            onClick={retry}
+            disabled={busy}
+            title="回车重新拼写"
+            aria-keyshortcuts="Enter"
+          >
             再试一次
           </button>
           <button
@@ -150,6 +157,14 @@ export function WordPractice({ bankRev = 0 } = {}) {
         disabled={busy || cells.some((c) => !c)}
       >
         提交
+      </button>
+      <button
+        className="eg-btn"
+        onClick={revealAnswer}
+        disabled={busy}
+        title="直接查看答案并按错误记录，方便记下后重新拼写"
+      >
+        查看答案
       </button>
       <button className="eg-btn" onClick={() => load()} disabled={busy}>
         换一个

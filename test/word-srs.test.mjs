@@ -20,7 +20,7 @@ import { createWordService } from '../src/features/word/service.js'
 import { createSettingsService } from '../src/features/settings/service.js'
 import { countDueBankWords, pickBankCandidates } from '../src/features/word/sample.js'
 import { formatPos, formatMeaning } from '../src/client/core/text.js'
-import { saveState } from '../src/core/store.js'
+import { loadState, saveState } from '../src/core/store.js'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -435,6 +435,67 @@ test('pickBankCandidates fills quota 100% from due words sorted by FSRS urgency,
     // countDueBankWords counts unique due words case-insensitively and ignores non-due bank words
     assert.equal(countDueBankWords(['ALPHA', 'alpha', 'beta', 'zeta', 'unknown'], partialPicked), 1)
     assert.equal(countDueBankWords(['Alpha', 'BETA', 'gamma'], fullPicked), 3)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('createWordService.checkWord with giveUp marks wrong, reveals metadata, avoids double-counted lapses, and keeps pending for retry', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-word-giveup-'))
+  try {
+    const svc = createWordService({ dir })
+    svc.importBank({
+      name: 'GiveUp Bank',
+      content: JSON.stringify([
+        {
+          word: 'resilient',
+          meaning: '有韧性的',
+          pos: 'adj',
+          uk: 'rɪˈzɪliənt',
+          us: 'rɪˈzɪliənt',
+          example: 'A resilient system recovers quickly.',
+          exampleZh: '有韧性的系统能快速恢复。',
+        },
+      ]),
+    })
+
+    const q = svc.nextWord({ mode: 'new' })
+    // Even if answer is blank or equals the target word, giveUp: true forces a miss.
+    const res1 = svc.checkWord({ id: q.id, answer: 'resilient', revealed: true, giveUp: true })
+    assert.equal(res1.correct, false)
+    assert.equal(res1.revealed, true)
+    assert.equal(res1.reference, 'resilient')
+    assert.equal(res1.uk, 'rɪˈzɪliənt')
+    assert.equal(res1.us, 'rɪˈzɪliənt')
+    assert.equal(res1.example, 'A resilient system recovers quickly.')
+    assert.equal(res1.exampleZh, '有韧性的系统能快速恢复。')
+    assert.equal(res1.srs.rating, FSRS_RATING.AGAIN)
+    assert.equal(res1.srs.clean, false)
+    assert.equal(res1.srs.canRate, false)
+    assert.equal(res1.srs.nextIntervalMs, SHORT_TERM_MS)
+
+    let state = loadState(dir)
+    assert.equal(state.wordMemory.resilient.lapses, 1)
+    assert.ok(state.wordPending[q.id])
+
+    // Calling giveUp a second time on the same pending word must not double-count lapses.
+    const res2 = svc.checkWord({ id: q.id, answer: '', revealed: true, giveUp: true })
+    assert.equal(res2.correct, false)
+    assert.equal(res2.revealed, true)
+    state = loadState(dir)
+    assert.equal(state.wordMemory.resilient.lapses, 1)
+    assert.ok(state.wordPending[q.id])
+
+    // Retrying with the right spelling keeps 5m consolidation (clean: false, canRate: false) and clears pending.
+    const retryOk = svc.checkWord({ id: q.id, answer: 'resilient', revealed: true })
+    assert.equal(retryOk.correct, true)
+    assert.equal(retryOk.revealed, false)
+    assert.equal(retryOk.srs.clean, false)
+    assert.equal(retryOk.srs.canRate, false)
+    assert.equal(retryOk.srs.nextIntervalMs, SHORT_TERM_MS)
+    state = loadState(dir)
+    assert.equal(state.wordPending[q.id], undefined)
+    assert.throws(() => svc.checkWord({ id: q.id, answer: 'resilient' }), (err) => err && err.status === 409)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

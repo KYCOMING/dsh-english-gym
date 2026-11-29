@@ -79,6 +79,7 @@
   transition: grid-template-rows .14s var(--eg-ease) .1s, opacity .14s ease .16s;
 }
 .eg-word-miss { padding-top: 12px; font-size: var(--eg-fs-xs); font-weight: 550; color: var(--eg-bad); }
+.eg-word-miss.is-reveal { padding-top: 2px; margin-bottom: 4px; }
 .eg-word-reveal {
   width: 100%;
   pointer-events: none;

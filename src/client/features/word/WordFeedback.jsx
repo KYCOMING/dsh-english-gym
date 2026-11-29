@@ -85,12 +85,18 @@ export function WordFeedback({ res, revealed, busy, rateBusy, onRate }) {
       <div className={'eg-collapse eg-word-miss-wrap' + (!revealed ? ' open' : '')} aria-hidden={revealed ? 'true' : 'false'}>
         <div className="eg-collapse-inner">
           <div className="eg-word-miss">
-            {'拼写有误，可再试一次或查看答案 · ' + ((res.srs && res.srs.nextReviewText) || '5 分钟后再次巩固')}
+            {(res.revealed ? '已按错误记录，可再试一次或查看答案 · ' : '拼写有误，可再试一次或查看答案 · ') +
+              ((res.srs && res.srs.nextReviewText) || '5 分钟后再次巩固')}
           </div>
         </div>
       </div>
       <div className={'eg-collapse eg-word-reveal' + (revealed ? ' open' : '')} aria-hidden={revealed ? 'false' : 'true'}>
         <div className="eg-collapse-inner">
+          {res.revealed ? (
+            <div className="eg-word-miss is-reveal">
+              {'已按错误记录，可点“再试一次”拼写 · ' + ((res.srs && res.srs.nextReviewText) || '5 分钟后再次巩固')}
+            </div>
+          ) : null}
           <div className="eg-fb-ref">
             <span className="lbl">正确拼写</span>
             {res.reference}

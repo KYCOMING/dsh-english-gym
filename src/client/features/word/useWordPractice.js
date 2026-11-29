@@ -148,19 +148,36 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     [item, res, rateBusy],
   )
 
-  // After a correct spelling, Enter acts as “next word” and 1/2/3 adjust the FSRS rating.
+  const retry = useCallback(() => {
+    if (!item || busy) return
+    setRes(null)
+    setError('')
+    setRevealed(false)
+    setCells(new Array(Math.max(0, item.letters || 0)).fill(''))
+    setTimeout(() => {
+      try {
+        if (refs.current[0]) refs.current[0].focus()
+      } catch {
+        /* ignore */
+      }
+    }, 0)
+  }, [item, busy])
+
+  // After answering: on correct spelling, Enter advances and 1/2/3 adjust FSRS rating;
+  // on miss/reveal, Enter triggers "再试一次" so learners can immediately re-spell.
   useEffect(() => {
-    if (!res || !res.correct) return undefined
+    if (!res) return undefined
     const onKeyDown = (e) => {
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
       const el = e.target
       if (e.key === 'Enter') {
         if (el && el.closest && el.closest('textarea, input:not([disabled]), select, button')) return
         e.preventDefault()
-        load()
+        if (res.correct) load()
+        else retry()
         return
       }
-      if (res.srs && res.srs.canRate && (e.key === '1' || e.key === '2' || e.key === '3')) {
+      if (res.correct && res.srs && res.srs.canRate && (e.key === '1' || e.key === '2' || e.key === '3')) {
         if (el && el.closest && el.closest('textarea, input:not([disabled]), select')) return
         e.preventDefault()
         rate(e.key === '1' ? 2 : e.key === '2' ? 3 : 4)
@@ -168,7 +185,7 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [res, load, rate])
+  }, [res, load, rate, retry])
 
   const switchMode = useCallback(
     (nextMode) => {
@@ -229,20 +246,34 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     }
   }, [item, res, busy, load])
 
-  const retry = useCallback(() => {
-    if (!item || busy) return
-    setRes(null)
+  const revealAnswer = useCallback(async () => {
+    if (!item || item.done || busy || res) return
+    setBusy(true)
+    setRateBusy(false)
     setError('')
-    setRevealed(false)
-    setCells(new Array(Math.max(0, item.letters || 0)).fill(''))
-    setTimeout(() => {
-      try {
-        if (refs.current[0]) refs.current[0].focus()
-      } catch {
-        /* ignore */
-      }
-    }, 0)
-  }, [item, busy])
+    try {
+      const r = await api('/word/check', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: item.id,
+          answer: '',
+          revealed: true,
+          giveUp: true,
+        }),
+      })
+      revealedEverRef.current = true
+      setRevealed(true)
+      setCells(new Array(Math.max(0, item.letters || 0)).fill(''))
+      setRes(r)
+      if (r.srsStats) setSrsStats(r.srsStats)
+      if (r.summary) store.setStats(r.summary)
+      else if (r.srsStats) store.setWordSrs(r.srsStats)
+    } catch (e) {
+      setError(e.message || '查看答案失败')
+    } finally {
+      setBusy(false)
+    }
+  }, [item, busy, res])
 
   const toggleReveal = useCallback(() => {
     setRevealed((v) => {
@@ -326,6 +357,7 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     rate,
     switchMode,
     submit,
+    revealAnswer,
     markMastered,
     retry,
     toggleReveal,
