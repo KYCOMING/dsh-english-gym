@@ -28,9 +28,10 @@ const EXPECTED_TABLES = [
   'pending_items',
   'daily_reports',
   'wordbanks',
+  'coach_entries',
 ]
 
-test('SQLite schema defines all 7 tables with auto-increment id primary keys, column comments, and WAL mode', () => {
+test('SQLite schema defines all 8 tables with auto-increment id primary keys, column comments, and WAL mode', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-schema-'))
   try {
     const db = getDb(dir)

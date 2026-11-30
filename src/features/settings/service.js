@@ -83,6 +83,20 @@ export function normalizePhoneticMode(value, fallback = 'ipa') {
   return 'ipa'
 }
 
+export const LIVE_COACH_MODES = [
+  { id: 'both', label: '双语自动', desc: '推荐', detail: '发中文自动示范地道口语英文，发英文实时评分、改写并附中文回译核对' },
+  { id: 'zh2en', label: '仅中译英', desc: '中文示范', detail: '仅在发送中文工作指令时，后台给出地道英文口语表达' },
+  { id: 'en2zh', label: '仅英译中', desc: '英文评分', detail: '仅在发送英文指令（含语音输入）时，后台评分、改写并回译中文核对' },
+]
+
+export function normalizeLiveCoachMode(value, fallback = 'both') {
+  const id = String(value || '').trim().toLowerCase()
+  if (LIVE_COACH_MODES.some((item) => item.id === id)) return id
+  const fb = String(fallback || '').trim().toLowerCase()
+  if (LIVE_COACH_MODES.some((item) => item.id === fb)) return fb
+  return 'both'
+}
+
 export const DEFAULT_SETTINGS = {
   confetti: true,
   topicId: 'ai',
@@ -94,6 +108,8 @@ export const DEFAULT_SETTINGS = {
   fsrsRetention: 0.9,
   reasoningEffort: 'off',
   phoneticMode: 'ipa',
+  liveCoach: false,
+  liveCoachMode: 'both',
 }
 
 export const MAX_BANK_RETRIES = 5
@@ -153,6 +169,8 @@ export function normalizeSettings(raw, fallbackLevel) {
     fsrsRetention: normalizeFsrsRetention(source.fsrsRetention, DEFAULT_SETTINGS.fsrsRetention),
     reasoningEffort: normalizeReasoningEffort(source.reasoningEffort, DEFAULT_SETTINGS.reasoningEffort),
     phoneticMode: normalizePhoneticMode(source.phoneticMode, DEFAULT_SETTINGS.phoneticMode),
+    liveCoach: source.liveCoach === true,
+    liveCoachMode: normalizeLiveCoachMode(source.liveCoachMode, DEFAULT_SETTINGS.liveCoachMode),
   }
 }
 
@@ -184,6 +202,7 @@ export function createSettingsService({ dir, conf }) {
       retentions: FSRS_RETENTIONS,
       reasoningEfforts: REASONING_EFFORTS,
       phoneticModes: PHONETIC_MODES,
+      liveCoachModes: LIVE_COACH_MODES,
     }
   }
 
@@ -208,6 +227,10 @@ export function createSettingsService({ dir, conf }) {
     }
     if (body.phoneticMode !== undefined) {
       next.phoneticMode = normalizePhoneticMode(body.phoneticMode, next.phoneticMode)
+    }
+    if (typeof body.liveCoach === 'boolean') next.liveCoach = body.liveCoach
+    if (body.liveCoachMode !== undefined) {
+      next.liveCoachMode = normalizeLiveCoachMode(body.liveCoachMode, next.liveCoachMode)
     }
     if (Array.isArray(body.customTopics)) next.customTopics = normalizeCustomTopics(body.customTopics)
     if (typeof body.topicId === 'string' && body.topicId) {

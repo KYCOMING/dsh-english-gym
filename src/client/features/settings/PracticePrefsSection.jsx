@@ -6,10 +6,13 @@ export function PracticePrefsSection({
   activeReasoningEffort,
   phoneticModes,
   activePhoneticMode,
+  liveCoachModes,
+  activeLiveCoachMode,
   onSave,
   onSetRetries,
   onChooseReasoningEffort,
   onChoosePhoneticMode,
+  onChooseLiveCoachMode,
 }) {
   const effortOptions = Array.isArray(reasoningEfforts) ? reasoningEfforts : []
   const selectableEfforts = effortOptions.filter((item) => item.id !== 'off')
@@ -25,6 +28,13 @@ export function PracticePrefsSection({
   const shownPhoneticObj =
     (hoverPhonetic ? phoneticOptions.find((item) => item.id === hoverPhonetic) : null) || activePhoneticObj
   const previewMode = (shownPhoneticObj && shownPhoneticObj.id) || currentPhoneticMode
+  const coachOptions = Array.isArray(liveCoachModes) ? liveCoachModes : []
+  const liveCoachOn = Boolean(settings && settings.liveCoach)
+  const currentCoachMode = activeLiveCoachMode || 'both'
+  const [hoverCoachMode, setHoverCoachMode] = useState(null)
+  const activeCoachObj = coachOptions.find((item) => item.id === currentCoachMode) || coachOptions[0] || null
+  const shownCoachObj =
+    (hoverCoachMode ? coachOptions.find((item) => item.id === hoverCoachMode) : null) || activeCoachObj
 
   useEffect(() => {
     if (currentEffort && currentEffort !== 'off') {
@@ -154,6 +164,63 @@ export function PracticePrefsSection({
                 </div>
                 {shownEffortObj && shownEffortObj.detail ? (
                   <div className="eg-effort-detail">{shownEffortObj.detail}</div>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="eg-setting-row">
+          <div className="eg-setting-head">
+            <div className="eg-setting-info">
+              <div className="eg-setting-title">口语实战伴随</div>
+              <div className="eg-setting-desc">
+                默认关闭。开启后在后台静默监听你新发出的工作指令（不追溯历史、不纳入复习队列）：发中文示范地道口语英文，发英文实时评分与中文回译。
+              </div>
+            </div>
+            <button
+              type="button"
+              className="eg-switch"
+              role="switch"
+              aria-checked={liveCoachOn ? 'true' : 'false'}
+              aria-label="口语实战伴随"
+              onClick={() => onSave({ liveCoach: !liveCoachOn }, false)}
+            />
+          </div>
+          <div className={'eg-collapse' + (liveCoachOn ? ' open' : '')} aria-hidden={liveCoachOn ? 'false' : 'true'}>
+            <div className="eg-collapse-inner">
+              <div className="eg-setting-sub is-stack">
+                <div className="eg-effort-head">
+                  <div className="eg-sub-title">监听方向</div>
+                  {activeCoachObj ? (
+                    <span className="eg-effort-badge">
+                      {activeCoachObj.label + (activeCoachObj.desc ? ' · ' + activeCoachObj.desc : '')}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="eg-phonetic-mode-list" onMouseLeave={() => setHoverCoachMode(null)}>
+                  {coachOptions.map((item) => {
+                    const isActive = item.id === currentCoachMode
+                    return (
+                      <button
+                        type="button"
+                        key={item.id}
+                        className={'eg-effort-btn' + (isActive ? ' active' : '')}
+                        aria-pressed={isActive ? 'true' : 'false'}
+                        tabIndex={liveCoachOn ? undefined : -1}
+                        title={item.label + (item.desc ? ' · ' + item.desc : '')}
+                        onMouseEnter={() => setHoverCoachMode(item.id)}
+                        onFocus={() => setHoverCoachMode(item.id)}
+                        onBlur={() => setHoverCoachMode((prev) => (prev === item.id ? null : prev))}
+                        onClick={() => onChooseLiveCoachMode && onChooseLiveCoachMode(item.id)}
+                      >
+                        <span className="eg-effort-label">{item.label}</span>
+                        {item.desc ? <span className="eg-effort-desc">{item.desc}</span> : null}
+                      </button>
+                    )
+                  })}
+                </div>
+                {shownCoachObj && shownCoachObj.detail ? (
+                  <div className="eg-effort-detail">{shownCoachObj.detail}</div>
                 ) : null}
               </div>
             </div>

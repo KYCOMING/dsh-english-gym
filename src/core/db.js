@@ -119,6 +119,33 @@ CREATE TABLE IF NOT EXISTS wordbanks (
   created_at    TEXT    NOT NULL,                  -- 导入时间（ISO-8601）
   updated_at    TEXT    NOT NULL                   -- 最近更新时间（ISO-8601）
 );
+
+-- ============================================================
+-- 8. 口语实战伴随记录表（完全解耦于刷题复习队列与看板统计）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS coach_entries (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  entry_uuid      TEXT    NOT NULL UNIQUE,           -- 前端与推送使用的记录唯一标识
+  session_id      TEXT    NOT NULL DEFAULT '',       -- 来源 DSH 会话 ID
+  day             TEXT    NOT NULL,                  -- 本地日期键（YYYY-MM-DD，便于按时间清理）
+  mode            TEXT    NOT NULL,                  -- 分析方向：zh2en（中译英）或 en2zh（英译中评分）
+  mixed           INTEGER NOT NULL DEFAULT 0,        -- 是否中英夹杂补全（0=否，1=是）
+  dedup_key       TEXT    NOT NULL UNIQUE,           -- 去重键（session_id + 事件标识 + 文本摘要）
+  original_text   TEXT    NOT NULL,                  -- 清洗后的用户原始指令文本
+  summary_zh      TEXT    NOT NULL DEFAULT '',       -- 中文核心原意（zh2en）或英文回译核对（en2zh）
+  spoken_en       TEXT    NOT NULL DEFAULT '',       -- 地道口语英文（含 **word** 重读标记）
+  casual_en       TEXT    NOT NULL DEFAULT '',       -- 可选更简短随口版英文
+  score           INTEGER,                           -- 英文实战口语评分 0-100（zh2en 为 NULL）
+  verdict         TEXT    NOT NULL DEFAULT '',       -- 简短结论标签（如「清楚但略中式」）
+  tip             TEXT    NOT NULL DEFAULT '',       -- 1-2 句具体中文点评
+  asr_hint        TEXT    NOT NULL DEFAULT '',       -- 疑似语音识别同音误识提醒
+  highlights_json TEXT    NOT NULL DEFAULT '[]',     -- 核心表达数组 JSON（[{en, zh}]）
+  seen            INTEGER NOT NULL DEFAULT 0,        -- 用户是否已读（0=未读，1=已读）
+  created_at      TEXT    NOT NULL                   -- 创建时间（ISO-8601）
+);
+CREATE INDEX IF NOT EXISTS idx_coach_entries_session_id ON coach_entries (session_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_coach_entries_day        ON coach_entries (day);
+CREATE INDEX IF NOT EXISTS idx_coach_entries_seen       ON coach_entries (seen);
 `
 
 export function runInTransaction(db, fn) {
@@ -415,7 +442,7 @@ function tryReadJson(filePath) {
 function dbHasUserData(db) {
   const metaRows = db.prepare("SELECT meta_key FROM kv_meta WHERE meta_key NOT IN ('schema_version', 'legacy_json_migrated') LIMIT 1").all()
   if (metaRows.length > 0) return true
-  const tables = ['daily_stats', 'study_log', 'word_memory', 'pending_items', 'daily_reports', 'wordbanks']
+  const tables = ['daily_stats', 'study_log', 'word_memory', 'pending_items', 'daily_reports', 'wordbanks', 'coach_entries']
   for (const t of tables) {
     const row = db.prepare(`SELECT 1 AS ok FROM ${t} LIMIT 1`).get()
     if (row) return true
@@ -579,4 +606,169 @@ export function closeAllDbs() {
       /* ignore */
     }
   }
+}
+
+function parseCoachHighlights(raw) {
+  try {
+    const arr = JSON.parse(raw || '[]')
+    return Array.isArray(arr) ? arr : []
+  } catch {
+    return []
+  }
+}
+
+function mapCoachRow(row) {
+  if (!row) return null
+  return {
+    id: row.entry_uuid,
+    seqId: row.id,
+    sessionId: row.session_id || '',
+    day: row.day,
+    mode: row.mode,
+    mixed: Boolean(row.mixed),
+    dedupKey: row.dedup_key,
+    originalText: row.original_text,
+    summaryZh: row.summary_zh || '',
+    spokenEn: row.spoken_en || '',
+    casualEn: row.casual_en || '',
+    score: row.score === null || row.score === undefined ? null : Number(row.score),
+    verdict: row.verdict || '',
+    tip: row.tip || '',
+    asrHint: row.asr_hint || '',
+    highlights: parseCoachHighlights(row.highlights_json),
+    seen: Boolean(row.seen),
+    createdAt: row.created_at,
+  }
+}
+
+export function insertCoachEntry(db, entry, maxKeep = 500) {
+  const e = entry && typeof entry === 'object' ? entry : {}
+  const entryUuid = String(e.id || e.entryUuid || '')
+  const dedupKey = String(e.dedupKey || entryUuid)
+  if (!entryUuid || !dedupKey || !e.originalText || !e.mode || !e.day) return null
+  const createdAt = typeof e.createdAt === 'string' && e.createdAt ? e.createdAt : new Date().toISOString()
+  const scoreVal = e.score === null || e.score === undefined || !Number.isFinite(Number(e.score))
+    ? null
+    : Math.max(0, Math.min(100, Math.round(Number(e.score))))
+  const highlightsJson = JSON.stringify(Array.isArray(e.highlights) ? e.highlights : [])
+
+  const res = db
+    .prepare(
+      `INSERT OR IGNORE INTO coach_entries (
+         entry_uuid, session_id, day, mode, mixed, dedup_key, original_text,
+         summary_zh, spoken_en, casual_en, score, verdict, tip, asr_hint,
+         highlights_json, seen, created_at
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      entryUuid,
+      String(e.sessionId || ''),
+      String(e.day),
+      String(e.mode),
+      e.mixed ? 1 : 0,
+      dedupKey,
+      String(e.originalText),
+      String(e.summaryZh || ''),
+      String(e.spokenEn || ''),
+      String(e.casualEn || ''),
+      scoreVal,
+      String(e.verdict || ''),
+      String(e.tip || ''),
+      String(e.asrHint || ''),
+      highlightsJson,
+      e.seen ? 1 : 0,
+      createdAt,
+    )
+
+  if (!res.changes) return null
+
+  const cap = Math.max(10, Math.trunc(Number(maxKeep) || 500))
+  db.prepare(
+    `DELETE FROM coach_entries
+     WHERE id NOT IN (SELECT id FROM coach_entries ORDER BY id DESC LIMIT ?)`,
+  ).run(cap)
+
+  const row = db.prepare('SELECT * FROM coach_entries WHERE entry_uuid = ?').get(entryUuid)
+  return mapCoachRow(row)
+}
+
+export function listCoachEntries(db, { sessionId = '', scope = 'all', mode = 'all', limit = 50 } = {}) {
+  const conds = []
+  const params = []
+  const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+  if (scope === 'session') {
+    if (!sid) return []
+    conds.push('session_id = ?')
+    params.push(sid)
+  }
+  if (mode === 'zh2en' || mode === 'en2zh') {
+    conds.push('mode = ?')
+    params.push(mode)
+  }
+  const where = conds.length ? `WHERE ${conds.join(' AND ')}` : ''
+  const maxRows = Math.max(1, Math.min(200, Math.trunc(Number(limit) || 50)))
+  params.push(maxRows)
+  const rows = db.prepare(`SELECT * FROM coach_entries ${where} ORDER BY id DESC LIMIT ?`).all(...params)
+  return rows.map(mapCoachRow)
+}
+
+export function countUnreadCoachEntries(db, { sessionId = '', scope = 'all' } = {}) {
+  const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+  if (scope === 'session') {
+    if (!sid) return 0
+    const row = db.prepare('SELECT COUNT(*) AS cnt FROM coach_entries WHERE seen = 0 AND session_id = ?').get(sid)
+    return Number((row && row.cnt) || 0)
+  }
+  const row = db.prepare('SELECT COUNT(*) AS cnt FROM coach_entries WHERE seen = 0').get()
+  return Number((row && row.cnt) || 0)
+}
+
+export function getLatestCoachEntry(db, { sessionId = '' } = {}) {
+  const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+  if (sid) {
+    const scoped = db.prepare('SELECT * FROM coach_entries WHERE session_id = ? ORDER BY id DESC LIMIT 1').get(sid)
+    if (scoped) return mapCoachRow(scoped)
+  }
+  const row = db.prepare('SELECT * FROM coach_entries ORDER BY id DESC LIMIT 1').get()
+  return mapCoachRow(row)
+}
+
+export function markCoachEntriesRead(db, { sessionId = '', scope = 'all' } = {}) {
+  const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+  if (scope === 'session') {
+    if (!sid) return 0
+    return Number(db.prepare('UPDATE coach_entries SET seen = 1 WHERE seen = 0 AND session_id = ?').run(sid).changes || 0)
+  }
+  return Number(db.prepare('UPDATE coach_entries SET seen = 1 WHERE seen = 0').run().changes || 0)
+}
+
+export function deleteCoachEntry(db, entryUuid) {
+  if (!entryUuid) return false
+  return Number(db.prepare('DELETE FROM coach_entries WHERE entry_uuid = ?').run(String(entryUuid)).changes || 0) > 0
+}
+
+export function clearCoachEntries(db, { sessionId = '', scope = 'all' } = {}) {
+  const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+  if (scope === 'session') {
+    if (!sid) return 0
+    return Number(db.prepare('DELETE FROM coach_entries WHERE session_id = ?').run(sid).changes || 0)
+  }
+  return Number(db.prepare('DELETE FROM coach_entries').run().changes || 0)
+}
+
+export function countCoachEntriesBefore(db, cutoffDay) {
+  if (cutoffDay === null || cutoffDay === undefined) {
+    const row = db.prepare('SELECT COUNT(*) AS cnt FROM coach_entries').get()
+    return Number((row && row.cnt) || 0)
+  }
+  const row = db.prepare('SELECT COUNT(*) AS cnt FROM coach_entries WHERE day < ?').get(String(cutoffDay))
+  return Number((row && row.cnt) || 0)
+}
+
+export function deleteCoachEntriesBefore(db, cutoffDay) {
+  if (cutoffDay === null || cutoffDay === undefined) {
+    return Number(db.prepare('DELETE FROM coach_entries').run().changes || 0)
+  }
+  return Number(db.prepare('DELETE FROM coach_entries WHERE day < ?').run(String(cutoffDay)).changes || 0)
 }

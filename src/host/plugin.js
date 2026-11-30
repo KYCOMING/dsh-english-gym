@@ -1,11 +1,12 @@
-import { closeDb, dayKey, loadState, resolveDataDir } from '../core/store.js'
+import { closeDb, countUnreadCoachEntries, dayKey, getLatestCoachEntry, loadState, resolveDataDir } from '../core/store.js'
 import { hasLlm } from '../core/llm.js'
 import { gradeAnswer } from '../features/phrase/grade.js'
 import { generateQuestion } from '../features/phrase/generate.js'
 import { createPhraseService } from '../features/phrase/service.js'
 import { createWordService } from '../features/word/service.js'
 import { createReportService } from '../features/report/service.js'
-import { createSettingsService } from '../features/settings/service.js'
+import { createSettingsService, normalizeSettings } from '../features/settings/service.js'
+import { createCoachService } from '../features/coach/service.js'
 import { buildDashboard, currentStreak } from '../features/activity/service.js'
 import { executeCleanup, previewCleanup } from '../features/activity/cleanup.js'
 import { resolveActiveBank } from '../features/word/banks.js'
@@ -32,6 +33,7 @@ function summarize(state, conf, dir) {
   const bankEntries = bank && Array.isArray(bank.entries) ? bank.entries : []
   const bankCount = bankEntries.length
   const wordSrs = summarizeBankMemory(bankEntries, state.wordMemory, Date.now())
+  const normSettings = normalizeSettings(state.settings, conf && conf.level)
   return {
     level: conf.level,
     streakDays: currentStreak(state),
@@ -47,6 +49,12 @@ function summarize(state, conf, dir) {
     },
     wordBankSize: bankCount,
     wordBank: { id: (bank && bank.id) || 'builtin', name: (bank && bank.name) || '单词', count: bankCount },
+    coach: {
+      enabled: normSettings.liveCoach,
+      mode: normSettings.liveCoachMode,
+      unread: countUnreadCoachEntries(dir),
+      latest: getLatestCoachEntry(dir),
+    },
   }
 }
 
@@ -64,6 +72,7 @@ export function createEnglishGym(ctx, rawConfig) {
   const phrase = createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffort })
   const word = createWordService({ dir })
   const report = createReportService({ ctx, conf, dir, getTopic, getReportLevel, getReasoningEffort })
+  const coach = createCoachService({ ctx, conf, dir, getSettings: () => settings.get().settings })
 
   /**
    * Admit one HTTP request against the DSH Connection service.
@@ -114,6 +123,9 @@ export function createEnglishGym(ctx, rawConfig) {
       if (req.method === 'POST' && sub === '/data/clear') {
         const body = await readBody(req)
         const result = executeCleanup(dir, body || {})
+        if (result && result.removed && result.removed.coachEntries > 0) {
+          coach.notifyCleared()
+        }
         return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir) })
       }
       if (req.method === 'GET' && sub === '/settings') {
@@ -121,7 +133,9 @@ export function createEnglishGym(ctx, rawConfig) {
       }
       if (req.method === 'POST' && sub === '/settings') {
         const body = await readBody(req)
-        return sendJson(res, 200, settings.update(body || {}))
+        const updated = settings.update(body || {})
+        coach.onSettingsChange(updated.settings)
+        return sendJson(res, 200, updated)
       }
       if (req.method === 'GET' && sub === '/report') {
         return sendJson(res, 200, await report.getReport(false))
@@ -227,6 +241,47 @@ export function createEnglishGym(ctx, rawConfig) {
         const result = word.markMastered(body || {})
         if (!result.ok) return sendJson(res, result.status, result.body)
         return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir) })
+      }
+      if (req.method === 'GET' && sub === '/coach/entries') {
+        const sessionId = url.searchParams.get('sessionId') || ''
+        const scope = url.searchParams.get('scope') || 'all'
+        const mode = url.searchParams.get('mode') || 'all'
+        const limit = Number(url.searchParams.get('limit') || 50)
+        return sendJson(res, 200, coach.listEntries({ sessionId, scope, mode, limit }))
+      }
+      if (req.method === 'GET' && sub === '/coach/stream') {
+        const sessionId = url.searchParams.get('sessionId') || ''
+        coach.attachSse(req, res, sessionId)
+        return
+      }
+      if (req.method === 'POST' && sub === '/coach/read') {
+        const body = await readBody(req)
+        return sendJson(
+          res,
+          200,
+          coach.markRead({
+            sessionId: (body && body.sessionId) || '',
+            scope: (body && body.scope) || 'all',
+          }),
+        )
+      }
+      if (req.method === 'POST' && sub === '/coach/delete') {
+        const body = await readBody(req)
+        if (body && body.id) {
+          return sendJson(
+            res,
+            200,
+            coach.removeEntry(body.id, { sessionId: (body && body.sessionId) || '' }),
+          )
+        }
+        return sendJson(
+          res,
+          200,
+          coach.clearAll({
+            sessionId: (body && body.sessionId) || '',
+            scope: (body && body.scope) || 'all',
+          }),
+        )
       }
       return sendJson(res, 404, { error: 'not found', sub })
     } catch (error) {
@@ -353,10 +408,14 @@ export function createEnglishGym(ctx, rawConfig) {
   return {
     route,
     registerTools,
+    startCoachWatcher: coach.startWatcher,
     startDailyReporter: report.startDailyReporter,
     getReport: report.getReport,
     enrichReport: report.enrichReport,
     summarize,
-    close: () => closeDb(dir),
+    close: () => {
+      coach.stopWatcher()
+      closeDb(dir)
+    },
   }
 }

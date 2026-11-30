@@ -7,7 +7,9 @@ export const store = {
   stats: null,
   sessionId: '',
   wordModeRequest: null,
-  settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, reportLevel: 'B1', fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa' },
+  openCoachRequest: null,
+  coach: { analyzing: false, unread: 0, latest: null, rev: 0 },
+  settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, reportLevel: 'B1', fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa', liveCoach: false, liveCoachMode: 'both' },
   burst: 0,
   listeners: new Set(),
   emit() {
@@ -29,8 +31,35 @@ export const store = {
     this.wordModeRequest = { mode: 'review', tick: Date.now() }
     this.emit()
   },
+  openCoach() {
+    this.open = true
+    this.openCoachRequest = { tick: Date.now() }
+    this.emit()
+  },
+  setCoach(patch) {
+    if (!patch || typeof patch !== 'object') return
+    this.coach = { ...this.coach, ...patch }
+    this.emit()
+  },
+  bumpCoachRev() {
+    this.coach = { ...this.coach, rev: (this.coach.rev || 0) + 1 }
+    this.emit()
+  },
   setStats(s) {
     this.stats = s
+    if (s && s.coach && typeof s.coach === 'object') {
+      this.settings = {
+        ...this.settings,
+        liveCoach: Boolean(s.coach.enabled),
+        liveCoachMode: s.coach.mode || this.settings.liveCoachMode,
+      }
+      this.coach = {
+        ...this.coach,
+        unread: Number(s.coach.unread) || 0,
+        latest: s.coach.latest !== undefined ? s.coach.latest : this.coach.latest,
+        ...(typeof s.coach.analyzing === 'boolean' ? { analyzing: s.coach.analyzing } : {}),
+      }
+    }
     this.emit()
   },
   setWordSrs(wordSrs) {

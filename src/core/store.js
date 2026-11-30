@@ -2,10 +2,19 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
+  clearCoachEntries as clearCoachEntriesInDb,
   closeAllDbs,
   closeDb,
+  countCoachEntriesBefore as countCoachEntriesBeforeInDb,
+  countUnreadCoachEntries as countUnreadCoachEntriesInDb,
   dbPath,
+  deleteCoachEntriesBefore as deleteCoachEntriesBeforeInDb,
+  deleteCoachEntry as deleteCoachEntryInDb,
   getDb,
+  getLatestCoachEntry as getLatestCoachEntryInDb,
+  insertCoachEntry as insertCoachEntryInDb,
+  listCoachEntries as listCoachEntriesInDb,
+  markCoachEntriesRead as markCoachEntriesReadInDb,
   writeReportToDb,
   writeStateToDb,
   writeWordBankToDb,
@@ -71,7 +80,7 @@ export function defaultState() {
     wordMemory: {}, // lowercased word -> FSRS-6 { state, stability, difficulty, dueAt, lastAt, reps, lapses, mastered, fsrs }
     wordReviewStreak: 0,
     wordBankId: 'builtin', // active word bank (builtin or an imported bank id)
-    settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa' },
+    settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa', liveCoach: false, liveCoachMode: 'both' },
     // Per-day study log used by the dashboard:
     // dayKey -> { words: [{ en, zh, pos, ok, at }], phrases: [{ zh, en, answer, ok, score, at }] }
     log: {},
@@ -281,4 +290,40 @@ export function saveCustomWordBank(dir, bank) {
 export function deleteCustomWordBank(dir, bankId) {
   const db = getDb(dir)
   return Number(db.prepare('DELETE FROM wordbanks WHERE bank_id = ?').run(String(bankId)).changes || 0) > 0
+}
+
+export function insertCoachEntry(dir, entry, maxKeep) {
+  return insertCoachEntryInDb(getDb(dir), entry, maxKeep)
+}
+
+export function listCoachEntries(dir, opts) {
+  return listCoachEntriesInDb(getDb(dir), opts)
+}
+
+export function countUnreadCoachEntries(dir, opts) {
+  return countUnreadCoachEntriesInDb(getDb(dir), opts)
+}
+
+export function getLatestCoachEntry(dir, opts) {
+  return getLatestCoachEntryInDb(getDb(dir), opts)
+}
+
+export function markCoachEntriesRead(dir, opts) {
+  return markCoachEntriesReadInDb(getDb(dir), opts)
+}
+
+export function deleteCoachEntry(dir, entryUuid) {
+  return deleteCoachEntryInDb(getDb(dir), entryUuid)
+}
+
+export function clearCoachEntries(dir, opts) {
+  return clearCoachEntriesInDb(getDb(dir), opts)
+}
+
+export function countCoachEntriesBefore(dir, cutoffDay) {
+  return countCoachEntriesBeforeInDb(getDb(dir), cutoffDay)
+}
+
+export function deleteCoachEntriesBefore(dir, cutoffDay) {
+  return deleteCoachEntriesBeforeInDb(getDb(dir), cutoffDay)
 }

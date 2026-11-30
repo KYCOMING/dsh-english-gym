@@ -27,6 +27,13 @@ export function apply(ctx, config) {
     }
     // background daily reporter (best-effort, only if a timer is available)
     disposers.push(gym.startDailyReporter())
+    // background live spoken coach watcher (best-effort, only listens when enabled)
+    try {
+      const offCoach = gym.startCoachWatcher()
+      if (offCoach) disposers.push(offCoach)
+    } catch (error) {
+      console.warn('[english-gym] coach watcher skipped:', error && error.message)
+    }
     // close SQLite handle on plugin teardown
     disposers.push(() => gym.close())
     return () => {
