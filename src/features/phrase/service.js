@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { dayKey, loadState, saveState } from '../../core/store.js'
 import { gradeAnswer } from './grade.js'
+import { explainPhraseTranslation, normalizePhraseAnalysis } from './explain.js'
 import { generateQuestion } from './generate.js'
 import { readSessionExcerpt } from './session.js'
 import { recordStudy } from '../activity/service.js'
@@ -58,6 +59,8 @@ function recentPrompts(state, limit = 6) {
 
 /** Phrase translation drill: generate one prompt, grade one answer. */
 export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffort }) {
+  const explainInflight = new Map()
+
   async function nextQuestion(input) {
     const optsInput = typeof input === 'object' && input ? input : {}
     const sessionId = optsInput.sessionId || ''
@@ -188,10 +191,18 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
     const reasoningEffort =
       typeof getReasoningEffort === 'function' ? getReasoningEffort() : normalizeSettings(snapshot.settings).reasoningEffort
     const result = await gradeAnswer(ctx, conf, { zh: pending.zh, reference: pending.en, answer, reasoningEffort })
+    const answerKey = String(answer || '').trim().toLowerCase()
+    const cachedAnalysis =
+      pending.analysis && pending.analysisAnswerKey === answerKey ? normalizePhraseAnalysis(pending.analysis) : null
+    const analysis = result.analysis || cachedAnalysis || null
     // Reload state after awaiting the grader so concurrent updates to state.json survive.
     const state = loadState(dir)
     if (state.pending[id]) {
       recordAnswer(state, result.correct)
+      if (result.analysis) {
+        state.pending[id].analysis = result.analysis
+        state.pending[id].analysisAnswerKey = answerKey
+      }
       // Keep the prompt pending (capped by prunePending) so “再试一次” can re-check the same sentence.
       recordStudy(state, 'phrase', {
         zh: pending.zh,
@@ -213,10 +224,64 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
       tip: result.tip,
       corrected: result.corrected,
       highlights: Array.isArray(result.highlights) ? result.highlights : [],
+      analysis,
       bankWords: Array.isArray(pending.bankWords) ? pending.bankWords : [],
       source: pending.source || 'topic',
     }
   }
 
-  return { nextQuestion, checkAnswer }
+  async function explainPhrase(payload = {}) {
+    const id = typeof payload.id === 'string' ? payload.id.trim() : ''
+    const answer = String(payload.answer || '').trim().slice(0, 500)
+    const snapshot = loadState(dir)
+    const pending = id && snapshot.pending ? snapshot.pending[id] : null
+    const zh = String((pending && pending.zh) || payload.zh || '').trim().slice(0, 500)
+    const reference = String((pending && pending.en) || payload.reference || '').trim().slice(0, 500)
+    if (!zh || !reference) {
+      const error = new Error('缺少原句或参考译文，无法生成解析。')
+      error.status = 400
+      throw error
+    }
+
+    const answerKey = answer.toLowerCase()
+    if (pending && pending.analysis && pending.analysisAnswerKey === answerKey) {
+      const cached = normalizePhraseAnalysis(pending.analysis)
+      if (cached) return { analysis: cached, cached: true }
+    }
+
+    const key = `${zh}\0${reference}\0${answerKey}`
+    let job = explainInflight.get(key)
+    if (!job) {
+      job = (async () => {
+        const reasoningEffort =
+          typeof getReasoningEffort === 'function'
+            ? getReasoningEffort()
+            : normalizeSettings(loadState(dir).settings).reasoningEffort
+        const analysis = await explainPhraseTranslation(ctx, conf, {
+          zh,
+          reference,
+          answer,
+          level: conf.level,
+          reasoningEffort,
+        })
+        const latest = loadState(dir)
+        if (id && latest.pending && latest.pending[id]) {
+          latest.pending[id].analysis = analysis
+          latest.pending[id].analysisAnswerKey = answerKey
+          saveState(dir, latest)
+        }
+        return analysis
+      })()
+      explainInflight.set(key, job)
+    }
+
+    try {
+      const analysis = await job
+      return { analysis, cached: false }
+    } finally {
+      if (explainInflight.get(key) === job) explainInflight.delete(key)
+    }
+  }
+
+  return { nextQuestion, checkAnswer, explainPhrase }
 }

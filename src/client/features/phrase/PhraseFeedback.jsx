@@ -1,8 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { api } from '../../core/api.js'
 import { copyToClipboard, normalizeEnglish, splitByTerms } from '../../core/text.js'
 import { bounceButton, clamp, useCountUp } from '../../components/motion.js'
 import { ScoreRing } from '../../components/ScoreRing.jsx'
 import { phraseVerdict } from './verdict.js'
+
+function hasAnalysisContent(data) {
+  return Boolean(
+    data &&
+      (data.orderNote ||
+        (Array.isArray(data.blocks) && data.blocks.length > 0) ||
+        (Array.isArray(data.points) && data.points.length > 0)),
+  )
+}
 
 export function PhraseFeedback({
   card,
@@ -17,11 +27,34 @@ export function PhraseFeedback({
 }) {
   const [copied, setCopied] = useState(false)
   const copyTimerRef = useRef(null)
+  const explainAbortRef = useRef(null)
+  const initialAnalysis = feedback && feedback.analysis ? feedback.analysis : null
+  const [analysis, setAnalysis] = useState(initialAnalysis)
+  const [analysisOpen, setAnalysisOpen] = useState(() =>
+    Boolean(initialAnalysis && (!feedback.correct || clamp(Number(feedback.score) || 0, 0, 100) < 88)),
+  )
+  const [analysisLoading, setAnalysisLoading] = useState(false)
+  const [analysisError, setAnalysisError] = useState('')
   const displayScore = useCountUp(feedback ? feedback.score : 0, !!feedback)
 
   useEffect(() => {
     setCopied(false)
-    return () => clearTimeout(copyTimerRef.current)
+    if (explainAbortRef.current) {
+      explainAbortRef.current.abort()
+      explainAbortRef.current = null
+    }
+    const nextAnalysis = feedback && feedback.analysis ? feedback.analysis : null
+    setAnalysis(nextAnalysis)
+    setAnalysisOpen(Boolean(nextAnalysis && (!feedback.correct || clamp(Number(feedback.score) || 0, 0, 100) < 88)))
+    setAnalysisLoading(false)
+    setAnalysisError('')
+    return () => {
+      clearTimeout(copyTimerRef.current)
+      if (explainAbortRef.current) {
+        explainAbortRef.current.abort()
+        explainAbortRef.current = null
+      }
+    }
   }, [feedback])
 
   // Enter triggers the primary action on the feedback card (retry when missed, next when passed).
@@ -73,6 +106,60 @@ export function PhraseFeedback({
   const delta = prevScore !== null && prevScore !== undefined ? score - prevScore : 0
   const canRetry = !!(card && onRetry)
   const fromSession = (feedback.source || (card && card.source)) === 'session'
+  const canExplain = Boolean(promptZh && reference)
+
+  const requestAnalysis = useCallback(async () => {
+    if (!promptZh || !reference) return
+    if (explainAbortRef.current) {
+      explainAbortRef.current.abort()
+    }
+    const ac = new AbortController()
+    explainAbortRef.current = ac
+    setAnalysisOpen(true)
+    setAnalysisLoading(true)
+    setAnalysisError('')
+    try {
+      const res = await api('/phrase/explain', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: (card && card.id) || '',
+          zh: promptZh,
+          reference,
+          answer: mine,
+        }),
+        signal: ac.signal,
+      })
+      if (explainAbortRef.current !== ac || ac.signal.aborted) return
+      const next = res && res.analysis ? res.analysis : null
+      if (!hasAnalysisContent(next)) {
+        setAnalysis(null)
+        setAnalysisError('暂未生成有效解析，请重试')
+        return
+      }
+      setAnalysis(next)
+    } catch (e) {
+      if (explainAbortRef.current !== ac || ac.signal.aborted || (e && e.name === 'AbortError')) return
+      setAnalysisError((e && e.message) || '翻译解析失败，请重试')
+    } finally {
+      if (explainAbortRef.current === ac) {
+        explainAbortRef.current = null
+        setAnalysisLoading(false)
+      }
+    }
+  }, [card, promptZh, reference, mine])
+
+  const toggleAnalysis = useCallback(() => {
+    if (analysisLoading) return
+    if (analysisOpen) {
+      setAnalysisOpen(false)
+      return
+    }
+    if (hasAnalysisContent(analysis)) {
+      setAnalysisOpen(true)
+      return
+    }
+    requestAnalysis()
+  }, [analysisLoading, analysisOpen, analysis, requestAnalysis])
 
   return (
     <div className={'eg-fb is-phrase ' + verdict.tone} data-nodrag="true">
@@ -144,6 +231,90 @@ export function PhraseFeedback({
               <span className="lbl">贴近你思路的改写</span>
             </div>
             <div className="eg-fb-corr-text">{corrected}</div>
+          </div>
+        ) : null}
+        {canExplain ? (
+          <div className={'eg-fb-analysis' + (analysisOpen ? ' is-open' : '')}>
+            <button
+              type="button"
+              className="eg-fb-analysis-toggle"
+              aria-expanded={analysisOpen ? 'true' : 'false'}
+              onClick={toggleAnalysis}
+              disabled={analysisLoading}
+            >
+              <span className="eg-fb-analysis-left">
+                <span className="caret" aria-hidden="true">
+                  ▸
+                </span>
+                <span className="title">翻译与语序解析</span>
+              </span>
+              <span className="meta">
+                {analysisLoading
+                  ? '解析中…'
+                  : analysisOpen
+                    ? '收起'
+                    : hasAnalysisContent(analysis)
+                      ? '展开语序拆解'
+                      : '拆解语序与译法'}
+              </span>
+            </button>
+            {analysisOpen ? (
+              <div className="eg-fb-analysis-body">
+                {analysisLoading ? (
+                  <div className="eg-analysis-loading">
+                    <span className="eg-spin" />
+                    正在拆解英文语序与译法…
+                  </div>
+                ) : analysisError ? (
+                  <div className="eg-analysis-err">
+                    <span>{analysisError}</span>
+                    <button type="button" className="eg-fb-analysis-retry" onClick={requestAnalysis}>
+                      重试
+                    </button>
+                  </div>
+                ) : hasAnalysisContent(analysis) ? (
+                  <>
+                    {Array.isArray(analysis.blocks) && analysis.blocks.length ? (
+                      <div className="eg-order-sec">
+                        <div className="eg-analysis-sub">英文组装顺序</div>
+                        <ol className="eg-order-list">
+                          {analysis.blocks.map((blk, bi) => (
+                            <li className="eg-order-step" key={bi}>
+                              <span className="eg-order-num" aria-hidden="true">
+                                {bi + 1}
+                              </span>
+                              <div className="eg-order-main">
+                                <div className="eg-order-top">
+                                  <span className="eg-order-role">{blk.role}</span>
+                                  <span className="eg-order-en">{blk.en}</span>
+                                </div>
+                                <div className="eg-order-zh">{blk.zh}</div>
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    ) : null}
+                    {analysis.orderNote ? (
+                      <div className="eg-analysis-note">
+                        <span className="b">语序思路</span>
+                        <span className="txt">{analysis.orderNote}</span>
+                      </div>
+                    ) : null}
+                    {Array.isArray(analysis.points) && analysis.points.length ? (
+                      <ul className="eg-analysis-pts">
+                        {analysis.points.map((pt, pi) => (
+                          <li className="eg-analysis-pt" key={pi}>
+                            <span className="focus">{pt.focus}</span>
+                            <span className="note">{pt.note}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
         {feedback.tip ? (

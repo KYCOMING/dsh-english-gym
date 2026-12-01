@@ -196,6 +196,10 @@ export function createEnglishGym(ctx, rawConfig) {
         const result = await phrase.checkAnswer(body || {})
         return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir) })
       }
+      if (req.method === 'POST' && sub === '/phrase/explain') {
+        const body = await readBody(req)
+        return sendJson(res, 200, await phrase.explainPhrase(body || {}))
+      }
       if (req.method === 'GET' && sub === '/wordbanks') {
         return sendJson(res, 200, word.listBanks())
       }
