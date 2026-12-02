@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { checkArchitecture } from '../scripts/check-arch.mjs'
@@ -113,4 +114,134 @@ test('createSseHub attaches clients, broadcasts events, invokes onDisconnect, an
   assert.equal(hub.size(), 0)
   assert.equal(c2.res.writableEnded, true)
   assert.deepEqual(disconnects, [1, 2])
+})
+
+test('client.js renders Pill and all 6 Board tabs in an isolated VM without global React or ReferenceErrors', () => {
+  const bundleCode = fs.readFileSync(path.resolve('client.js'), 'utf8')
+  assert.equal(/\bReact\./.test(bundleCode), false, 'client.js must not contain bare React.* references')
+
+  let loadedModule = null
+  const mockReact = {
+    createElement: (type, props, ...children) => ({ type, props: { ...(props || {}), children } }),
+    Fragment: Symbol('Fragment'),
+    useState: (init) => [typeof init === 'function' ? init() : init, () => {}],
+    useRef: (init) => ({ current: init }),
+    useEffect: () => {},
+    useLayoutEffect: () => {},
+    useCallback: (fn) => fn,
+    useMemo: (fn) => fn(),
+    useReducer: (_r, init) => [init, () => {}],
+  }
+
+  function walkRender(node, depth = 0) {
+    if (!node || typeof node !== 'object' || depth > 30) return
+    if (Array.isArray(node)) {
+      for (const child of node) walkRender(child, depth)
+      return
+    }
+    if (typeof node.type === 'function') {
+      walkRender(node.type(node.props || {}), depth + 1)
+      return
+    }
+    if (node.props && node.props.children) {
+      walkRender(node.props.children, depth + 1)
+    }
+  }
+
+  const ctx = vm.createContext({
+    window: {
+      __ModuleLoader__: { load(def) { loadedModule = def } },
+      addEventListener() {},
+      removeEventListener() {},
+      innerWidth: 1200,
+      innerHeight: 800,
+      matchMedia: () => ({ matches: false }),
+    },
+    document: {
+      getElementById: () => null,
+      createElement: () => ({ setAttribute() {}, style: {} }),
+      head: { appendChild() {} },
+      body: { appendChild() {}, removeChild() {} },
+      addEventListener() {},
+      removeEventListener() {},
+      querySelector: () => null,
+      visibilityState: 'visible',
+    },
+    navigator: {},
+    localStorage: { getItem: () => null, setItem() {} },
+    console,
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame: () => {},
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }),
+    AbortController,
+    URLSearchParams,
+    TextDecoder,
+    Date,
+    Math,
+    JSON,
+    Object,
+    Array,
+    Number,
+    String,
+    Boolean,
+    Set,
+    Map,
+    RegExp,
+    Error,
+    Promise,
+    encodeURIComponent,
+    decodeURIComponent,
+    parseInt,
+    parseFloat,
+    isNaN,
+    isFinite,
+  })
+
+  vm.runInContext(bundleCode, ctx)
+  assert.ok(loadedModule && typeof loadedModule.factory === 'function')
+  const clientExports = loadedModule.factory((id) => {
+    if (id === 'react') return mockReact
+    throw new Error(`Unexpected external require: ${id}`)
+  })
+
+  const components = []
+  clientExports.apply({
+    slots: {
+      inject(_, fn) { fn() },
+      register(meta, comp) { components.push({ slot: meta.name, comp }) },
+    },
+  })
+
+  const pill = components.find((c) => c.comp.name === 'EnglishGymPill')
+  const board = components.find((c) => c.comp.name === 'EnglishGymBoard')
+  assert.ok(pill && board)
+
+  walkRender(pill.comp({ sessionId: 's1' }))
+
+  const scenarios = [
+    { tab: 'word', dashView: 'heatmap' },
+    { tab: 'drill', dashView: 'heatmap' },
+    { tab: 'coach', dashView: 'heatmap' },
+    { tab: 'report', dashView: 'heatmap' },
+    { tab: 'dashboard', dashView: 'heatmap' },
+    { tab: 'dashboard', dashView: 'weekly' },
+    { tab: 'settings', dashView: 'heatmap' },
+  ]
+  for (const { tab, dashView } of scenarios) {
+    let idx = 0
+    mockReact.useState = (init) => {
+      const callIdx = idx++
+      const val = typeof init === 'function' ? init() : init
+      if (val === 'word') return [tab, () => {}]
+      if (callIdx === 1 && val === false) return [true, () => {}] // mounted = true
+      if (tab === 'dashboard' && val === 'heatmap') return [dashView, () => {}]
+      if ((tab === 'dashboard' || tab === 'settings') && val === true) return [false, () => {}] // loading = false
+      return [val, () => {}]
+    }
+    walkRender(board.comp({}))
+  }
 })

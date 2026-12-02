@@ -4971,7 +4971,7 @@ function getPageItems(totalPages, currentPage) {
 }
 
 // src/client/features/dashboard/DashboardHeatmapCard.jsx
-var import_react32 = require("react");
+var import_react32 = __toESM(require("react"), 1);
 var DOW_LABELS = ["", "一", "", "三", "", "五", ""];
 function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
   const [tip, setTip] = (0, import_react32.useState)(null);
@@ -4998,15 +4998,15 @@ function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
   const tipCell = tip ? tip.cell : null;
   const tipAct = tipCell && tipCell.activity;
   const tipText = tipCell ? tipAct ? tipCell.key + " · 单词 " + tipAct.words + " · 句子 " + tipAct.phrases : tipCell.key + " · 无学习记录" : "";
-  return /* @__PURE__ */ React.createElement("div", { className: "eg-cal-card", ref: cardRef, "data-nodrag": "true" }, /* @__PURE__ */ React.createElement("div", { className: "eg-gh-head" }, rangeLabel + "共完成 " + grid.rangeTotal + " 项练习 · " + grid.rangeDays + " 天"), /* @__PURE__ */ React.createElement("div", { className: "eg-gh-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "eg-gh-dows", "aria-hidden": "true" }, DOW_LABELS.map((lbl, i) => /* @__PURE__ */ React.createElement("span", { key: i }, lbl))), /* @__PURE__ */ React.createElement("div", { className: "eg-gh-scroll", ref: scrollRef }, /* @__PURE__ */ React.createElement("div", { className: "eg-gh-inner" }, /* @__PURE__ */ React.createElement("div", { className: "eg-gh-months", style: { width: grid.weeks.length * 11 - 2 + "px" } }, grid.monthLabels.map((m) => /* @__PURE__ */ React.createElement("span", { key: m.col, className: "eg-gh-month", style: { left: m.col * 11 + "px" } }, m.label))), /* @__PURE__ */ React.createElement("div", { className: "eg-gh-grid", role: "grid", "aria-label": rangeLabel + "学习热力图" }, grid.weeks.map((week, ci) => /* @__PURE__ */ React.createElement("div", { className: "eg-gh-col", key: ci }, week.map((cell, ri) => {
+  return /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-cal-card", ref: cardRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-head" }, rangeLabel + "共完成 " + grid.rangeTotal + " 项练习 · " + grid.rangeDays + " 天"), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-wrap" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-dows", "aria-hidden": "true" }, DOW_LABELS.map((lbl, i) => /* @__PURE__ */ import_react32.default.createElement("span", { key: i }, lbl))), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-scroll", ref: scrollRef }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-inner" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-months", style: { width: grid.weeks.length * 11 - 2 + "px" } }, grid.monthLabels.map((m) => /* @__PURE__ */ import_react32.default.createElement("span", { key: m.col, className: "eg-gh-month", style: { left: m.col * 11 + "px" } }, m.label))), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-grid", role: "grid", "aria-label": rangeLabel + "学习热力图" }, grid.weeks.map((week, ci) => /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-col", key: ci }, week.map((cell, ri) => {
     if (cell.out) {
-      return /* @__PURE__ */ React.createElement("span", { className: "eg-gh-cell out", key: ri, "aria-hidden": "true" });
+      return /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-gh-cell out", key: ri, "aria-hidden": "true" });
     }
     const has = Boolean(cell.activity && cell.activity.total > 0);
     const cls = ["eg-gh-cell", "l" + cell.level];
     if (has) cls.push("has");
     if (cell.isToday) cls.push("today");
-    return /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ import_react32.default.createElement(
       "button",
       {
         key: cell.key,
@@ -5020,7 +5020,7 @@ function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
         onClick: has ? () => onSelectDay(cell.key) : void 0
       }
     );
-  }))))))), /* @__PURE__ */ React.createElement("div", { className: "eg-gh-foot" }, /* @__PURE__ */ React.createElement("span", { className: "eg-gh-hint" }, "点击绿色方块定位当日记录"), /* @__PURE__ */ React.createElement("div", { className: "eg-dash-legend" }, "少", /* @__PURE__ */ React.createElement("i", { className: "l0" }), /* @__PURE__ */ React.createElement("i", { className: "l1" }), /* @__PURE__ */ React.createElement("i", { className: "l2" }), /* @__PURE__ */ React.createElement("i", { className: "l3" }), /* @__PURE__ */ React.createElement("i", { className: "l4" }), "多")), tip ? /* @__PURE__ */ React.createElement("div", { className: "eg-gh-tip", role: "tooltip", style: { left: tip.x + "px", top: tip.y + "px" } }, tipText) : null);
+  }))))))), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-foot" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-gh-hint" }, "点击绿色方块定位当日记录"), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-dash-legend" }, "少", /* @__PURE__ */ import_react32.default.createElement("i", { className: "l0" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l1" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l2" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l3" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l4" }), "多")), tip ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-tip", role: "tooltip", style: { left: tip.x + "px", top: tip.y + "px" } }, tipText) : null);
 }
 
 // src/client/features/dashboard/DashboardHistoryList.jsx
@@ -5388,10 +5388,11 @@ function invalidateDashboardCache() {
   cachedDashboard = null;
 }
 function DashboardView({ open = true, active = true }) {
-  const { openWeeklyRequest, dataRev } = useSharedSelector(
+  const { openWeeklyRequest, dataRev, weeklyUnread } = useSharedSelector(
     (s) => ({
       openWeeklyRequest: s.openWeeklyRequest,
-      dataRev: s.dataRev || 0
+      dataRev: s.dataRev || 0,
+      weeklyUnread: Number(s.weekly && s.weekly.unread) || 0
     }),
     shallowEqual
   );
@@ -5522,7 +5523,6 @@ function DashboardView({ open = true, active = true }) {
     return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-spin" }), "正在加载看板…"));
   }
   const rangeLabel = range === "last-year" ? "近一年" : range + " 年";
-  const weeklyUnread = Number(shared.weekly && shared.weekly.unread) || 0;
   return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-top" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-subtabs", role: "tablist", "aria-label": "看板视图" }, /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {

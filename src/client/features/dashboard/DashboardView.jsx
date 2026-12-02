@@ -17,10 +17,11 @@ export function invalidateDashboardCache() {
 }
 
 export function DashboardView({ open = true, active = true }) {
-  const { openWeeklyRequest, dataRev } = useSharedSelector(
+  const { openWeeklyRequest, dataRev, weeklyUnread } = useSharedSelector(
     (s) => ({
       openWeeklyRequest: s.openWeeklyRequest,
       dataRev: s.dataRev || 0,
+      weeklyUnread: Number(s.weekly && s.weekly.unread) || 0,
     }),
     shallowEqual,
   )
@@ -177,7 +178,6 @@ export function DashboardView({ open = true, active = true }) {
   }
 
   const rangeLabel = range === 'last-year' ? '近一年' : range + ' 年'
-  const weeklyUnread = Number(shared.weekly && shared.weekly.unread) || 0
 
   return (
     <div className="eg-dash">

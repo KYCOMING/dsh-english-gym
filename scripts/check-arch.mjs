@@ -198,6 +198,9 @@ export function checkArchitecture(rootDir = ROOT) {
     const fromInfo = classifySrc(rel)
     checkNaming(rel, fromInfo, violations)
     const content = fs.readFileSync(file, 'utf8')
+    if (rel.startsWith('src/client/') && rel.endsWith('.jsx') && !/^import\s+React\b/m.test(content)) {
+      violations.push(`[jsx-react] ${rel} must default-import React for classic JSX transform`)
+    }
     const imports = extractImports(content)
     const deps = []
 
