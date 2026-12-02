@@ -797,3 +797,152 @@ test('coach service: ignores bare pasted code without invoking LLM or creating e
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('coach service: cold session hydration, sessionQuery seeding, historical timestamp, and cross-restart dedup never analyze old messages', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-coach-cold-'))
+  try {
+    const settingsSvc = createSettingsService({ dir, conf: makeConf() })
+    settingsSvc.update({ liveCoach: true })
+
+    // 1. Cold session: sessions.get(sid) returns null at attachSse, then hydrates with 3 historical messages
+    let llmCalls = 0
+    const eventsBySession = {}
+    const ctx1 = makeMockCtx({
+      eventsBySession,
+      onLlmCall: async () => {
+        llmCalls += 1
+        return JSON.stringify({
+          summaryZh: '新消息分析',
+          spokenEn: 'Let us **check** this new message.',
+        })
+      },
+    })
+
+    const coach1 = createCoachService({
+      ctx: ctx1,
+      conf: makeConf(),
+      dir,
+      getSettings: () => settingsSvc.get().settings,
+    })
+    const stop1 = coach1.startWatcher()
+    const sse1 = makeMockHttpRes()
+    coach1.attachSse(null, sse1, 'sess-cold')
+
+    // Hydrate cold session history AFTER attachSse
+    eventsBySession['sess-cold'] = [
+      { seq: 1, type: 'user/message', data: { content: '帮我看下昨天那个登录报错怎么回事' } },
+      { seq: 2, type: 'assistant/message', data: { message: { content: '好的，我看一下。' } } },
+      { seq: 3, type: 'user/message', data: { content: '顺便把连接池超时配置也检查一下' } },
+    ]
+    coach1._pollOnce()
+    await new Promise((r) => setTimeout(r, 30))
+    assert.equal(llmCalls, 0, 'hydrating cold session history must not trigger LLM')
+
+    // Subsequent brand-new message DOES trigger LLM
+    eventsBySession['sess-cold'].push({ seq: 4, type: 'user/message', data: { content: '再帮我看下为什么刷新后页面空白' } })
+    coach1._pollOnce()
+    await new Promise((r) => setTimeout(r, 40))
+    assert.equal(llmCalls, 1)
+
+    sse1.emit('close')
+    stop1()
+
+    // 2. Async hydration with sessionQuery.readSurface when sessions.get(sid) starts empty []
+    let llmCalls2 = 0
+    const eventsBySession2 = { 'sess-sq': [] }
+    const persistedEvents = [
+      { seq: 1, type: 'user/message', data: { content: '帮我查一下数据库索引为什么没有命中' } },
+      { seq: 2, type: 'user/message', data: { content: '顺便看下慢查询日志里的这条语句' } },
+    ]
+    const ctx2 = {
+      ...makeMockCtx({
+        eventsBySession: eventsBySession2,
+        onLlmCall: async () => {
+          llmCalls2 += 1
+          return JSON.stringify({ summaryZh: '新指令', spokenEn: 'Check the **query** plan.' })
+        },
+      }),
+      get(name) {
+        if (name === 'sessionQuery') {
+          return {
+            async readSurface(id) {
+              assert.equal(id, 'sess-sq')
+              await new Promise((r) => setTimeout(r, 10))
+              return { events: persistedEvents }
+            },
+          }
+        }
+        return makeMockCtx({
+          eventsBySession: eventsBySession2,
+          onLlmCall: async () => {
+            llmCalls2 += 1
+            return JSON.stringify({ summaryZh: '新指令', spokenEn: 'Check the **query** plan.' })
+          },
+        }).get(name)
+      },
+    }
+
+    const coach2 = createCoachService({
+      ctx: ctx2,
+      conf: makeConf(),
+      dir,
+      getSettings: () => settingsSvc.get().settings,
+    })
+    const stop2 = coach2.startWatcher()
+    const sse2 = makeMockHttpRes()
+    coach2.attachSse(null, sse2, 'sess-sq')
+    await new Promise((r) => setTimeout(r, 25))
+    eventsBySession2['sess-sq'].push(...persistedEvents)
+    coach2._pollOnce()
+    await new Promise((r) => setTimeout(r, 30))
+    assert.equal(llmCalls2, 0, 'sessionQuery-seeded history must not trigger LLM after hydration')
+
+    eventsBySession2['sess-sq'].push({ seq: 3, type: 'user/message', data: { content: '现在帮我看下最新报错堆栈' } })
+    coach2._pollOnce()
+    await new Promise((r) => setTimeout(r, 40))
+    assert.equal(llmCalls2, 1)
+
+    // 3. Historical timestamp guard on session/event
+    coach2._handleSessionEvent(
+      { id: 'sess-sq' },
+      {
+        seq: 99,
+        type: 'user/message',
+        timestamp: Date.now() - 60_000,
+        data: { content: '这是一条一分钟前的历史遗留消息，不应该被分析' },
+      },
+    )
+    await new Promise((r) => setTimeout(r, 30))
+    assert.equal(llmCalls2, 1, 'historical timestamp event must be ignored')
+
+    sse2.emit('close')
+    stop2()
+
+    // 4. Cross-restart SQLite dedup_key guard
+    let llmCalls3 = 0
+    const ctx3 = makeMockCtx({
+      onLlmCall: async () => {
+        llmCalls3 += 1
+        return JSON.stringify({ summaryZh: '重复', spokenEn: 'Duplicate.' })
+      },
+    })
+    const coach3 = createCoachService({
+      ctx: ctx3,
+      conf: makeConf(),
+      dir,
+      getSettings: () => settingsSvc.get().settings,
+    })
+    const stop3 = coach3.startWatcher()
+    // Re-emit exact same seq 4 from sess-cold across a simulated restart
+    coach3._handleSessionEvent(
+      { id: 'sess-cold' },
+      { seq: 4, type: 'user/message', data: { content: '再帮我看下为什么刷新后页面空白' } },
+    )
+    await new Promise((r) => setTimeout(r, 30))
+    assert.equal(llmCalls3, 0, 'already-persisted dedupKey must skip LLM on fresh restart')
+    stop3()
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

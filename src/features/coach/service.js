@@ -5,6 +5,7 @@ import {
   dayKey,
   deleteCoachEntry,
   getLatestCoachEntry,
+  hasCoachDedupKey,
   insertCoachEntry,
   listCoachEntries,
   markCoachEntriesRead,
@@ -27,6 +28,28 @@ function eventIdentifier(event, fallbackIndex) {
   if (event && typeof event.id === 'string' && event.id) return `id:${event.id}`
   if (fallbackIndex !== undefined && fallbackIndex !== null) return `idx:${fallbackIndex}`
   return `ts:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`
+}
+
+function extractEventTimestampMs(event) {
+  if (!event || typeof event !== 'object') return null
+  const candidates = [
+    event.timestamp,
+    event.ts,
+    event.createdAt,
+    event.at,
+    event.data && event.data.timestamp,
+    event.data && event.data.createdAt,
+  ]
+  for (const val of candidates) {
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      if (val >= 1e12) return val
+      if (val > 1e9) return val * 1000
+    } else if (typeof val === 'string' && val.trim()) {
+      const parsed = Date.parse(val)
+      if (Number.isFinite(parsed)) return parsed
+    }
+  }
+  return null
 }
 
 function resolveSessionArg(arg1, arg2) {
@@ -53,6 +76,8 @@ function resolveSessionArg(arg1, arg2) {
  */
 export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSession }) {
   const watermarks = new Map() // sessionId -> { count: number, seenKeys: Set<string> }
+  const seedingSessions = new Set() // sessionIds currently awaiting cold sessionQuery seeding
+  const persistedChecked = new Set() // sessionIds already seeded from sessionQuery
   const recentHashes = new Map() // `${sessionId}\0${hash}` -> ts
   const queue = []
   const sseClients = new Set() // { res, sessionId, heartbeat, closed }
@@ -64,6 +89,12 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
   let watcherDisposer = null
   let nativeEventsSeen = false
   let pollTimer = null
+  let watchFloorMs = Date.now()
+
+  function isHistoricalEvent(event) {
+    const ts = extractEventTimestampMs(event)
+    return Number.isFinite(ts) && ts < watchFloorMs - 2_000
+  }
 
   function readSettings() {
     try {
@@ -101,17 +132,49 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
 
   function seedSessionWatermark(sessionId, forceReset = false) {
     const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
-    if (!sid) return
-    if (!forceReset && watermarks.has(sid)) return
+    if (!sid) return false
+    if (!forceReset && watermarks.has(sid)) return true
     const events = getLiveSessionEvents(sid)
-    const wm = { count: 0, seenKeys: new Set() }
-    if (events) {
-      wm.count = events.length
-      for (let i = 0; i < events.length; i += 1) {
-        wm.seenKeys.add(eventIdentifier(events[i], i))
-      }
+    if (!events) {
+      // Cold/unloaded session: do NOT create a zero-count watermark, otherwise
+      // hydrating history later would look like newly arrived live messages.
+      if (forceReset) watermarks.delete(sid)
+      return false
+    }
+    const wm = { count: events.length, seenKeys: new Set() }
+    for (let i = 0; i < events.length; i += 1) {
+      wm.seenKeys.add(eventIdentifier(events[i], i))
     }
     watermarks.set(sid, wm)
+    return true
+  }
+
+  function seedFromSessionQuery(sessionId) {
+    const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+    if (!sid || closed || persistedChecked.has(sid) || seedingSessions.has(sid)) return
+    const sessionQuery = ctx && typeof ctx.get === 'function' ? ctx.get('sessionQuery') : null
+    if (!sessionQuery || typeof sessionQuery.readSurface !== 'function') return
+
+    seedingSessions.add(sid)
+    Promise.resolve()
+      .then(() => sessionQuery.readSurface(sid))
+      .then((snap) => {
+        if (closed || !snap || !Array.isArray(snap.events) || snap.events.length === 0) return
+        const prev = watermarks.get(sid)
+        const wm = prev || { count: 0, seenKeys: new Set() }
+        wm.count = Math.max(wm.count, snap.events.length)
+        for (let i = 0; i < snap.events.length; i += 1) {
+          wm.seenKeys.add(eventIdentifier(snap.events[i], i))
+        }
+        watermarks.set(sid, wm)
+      })
+      .catch(() => {
+        /* ignore unavailable sessionQuery */
+      })
+      .finally(() => {
+        seedingSessions.delete(sid)
+        persistedChecked.add(sid)
+      })
   }
 
   function seedAllKnownSessions(forceReset = false) {
@@ -185,6 +248,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
       if (client.sessionId) sessionIds.add(client.sessionId)
     }
     for (const sid of sessionIds) {
+      if (seedingSessions.has(sid)) continue
       if (!watermarks.has(sid)) {
         seedSessionWatermark(sid, true)
         continue
@@ -197,11 +261,23 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
         seedSessionWatermark(sid, true)
         continue
       }
+      if (wm.count === 0 && events.length > 1) {
+        // Cold session hydrated multiple messages in one batch: treat as history.
+        let userMsgCount = 0
+        for (let i = 0; i < events.length; i += 1) {
+          if (events[i] && events[i].type === 'user/message') userMsgCount += 1
+        }
+        if (userMsgCount >= 2) {
+          seedSessionWatermark(sid, true)
+          continue
+        }
+      }
       for (let i = wm.count; i < events.length; i += 1) {
         const ev = events[i]
         const evKey = eventIdentifier(ev, i)
         if (wm.seenKeys.has(evKey)) continue
         wm.seenKeys.add(evKey)
+        if (isHistoricalEvent(ev)) continue
         enqueueEvent(sid, ev, i)
       }
       wm.count = events.length
@@ -226,6 +302,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     if (typeof shouldIgnoreSession === 'function' && sessionId && shouldIgnoreSession(sessionId)) {
       return false
     }
+    if (isHistoricalEvent(event)) return false
     const settings = readSettings()
     if (!settings.liveCoach) return false
 
@@ -244,6 +321,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
 
     const evId = eventIdentifier(event, fallbackIndex)
     const dedupKey = `${sessionId || 'global'}:${evId}:${textHash}`
+    if (hasCoachDedupKey(dir, dedupKey)) return false
 
     if (queue.length >= MAX_QUEUE_SIZE) {
       queue.shift()
@@ -347,12 +425,14 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     }
 
     if (event.type !== 'user/message') return
+    if (isHistoricalEvent(event)) return
     enqueueEvent(sid, event)
   }
 
   function startWatcher() {
     if (watcherDisposer) return watcherDisposer
     closed = false
+    watchFloorMs = Date.now()
     if (readSettings().liveCoach) {
       seedAllKnownSessions(true)
     }
@@ -382,6 +462,8 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
   function stopWatcher() {
     closed = true
     queue.length = 0
+    seedingSessions.clear()
+    persistedChecked.clear()
     stopPollTimer()
     if (activeAbort) {
       try {
@@ -401,7 +483,10 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     const enabled = Boolean(nextSettings && nextSettings.liveCoach === true)
     const mode = (nextSettings && nextSettings.liveCoachMode) || 'both'
     if (enabled) {
+      watchFloorMs = Date.now()
       watermarks.clear()
+      seedingSessions.clear()
+      persistedChecked.clear()
       seedAllKnownSessions(true)
       ensureFallbackPoll()
       broadcast('init', {
@@ -412,6 +497,8 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     } else {
       queue.length = 0
       watermarks.clear()
+      seedingSessions.clear()
+      persistedChecked.clear()
       stopPollTimer()
       if (activeAbort) {
         try {
@@ -488,7 +575,11 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
   function attachSse(req, res, sessionId = '') {
     const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
     if (sid && readSettings().liveCoach) {
-      seedSessionWatermark(sid, false)
+      const seeded = seedSessionWatermark(sid, false)
+      const wm = watermarks.get(sid)
+      if (!seeded || !wm || wm.count === 0) {
+        seedFromSessionQuery(sid)
+      }
     }
     startSse(res)
     const client = {

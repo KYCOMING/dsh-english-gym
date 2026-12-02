@@ -795,6 +795,12 @@ export function deleteCoachEntriesBefore(db, cutoffDay) {
   return Number(db.prepare('DELETE FROM coach_entries WHERE day < ?').run(String(cutoffDay)).changes || 0)
 }
 
+export function hasCoachDedupKey(db, dedupKey) {
+  if (!dedupKey) return false
+  const row = db.prepare('SELECT 1 AS ok FROM coach_entries WHERE dedup_key = ? LIMIT 1').get(String(dedupKey))
+  return Boolean(row)
+}
+
 function safeParseJson(raw, fallback) {
   try {
     return JSON.parse(raw)

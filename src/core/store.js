@@ -20,6 +20,7 @@ import {
   getLatestWeeklyReport as getLatestWeeklyReportInDb,
   getWeeklyReport as getWeeklyReportInDb,
   getWeeklySubscription as getWeeklySubscriptionInDb,
+  hasCoachDedupKey as hasCoachDedupKeyInDb,
   insertCoachEntry as insertCoachEntryInDb,
   insertWeeklyReport as insertWeeklyReportInDb,
   listCoachEntries as listCoachEntriesInDb,
@@ -341,6 +342,10 @@ export function countCoachEntriesBefore(dir, cutoffDay) {
 
 export function deleteCoachEntriesBefore(dir, cutoffDay) {
   return deleteCoachEntriesBeforeInDb(getDb(dir), cutoffDay)
+}
+
+export function hasCoachDedupKey(dir, dedupKey) {
+  return hasCoachDedupKeyInDb(getDb(dir), dedupKey)
 }
 
 export function getWeeklySubscription(dir) {
