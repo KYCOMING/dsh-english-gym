@@ -110,6 +110,8 @@ export const DEFAULT_SETTINGS = {
   phoneticMode: 'ipa',
   liveCoach: false,
   liveCoachMode: 'both',
+  weeklyReport: false,
+  wordFirstLetterHint: false,
 }
 
 export const MAX_BANK_RETRIES = 5
@@ -171,6 +173,8 @@ export function normalizeSettings(raw, fallbackLevel) {
     phoneticMode: normalizePhoneticMode(source.phoneticMode, DEFAULT_SETTINGS.phoneticMode),
     liveCoach: source.liveCoach === true,
     liveCoachMode: normalizeLiveCoachMode(source.liveCoachMode, DEFAULT_SETTINGS.liveCoachMode),
+    weeklyReport: source.weeklyReport === true,
+    wordFirstLetterHint: source.wordFirstLetterHint === true,
   }
 }
 
@@ -232,6 +236,8 @@ export function createSettingsService({ dir, conf }) {
     if (body.liveCoachMode !== undefined) {
       next.liveCoachMode = normalizeLiveCoachMode(body.liveCoachMode, next.liveCoachMode)
     }
+    if (typeof body.weeklyReport === 'boolean') next.weeklyReport = body.weeklyReport
+    if (typeof body.wordFirstLetterHint === 'boolean') next.wordFirstLetterHint = body.wordFirstLetterHint
     if (Array.isArray(body.customTopics)) next.customTopics = normalizeCustomTopics(body.customTopics)
     if (typeof body.topicId === 'string' && body.topicId) {
       const known = listDirections(next).some((item) => item.id === body.topicId)

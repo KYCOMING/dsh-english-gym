@@ -1,6 +1,16 @@
 import React from 'react'
 
-export function LetterGrid({ cells, answered, ok, reference, busy, inputRefs, onSetCell, onKey }) {
+export function LetterGrid({
+  cells,
+  answered,
+  ok,
+  reference,
+  firstLetterHint = '',
+  busy,
+  inputRefs,
+  onSetCell,
+  onKey,
+}) {
   const target = String(reference || '').toLowerCase().replace(/[^a-z]/g, '')
   const letterGap = cells.length > 7 ? 8 : 10
   const letterFont = cells.length > 12 ? 15 : cells.length > 9 ? 17 : 22
@@ -11,8 +21,10 @@ export function LetterGrid({ cells, answered, ok, reference, busy, inputRefs, on
       style={{ gap: letterGap }}
     >
       {cells.map((ch, i) => {
+        const hint = !answered && i === 0 && firstLetterHint ? firstLetterHint : ''
         let cls = 'eg-letter'
         if (answered) cls += ok ? ' ok' : ' bad'
+        else if (hint) cls += ' has-hint'
         return (
           <input
             key={i}
@@ -21,6 +33,7 @@ export function LetterGrid({ cells, answered, ok, reference, busy, inputRefs, on
             }}
             className={cls}
             value={answered ? ch || target[i] || '' : ch}
+            placeholder={hint || undefined}
             style={{ fontSize: letterFont, '--i': i }}
             maxLength={1}
             inputMode="text"
@@ -29,7 +42,7 @@ export function LetterGrid({ cells, answered, ok, reference, busy, inputRefs, on
             autoCorrect="off"
             spellCheck={false}
             disabled={answered || busy}
-            aria-label={'第 ' + (i + 1) + ' 个字母'}
+            aria-label={hint ? `第 1 个字母（首字母提示：${hint}）` : '第 ' + (i + 1) + ' 个字母'}
             onChange={(e) => onSetCell(i, e.target.value)}
             onKeyDown={(e) => onKey(i, e)}
           />

@@ -41,6 +41,7 @@ export function EnglishGymBoard() {
   const lastBurstRef = useRef(shared.burst || 0)
   const lastWordReqTickRef = useRef(0)
   const lastCoachReqTickRef = useRef(0)
+  const lastWeeklyReqTickRef = useRef(0)
   const settingsLoadedRef = useRef(false)
 
   const {
@@ -133,6 +134,13 @@ export function EnglishGymBoard() {
     lastCoachReqTickRef.current = req.tick
     setTab('coach')
   }, [shared.openCoachRequest])
+
+  useEffect(() => {
+    const req = shared.openWeeklyRequest
+    if (!req || !req.tick || req.tick === lastWeeklyReqTickRef.current) return
+    lastWeeklyReqTickRef.current = req.tick
+    setTab('dashboard')
+  }, [shared.openWeeklyRequest])
 
   useEffect(() => {
     if (open || !store.stats) refreshStats()
@@ -228,11 +236,12 @@ export function EnglishGymBoard() {
               onRetryEnrich={dailyReport.retryEnrich}
             />
           ) : tab === 'dashboard' ? (
-            <Dashboard key="dashboard" />
+            <Dashboard key="dashboard" open={open} active={tab === 'dashboard'} />
           ) : (
             <SettingsPanel
               onPhraseConfigChange={drill.reset}
               onReportConfigChange={dailyReport.invalidate}
+              onOpenWeekly={() => store.openWeekly()}
               onWordBankChange={() => {
                 setWordBankRev((n) => n + 1)
                 drill.reset()
@@ -241,6 +250,7 @@ export function EnglishGymBoard() {
               onDataCleared={({ range, clearMemory } = {}) => {
                 invalidateDashboardCache()
                 store.bumpCoachRev()
+                store.bumpWeeklyRev()
                 if (clearMemory || range === 'all') setWordBankRev((n) => n + 1)
                 if (range === 'all') {
                   drill.reset()

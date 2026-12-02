@@ -146,6 +146,28 @@ CREATE TABLE IF NOT EXISTS coach_entries (
 CREATE INDEX IF NOT EXISTS idx_coach_entries_session_id ON coach_entries (session_id, id DESC);
 CREATE INDEX IF NOT EXISTS idx_coach_entries_day        ON coach_entries (day);
 CREATE INDEX IF NOT EXISTS idx_coach_entries_seen       ON coach_entries (seen);
+
+-- ============================================================
+-- 9. 学习周报归档表（由 DSH 定时任务推送或手动预览生成）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS weekly_reports (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  report_uuid   TEXT    NOT NULL UNIQUE,           -- 前端与推送使用的周报唯一标识
+  trigger_kind  TEXT    NOT NULL DEFAULT 'scheduled', -- 生成来源：scheduled（定时推送）或 manual（手动预览）
+  period_start  TEXT    NOT NULL,                  -- 统计起始时间（ISO-8601，含）
+  period_end    TEXT    NOT NULL,                  -- 统计截止时间（ISO-8601，不含）
+  start_day     TEXT    NOT NULL,                  -- 统计起始本地日期（YYYY-MM-DD）
+  end_day       TEXT    NOT NULL,                  -- 统计截止本地日期（YYYY-MM-DD，便于按时间清理）
+  ai_status     TEXT    NOT NULL DEFAULT 'ready',  -- AI 复盘状态：ready（已完成）/ fallback（纯统计降级）
+  headline      TEXT    NOT NULL DEFAULT '',       -- 周报一句话标题摘要
+  payload_json  TEXT    NOT NULL,                  -- 完整周报统计与 AI 分析 JSON
+  seen          INTEGER NOT NULL DEFAULT 0,        -- 用户是否已读（0=未读，1=已读）
+  created_at    TEXT    NOT NULL,                  -- 生成时间（ISO-8601）
+  updated_at    TEXT    NOT NULL                   -- 最近更新时间（ISO-8601）
+);
+CREATE INDEX IF NOT EXISTS idx_weekly_reports_created ON weekly_reports (id DESC);
+CREATE INDEX IF NOT EXISTS idx_weekly_reports_end_day ON weekly_reports (end_day);
+CREATE INDEX IF NOT EXISTS idx_weekly_reports_seen    ON weekly_reports (seen);
 `
 
 export function runInTransaction(db, fn) {
@@ -442,7 +464,7 @@ function tryReadJson(filePath) {
 function dbHasUserData(db) {
   const metaRows = db.prepare("SELECT meta_key FROM kv_meta WHERE meta_key NOT IN ('schema_version', 'legacy_json_migrated') LIMIT 1").all()
   if (metaRows.length > 0) return true
-  const tables = ['daily_stats', 'study_log', 'word_memory', 'pending_items', 'daily_reports', 'wordbanks', 'coach_entries']
+  const tables = ['daily_stats', 'study_log', 'word_memory', 'pending_items', 'daily_reports', 'wordbanks', 'coach_entries', 'weekly_reports']
   for (const t of tables) {
     const row = db.prepare(`SELECT 1 AS ok FROM ${t} LIMIT 1`).get()
     if (row) return true
@@ -771,4 +793,236 @@ export function deleteCoachEntriesBefore(db, cutoffDay) {
     return Number(db.prepare('DELETE FROM coach_entries').run().changes || 0)
   }
   return Number(db.prepare('DELETE FROM coach_entries WHERE day < ?').run(String(cutoffDay)).changes || 0)
+}
+
+function safeParseJson(raw, fallback) {
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return fallback
+  }
+}
+
+export function defaultWeeklySubscription() {
+  return {
+    enabled: false,
+    scheduleId: '',
+    targetSessionId: '',
+    anchorAt: null,
+    timeZone: '',
+    weekday: null,
+    time: '',
+    lastGeneratedAt: null,
+    updatedAt: null,
+  }
+}
+
+export function getWeeklySubscription(db) {
+  const base = defaultWeeklySubscription()
+  const row = db.prepare("SELECT value_json FROM kv_meta WHERE meta_key = 'weekly_subscription'").get()
+  if (!row) return base
+  const parsed = safeParseJson(row.value_json, null)
+  if (!parsed || typeof parsed !== 'object') return base
+  return {
+    ...base,
+    ...parsed,
+    enabled: parsed.enabled === true,
+    scheduleId: typeof parsed.scheduleId === 'string' ? parsed.scheduleId : '',
+    targetSessionId: typeof parsed.targetSessionId === 'string' ? parsed.targetSessionId : '',
+    anchorAt: typeof parsed.anchorAt === 'string' && parsed.anchorAt ? parsed.anchorAt : null,
+    timeZone: typeof parsed.timeZone === 'string' ? parsed.timeZone : '',
+    weekday: Number.isInteger(parsed.weekday) ? parsed.weekday : null,
+    time: typeof parsed.time === 'string' ? parsed.time : '',
+    lastGeneratedAt: typeof parsed.lastGeneratedAt === 'string' && parsed.lastGeneratedAt ? parsed.lastGeneratedAt : null,
+    updatedAt: typeof parsed.updatedAt === 'string' && parsed.updatedAt ? parsed.updatedAt : null,
+  }
+}
+
+export function saveWeeklySubscription(db, sub) {
+  const now = new Date().toISOString()
+  const normalized = {
+    ...defaultWeeklySubscription(),
+    ...(sub && typeof sub === 'object' ? sub : {}),
+    updatedAt: now,
+  }
+  upsertMeta(db, 'weekly_subscription', normalized, now)
+  return normalized
+}
+
+function mapWeeklyReportRow(row) {
+  if (!row) return null
+  const payload = safeParseJson(row.payload_json, {})
+  const body = payload && typeof payload === 'object' ? payload : {}
+  return {
+    ...body,
+    id: row.report_uuid,
+    seqId: row.id,
+    trigger: row.trigger_kind || body.trigger || 'scheduled',
+    periodStart: row.period_start,
+    periodEnd: row.period_end,
+    startDay: row.start_day,
+    endDay: row.end_day,
+    aiStatus: row.ai_status || body.aiStatus || 'ready',
+    headline: row.headline || body.headline || '',
+    seen: Boolean(row.seen),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+export function insertWeeklyReport(db, report, maxKeep = 52) {
+  const r = report && typeof report === 'object' ? report : {}
+  const reportUuid = String(r.id || r.reportUuid || '')
+  if (!reportUuid || !r.periodStart || !r.periodEnd || !r.startDay || !r.endDay) return null
+  const now = typeof r.createdAt === 'string' && r.createdAt ? r.createdAt : new Date().toISOString()
+  const updatedAt = typeof r.updatedAt === 'string' && r.updatedAt ? r.updatedAt : now
+  const triggerKind = r.trigger === 'manual' ? 'manual' : 'scheduled'
+  const aiStatus = r.aiStatus === 'fallback' ? 'fallback' : 'ready'
+  const headline = String(r.headline || '')
+  const payloadJson = JSON.stringify(r.payload && typeof r.payload === 'object' ? r.payload : {})
+  const seenVal = r.seen ? 1 : 0
+
+  const res = db
+    .prepare(
+      `INSERT INTO weekly_reports (
+         report_uuid, trigger_kind, period_start, period_end, start_day, end_day,
+         ai_status, headline, payload_json, seen, created_at, updated_at
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      reportUuid,
+      triggerKind,
+      String(r.periodStart),
+      String(r.periodEnd),
+      String(r.startDay),
+      String(r.endDay),
+      aiStatus,
+      headline,
+      payloadJson,
+      seenVal,
+      now,
+      updatedAt,
+    )
+
+  if (!res.changes) return null
+
+  const cap = Math.max(4, Math.trunc(Number(maxKeep) || 52))
+  db.prepare(
+    `DELETE FROM weekly_reports
+     WHERE id NOT IN (SELECT id FROM weekly_reports ORDER BY id DESC LIMIT ?)`,
+  ).run(cap)
+
+  const row = db.prepare('SELECT * FROM weekly_reports WHERE report_uuid = ?').get(reportUuid)
+  return mapWeeklyReportRow(row)
+}
+
+export function updateWeeklyReport(db, reportUuid, { aiStatus, headline, payload } = {}) {
+  if (!reportUuid) return null
+  const now = new Date().toISOString()
+  const existing = db.prepare('SELECT * FROM weekly_reports WHERE report_uuid = ?').get(String(reportUuid))
+  if (!existing) return null
+  const nextStatus = aiStatus === 'fallback' ? 'fallback' : 'ready'
+  const nextHeadline = headline !== undefined ? String(headline || '') : existing.headline
+  const nextPayload = payload && typeof payload === 'object' ? JSON.stringify(payload) : existing.payload_json
+  db.prepare(
+    `UPDATE weekly_reports
+     SET ai_status = ?, headline = ?, payload_json = ?, updated_at = ?
+     WHERE report_uuid = ?`,
+  ).run(nextStatus, nextHeadline, nextPayload, now, String(reportUuid))
+  const row = db.prepare('SELECT * FROM weekly_reports WHERE report_uuid = ?').get(String(reportUuid))
+  return mapWeeklyReportRow(row)
+}
+
+export function listWeeklyReports(db, { limit = 20 } = {}) {
+  const maxRows = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 20)))
+  const rows = db.prepare('SELECT * FROM weekly_reports ORDER BY id DESC LIMIT ?').all(maxRows)
+  return rows.map(mapWeeklyReportRow)
+}
+
+export function getWeeklyReport(db, reportUuid) {
+  if (!reportUuid) return null
+  const row = db.prepare('SELECT * FROM weekly_reports WHERE report_uuid = ?').get(String(reportUuid))
+  return mapWeeklyReportRow(row)
+}
+
+export function countUnreadWeeklyReports(db) {
+  const row = db.prepare('SELECT COUNT(*) AS cnt FROM weekly_reports WHERE seen = 0').get()
+  return Number((row && row.cnt) || 0)
+}
+
+export function getLatestWeeklyReport(db) {
+  const row = db.prepare('SELECT * FROM weekly_reports ORDER BY id DESC LIMIT 1').get()
+  return mapWeeklyReportRow(row)
+}
+
+export function markWeeklyReportsRead(db, { id = '' } = {}) {
+  const uuid = typeof id === 'string' ? id.trim() : ''
+  if (uuid) {
+    return Number(db.prepare('UPDATE weekly_reports SET seen = 1 WHERE seen = 0 AND report_uuid = ?').run(uuid).changes || 0)
+  }
+  return Number(db.prepare('UPDATE weekly_reports SET seen = 1 WHERE seen = 0').run().changes || 0)
+}
+
+export function deleteWeeklyReport(db, reportUuid) {
+  if (!reportUuid) return false
+  return Number(db.prepare('DELETE FROM weekly_reports WHERE report_uuid = ?').run(String(reportUuid)).changes || 0) > 0
+}
+
+export function clearWeeklyReports(db) {
+  return Number(db.prepare('DELETE FROM weekly_reports').run().changes || 0)
+}
+
+export function countWeeklyReportsBefore(db, cutoffDay) {
+  if (cutoffDay === null || cutoffDay === undefined) {
+    const row = db.prepare('SELECT COUNT(*) AS cnt FROM weekly_reports').get()
+    return Number((row && row.cnt) || 0)
+  }
+  const row = db.prepare('SELECT COUNT(*) AS cnt FROM weekly_reports WHERE end_day < ?').get(String(cutoffDay))
+  return Number((row && row.cnt) || 0)
+}
+
+export function deleteWeeklyReportsBefore(db, cutoffDay) {
+  if (cutoffDay === null || cutoffDay === undefined) {
+    return Number(db.prepare('DELETE FROM weekly_reports').run().changes || 0)
+  }
+  return Number(db.prepare('DELETE FROM weekly_reports WHERE end_day < ?').run(String(cutoffDay)).changes || 0)
+}
+
+export function queryStudyLogRange(db, { startIso, endIso, startDay, endDay, inclusiveEnd = false }) {
+  const op = inclusiveEnd ? '<=' : '<'
+  const rows = db
+    .prepare(
+      `SELECT day, kind, item_key, en, zh, pos, answer, ok, score, studied_at
+       FROM study_log
+       WHERE (studied_at != '' AND studied_at >= ? AND studied_at ${op} ?)
+          OR (studied_at = '' AND day >= ? AND day <= ?)
+       ORDER BY day ASC, id ASC`,
+    )
+    .all(String(startIso), String(endIso), String(startDay), String(endDay))
+  return rows.map((row) => ({
+    day: row.day,
+    kind: row.kind,
+    itemKey: row.item_key,
+    en: row.en || '',
+    zh: row.zh || '',
+    pos: row.pos || '',
+    answer: row.answer || '',
+    ok: Boolean(row.ok),
+    score: Number(row.score) || 0,
+    at: row.studied_at || '',
+  }))
+}
+
+export function queryCoachEntriesRange(db, { startIso, endIso, inclusiveEnd = false }) {
+  const op = inclusiveEnd ? '<=' : '<'
+  const rows = db
+    .prepare(
+      `SELECT *
+       FROM coach_entries
+       WHERE created_at >= ? AND created_at ${op} ?
+       ORDER BY id ASC`,
+    )
+    .all(String(startIso), String(endIso))
+  return rows.map(mapCoachRow)
 }

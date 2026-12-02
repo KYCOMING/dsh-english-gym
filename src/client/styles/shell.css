@@ -66,8 +66,21 @@
   background: currentColor;
 }
 .eg-pill-item.is-coach.is-analyzing .eg-coach-dot,
-.eg-coach-listen-pill .eg-coach-dot {
+.eg-coach-listen-pill .eg-coach-dot,
+.eg-pill-item.is-weekly.is-generating .eg-weekly-pill-dot {
   animation: eg-coach-pulse 1.3s ease-in-out infinite;
+}
+.eg-pill-item.is-weekly {
+  gap: 5px; font-weight: 600;
+  color: var(--eg-accent-ink);
+  background: color-mix(in srgb, var(--eg-accent) 11%, transparent);
+}
+.eg-pill-item.is-weekly:hover {
+  background: color-mix(in srgb, var(--eg-accent) 17%, transparent);
+}
+.eg-weekly-pill-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+  background: currentColor;
 }
 @keyframes eg-coach-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }

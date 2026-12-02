@@ -333,6 +333,7 @@ export function useWordPractice({ bankRev = 0 } = {}) {
   }
 
   const liveStats = (shared.stats && shared.stats.wordSrs) || srsStats || null
+  const firstLetterHint = Boolean(shared.settings && shared.settings.wordFirstLetterHint)
   const dueCount = liveStats ? Number(liveStats.due) || 0 : 0
   const learningCount = liveStats ? Number(liveStats.learning) || 0 : 0
   const masteredCount = liveStats ? Number(liveStats.mastered) || 0 : 0
@@ -349,6 +350,7 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     mode,
     refs,
     liveStats,
+    firstLetterHint,
     dueCount,
     learningCount,
     masteredCount,

@@ -1,8 +1,10 @@
 import {
   countCoachEntriesBefore,
+  countWeeklyReportsBefore,
   dayKey,
   deleteCoachEntriesBefore,
   deleteReportsBefore,
+  deleteWeeklyReportsBefore,
   listReportDays,
   loadState,
   saveState,
@@ -44,6 +46,7 @@ function computeMatches(dir, state, { range, clearMemory = false, now = new Date
   const daySet = new Set([...logKeys, ...dailyKeys])
   const reportDays = listReportDays(dir).filter(isOld)
   const coachEntries = countCoachEntriesBefore(dir, cutoff)
+  const weeklyReports = countWeeklyReportsBefore(dir, cutoff)
 
   let memoryKeys = []
   if (clearMemory === true) {
@@ -66,6 +69,7 @@ function computeMatches(dir, state, { range, clearMemory = false, now = new Date
     recordDays: daySet.size,
     reportDays,
     coachEntries,
+    weeklyReports,
     memoryKeys,
   }
 }
@@ -81,6 +85,7 @@ export function previewCleanup(dir, { range, clearMemory = false, now = new Date
     recordDays: m.recordDays,
     reports: m.reportDays.length,
     coachEntries: m.coachEntries,
+    weeklyReports: m.weeklyReports,
     memoryWords: m.memoryKeys.length,
   }
 }
@@ -188,6 +193,7 @@ export function executeCleanup(dir, { range, clearMemory = false, now = new Date
 
   const removedReports = deleteReportsBefore(dir, m.cutoff)
   const removedCoachEntries = deleteCoachEntriesBefore(dir, m.cutoff)
+  const removedWeeklyReports = deleteWeeklyReportsBefore(dir, m.cutoff)
 
   return {
     ok: true,
@@ -197,6 +203,7 @@ export function executeCleanup(dir, { range, clearMemory = false, now = new Date
       recordDays: m.recordDays,
       reports: removedReports,
       coachEntries: removedCoachEntries,
+      weeklyReports: removedWeeklyReports,
       memoryWords: m.memoryKeys.length,
     },
   }

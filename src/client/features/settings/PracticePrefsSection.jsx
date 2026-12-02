@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { formatDshStatusLabel, formatScheduleLabel } from '../weekly/useWeeklyReport.js'
 
 export function PracticePrefsSection({
   settings,
@@ -8,6 +9,10 @@ export function PracticePrefsSection({
   activePhoneticMode,
   liveCoachModes,
   activeLiveCoachMode,
+  weekly,
+  weeklyBusy,
+  onToggleWeekly,
+  onOpenWeekly,
   onSave,
   onSetRetries,
   onChooseReasoningEffort,
@@ -35,6 +40,9 @@ export function PracticePrefsSection({
   const activeCoachObj = coachOptions.find((item) => item.id === currentCoachMode) || coachOptions[0] || null
   const shownCoachObj =
     (hoverCoachMode ? coachOptions.find((item) => item.id === hoverCoachMode) : null) || activeCoachObj
+  const weeklyOn = Boolean(weekly ? weekly.enabled : settings && settings.weeklyReport)
+  const weeklySchedLabel = formatScheduleLabel(weekly)
+  const weeklyDshStatus = formatDshStatusLabel(weekly && weekly.dshStatus)
 
   useEffect(() => {
     if (currentEffort && currentEffort !== 'off') {
@@ -66,6 +74,24 @@ export function PracticePrefsSection({
               aria-checked={settings.confetti ? 'true' : 'false'}
               aria-label="彩带庆祝"
               onClick={() => onSave({ confetti: !settings.confetti }, false)}
+            />
+          </div>
+        </div>
+        <div className="eg-setting-row">
+          <div className="eg-setting-head">
+            <div className="eg-setting-info">
+              <div className="eg-setting-title">单词首字母提醒</div>
+              <div className="eg-setting-desc">
+                默认关闭。开启后，单词训练的第一个字母格会以浅色提示该词的首字母（仍需完整拼写）。
+              </div>
+            </div>
+            <button
+              type="button"
+              className="eg-switch"
+              role="switch"
+              aria-checked={settings.wordFirstLetterHint ? 'true' : 'false'}
+              aria-label="单词首字母提醒"
+              onClick={() => onSave({ wordFirstLetterHint: !settings.wordFirstLetterHint }, false)}
             />
           </div>
         </div>
@@ -221,6 +247,47 @@ export function PracticePrefsSection({
                 </div>
                 {shownCoachObj && shownCoachObj.detail ? (
                   <div className="eg-effort-detail">{shownCoachObj.detail}</div>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="eg-setting-row">
+          <div className="eg-setting-head">
+            <div className="eg-setting-info">
+              <div className="eg-setting-title">学习周报订阅</div>
+              <div className="eg-setting-desc">
+                默认关闭。开启后将在 DSH 内置定时任务中创建每 7 天一次的周期任务，以开启时刻为基准汇总单词训练、短语训练与口语伴随并推送周报。
+              </div>
+            </div>
+            <button
+              type="button"
+              className="eg-switch"
+              role="switch"
+              aria-checked={weeklyOn ? 'true' : 'false'}
+              aria-label="学习周报订阅"
+              disabled={weeklyBusy}
+              onClick={() => onToggleWeekly && onToggleWeekly()}
+            />
+          </div>
+          <div className={'eg-collapse' + (weeklyOn ? ' open' : '')} aria-hidden={weeklyOn ? 'false' : 'true'}>
+            <div className="eg-collapse-inner">
+              <div className="eg-setting-sub">
+                <div className="eg-setting-info">
+                  <div className="eg-sub-title">{weeklyDshStatus + ' · ' + weeklySchedLabel}</div>
+                  <div className="eg-setting-desc">
+                    可在 DSH「定时任务」页面统一查看、暂停或修改推送时间；周报正文与历史归档同步保存在「看板 → 学习周报」。
+                  </div>
+                </div>
+                {typeof onOpenWeekly === 'function' ? (
+                  <button
+                    type="button"
+                    className="eg-btn"
+                    tabIndex={weeklyOn ? undefined : -1}
+                    onClick={onOpenWeekly}
+                  >
+                    查看周报
+                  </button>
                 ) : null}
               </div>
             </div>

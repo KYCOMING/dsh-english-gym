@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { useStyle } from '../core/style.js'
 import { refreshStats, store, useShared } from '../core/store.js'
 import { useCoachSubscription } from '../features/coach/useCoachStream.js'
+import { useWeeklySubscription } from '../features/weekly/useWeeklyReport.js'
 
 function coachBadgeInfo(coach) {
   if (!coach) return { label: '口语', tone: 'is-idle', title: '口语实战伴随运行中，点击查看复盘流' }
@@ -36,6 +37,7 @@ function coachBadgeInfo(coach) {
 export function EnglishGymPill(props) {
   useStyle()
   useCoachSubscription()
+  useWeeklySubscription()
   const shared = useShared()
   const sessionId = props && typeof props.sessionId === 'string' ? props.sessionId : ''
   useEffect(() => {
@@ -67,6 +69,11 @@ export function EnglishGymPill(props) {
   const stats = shared.stats
   const liveCoachOn = Boolean(shared.settings && shared.settings.liveCoach)
   const coachInfo = liveCoachOn ? coachBadgeInfo(shared.coach) : null
+  const weekly = shared.weekly
+  const weeklyGenerating = Boolean(weekly && weekly.generating)
+  const weeklyUnread = Number(weekly && weekly.unread) || 0
+  const showWeeklyBadge = weeklyGenerating || weeklyUnread > 0
+  const weeklyLabel = weeklyGenerating ? '周报…' : weeklyUnread > 1 ? '周报·' + weeklyUnread : '周报'
 
   return (
     <div className="eg-root eg-entry">
@@ -106,6 +113,19 @@ export function EnglishGymPill(props) {
           >
             <i className="eg-coach-dot" aria-hidden="true" />
             {coachInfo.label}
+          </span>
+        ) : null}
+        {showWeeklyBadge ? (
+          <span
+            className={'eg-pill-item is-weekly' + (weeklyGenerating ? ' is-generating' : '')}
+            title={weeklyGenerating ? '正在生成本周学习周报…' : '有新的学习周报，点击查看'}
+            onClick={(e) => {
+              e.stopPropagation()
+              store.openWeekly()
+            }}
+          >
+            <i className="eg-weekly-pill-dot" aria-hidden="true" />
+            {weeklyLabel}
           </span>
         ) : null}
       </button>

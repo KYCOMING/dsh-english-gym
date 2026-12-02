@@ -4,8 +4,11 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { isCleanPhonetic, normalizePhonetic } from '../src/shared/text.js'
+import { closeDb, loadState } from '../src/core/store.js'
+import { createSettingsService } from '../src/features/settings/service.js'
 import { parseWordBank } from '../src/features/word/import.js'
 import { createWordService } from '../src/features/word/service.js'
+import { createEnglishGym } from '../src/host/plugin.js'
 
 test('normalizePhonetic and isCleanPhonetic normalize IPA symbols and reject invalid values', () => {
   assert.equal(normalizePhonetic('  /əˈkɒmədeɪt/  '), 'əˈkɒmədeɪt')
@@ -141,4 +144,40 @@ test('built-in word banks have clean UK/US phonetics with >= 90% coverage', () =
   }
   assert.ok(totalUk / totalWords >= 0.9, `UK coverage ${(totalUk / totalWords).toFixed(3)} < 0.9`)
   assert.ok(totalUs / totalWords >= 0.9, `US coverage ${(totalUs / totalWords).toFixed(3)} < 0.9`)
+})
+
+test('wordFirstLetterHint setting defaults to false, persists, and nextWord returns single lowercase firstLetter', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-word-hint-'))
+  try {
+    const settingsSvc = createSettingsService({ dir, conf: { level: 'B1' } })
+    assert.equal(settingsSvc.get().settings.wordFirstLetterHint, false)
+
+    const updated = settingsSvc.update({ wordFirstLetterHint: true })
+    assert.equal(updated.settings.wordFirstLetterHint, true)
+    assert.equal(settingsSvc.get().settings.wordFirstLetterHint, true)
+
+    const wordSvc = createWordService({ dir })
+    const imported = wordSvc.importBank({
+      name: 'Hint Bank',
+      content: 'word,meaning\nCo-worker,同事\n',
+    })
+    assert.equal(imported.ok, true)
+
+    const q = wordSvc.nextWord({ mode: 'new' })
+    assert.equal(q.letters, 8)
+    assert.equal(q.firstLetter, 'c')
+    assert.equal('en' in q, false)
+
+    const checked = wordSvc.checkWord({ id: q.id, answer: 'coworker' })
+    assert.equal(checked.correct, true)
+    assert.equal(checked.reference, 'Co-worker')
+
+    const gym = createEnglishGym({ get: () => null, on: () => () => {} }, { dataDir: dir, level: 'B1' })
+    const summary = gym.summarize(loadState(dir), { level: 'B1' }, dir)
+    assert.equal(summary.word.firstLetterHint, true)
+    gym.close()
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })

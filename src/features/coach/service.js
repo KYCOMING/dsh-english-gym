@@ -51,7 +51,7 @@ function resolveSessionArg(arg1, arg2) {
  * - Serial bounded LLM queue (`concurrency = 1`, `maxQueue = 3`)
  * - SSE broadcast to the composer pill & board tab
  */
-export function createCoachService({ ctx, conf, dir, getSettings }) {
+export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSession }) {
   const watermarks = new Map() // sessionId -> { count: number, seenKeys: Set<string> }
   const recentHashes = new Map() // `${sessionId}\0${hash}` -> ts
   const queue = []
@@ -223,6 +223,9 @@ export function createCoachService({ ctx, conf, dir, getSettings }) {
 
   function enqueueEvent(sessionId, event, fallbackIndex) {
     if (closed) return false
+    if (typeof shouldIgnoreSession === 'function' && sessionId && shouldIgnoreSession(sessionId)) {
+      return false
+    }
     const settings = readSettings()
     if (!settings.liveCoach) return false
 

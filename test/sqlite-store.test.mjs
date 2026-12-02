@@ -9,14 +9,19 @@ import {
   dbPath,
   deleteCustomWordBank,
   deleteReportsBefore,
+  getWeeklyReport,
+  getWeeklySubscription,
+  insertWeeklyReport,
   listCustomWordBanks,
   listReportDays,
+  listWeeklyReports,
   loadCustomWordBank,
   loadReport,
   loadState,
   saveCustomWordBank,
   saveReport,
   saveState,
+  saveWeeklySubscription,
   writeJson,
 } from '../src/core/store.js'
 
@@ -29,9 +34,10 @@ const EXPECTED_TABLES = [
   'daily_reports',
   'wordbanks',
   'coach_entries',
+  'weekly_reports',
 ]
 
-test('SQLite schema defines all 8 tables with auto-increment id primary keys, column comments, and WAL mode', () => {
+test('SQLite schema defines all 9 tables with auto-increment id primary keys, column comments, and WAL mode', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-schema-'))
   try {
     const db = getDb(dir)
@@ -212,6 +218,37 @@ test('state, reports, and custom wordbanks round-trip cleanly across closeDb and
     assert.equal(loadCustomWordBank(dir, 'wb-custom-1'), null)
     assert.equal(deleteReportsBefore(dir, null), 1)
     assert.equal(loadReport(dir, '2026-11-28'), null)
+
+    saveWeeklySubscription(dir, {
+      enabled: true,
+      scheduleId: 'sched-1',
+      targetSessionId: 'sess-w1',
+      anchorAt: '2026-11-28T09:00:00.000Z',
+      timeZone: 'Asia/Shanghai',
+      weekday: 6,
+      time: '17:00:00',
+    })
+    insertWeeklyReport(dir, {
+      id: 'weekly-roundtrip-1',
+      trigger: 'scheduled',
+      periodStart: '2026-11-21T09:00:00.000Z',
+      periodEnd: '2026-11-28T09:00:00.000Z',
+      startDay: '2026-11-21',
+      endDay: '2026-11-28',
+      aiStatus: 'ready',
+      headline: '周报持久化测试',
+      seen: false,
+      payload: { version: 1, headline: '周报持久化测试' },
+    })
+    closeDb(dir)
+
+    const sub = getWeeklySubscription(dir)
+    assert.equal(sub.enabled, true)
+    assert.equal(sub.scheduleId, 'sched-1')
+    assert.equal(sub.targetSessionId, 'sess-w1')
+    const wList = listWeeklyReports(dir)
+    assert.equal(wList.length, 1)
+    assert.equal(getWeeklyReport(dir, 'weekly-roundtrip-1').headline, '周报持久化测试')
   } finally {
     closeDb(dir)
     fs.rmSync(dir, { recursive: true, force: true })

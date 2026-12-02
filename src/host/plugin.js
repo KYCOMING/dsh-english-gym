@@ -7,6 +7,7 @@ import { createWordService } from '../features/word/service.js'
 import { createReportService } from '../features/report/service.js'
 import { createSettingsService, normalizeSettings } from '../features/settings/service.js'
 import { createCoachService } from '../features/coach/service.js'
+import { createWeeklyService } from '../features/weekly/service.js'
 import { buildDashboard, currentStreak } from '../features/activity/service.js'
 import { executeCleanup, previewCleanup } from '../features/activity/cleanup.js'
 import { resolveActiveBank } from '../features/word/banks.js'
@@ -24,7 +25,7 @@ const DEFAULTS = {
   dataDir: '',
 }
 
-function summarize(state, conf, dir) {
+function summarize(state, conf, dir, weeklySvc) {
   const today = state.daily[dayKey()] || { answered: 0, correct: 0 }
   const answered = state.totals.answered
   const correct = state.totals.correct
@@ -46,6 +47,7 @@ function summarize(state, conf, dir) {
       answered: word.answered || 0,
       correct: word.correct || 0,
       accuracy: word.answered ? Math.round((word.correct / word.answered) * 100) : 0,
+      firstLetterHint: normSettings.wordFirstLetterHint,
     },
     wordBankSize: bankCount,
     wordBank: { id: (bank && bank.id) || 'builtin', name: (bank && bank.name) || '单词', count: bankCount },
@@ -55,6 +57,7 @@ function summarize(state, conf, dir) {
       unread: countUnreadCoachEntries(dir),
       latest: getLatestCoachEntry(dir),
     },
+    ...(weeklySvc ? { weekly: weeklySvc.getQuickSummary() } : {}),
   }
 }
 
@@ -72,7 +75,14 @@ export function createEnglishGym(ctx, rawConfig) {
   const phrase = createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffort })
   const word = createWordService({ dir })
   const report = createReportService({ ctx, conf, dir, getTopic, getReportLevel, getReasoningEffort })
-  const coach = createCoachService({ ctx, conf, dir, getSettings: () => settings.get().settings })
+  const weekly = createWeeklyService({ ctx, conf, dir, getReasoningEffort })
+  const coach = createCoachService({
+    ctx,
+    conf,
+    dir,
+    getSettings: () => settings.get().settings,
+    shouldIgnoreSession: weekly.isWeeklySession,
+  })
 
   /**
    * Admit one HTTP request against the DSH Connection service.
@@ -111,7 +121,7 @@ export function createEnglishGym(ctx, rawConfig) {
         return sendJson(res, 200, { ok: true, llm: hasLlm(ctx), level: conf.level })
       }
       if (req.method === 'GET' && sub === '/state') {
-        return sendJson(res, 200, summarize(loadState(dir), conf, dir))
+        return sendJson(res, 200, summarize(loadState(dir), conf, dir, weekly))
       }
       if (req.method === 'GET' && sub === '/dashboard') {
         return sendJson(res, 200, buildDashboard(loadState(dir)))
@@ -126,16 +136,25 @@ export function createEnglishGym(ctx, rawConfig) {
         if (result && result.removed && result.removed.coachEntries > 0) {
           coach.notifyCleared()
         }
-        return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir) })
+        if (result && result.removed && result.removed.weeklyReports > 0) {
+          weekly.notifyCleared()
+        }
+        return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'GET' && sub === '/settings') {
         return sendJson(res, 200, settings.get())
       }
       if (req.method === 'POST' && sub === '/settings') {
         const body = await readBody(req)
+        if (body && typeof body.weeklyReport === 'boolean') {
+          const curEnabled = Boolean(settings.get().settings.weeklyReport)
+          if (body.weeklyReport !== curEnabled) {
+            await weekly.setSubscribed(body.weeklyReport)
+          }
+        }
         const updated = settings.update(body || {})
         coach.onSettingsChange(updated.settings)
-        return sendJson(res, 200, updated)
+        return sendJson(res, 200, { ...updated, weekly: weekly.getQuickSummary() })
       }
       if (req.method === 'GET' && sub === '/report') {
         return sendJson(res, 200, await report.getReport(false))
@@ -194,7 +213,7 @@ export function createEnglishGym(ctx, rawConfig) {
       if (req.method === 'POST' && sub === '/check') {
         const body = await readBody(req)
         const result = await phrase.checkAnswer(body || {})
-        return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir) })
+        return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'POST' && sub === '/phrase/explain') {
         const body = await readBody(req)
@@ -211,19 +230,19 @@ export function createEnglishGym(ctx, rawConfig) {
         const body = await readBody(req)
         const result = word.importBank({ name: body && body.name, filename: body && body.filename, content: body && body.content })
         if (!result.ok) return sendJson(res, result.status, result.body)
-        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir) })
+        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'POST' && sub === '/wordbanks/active') {
         const body = await readBody(req)
         const result = word.setActiveBank(body && body.id)
         if (!result.ok) return sendJson(res, result.status, result.body)
-        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir) })
+        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'POST' && sub === '/wordbanks/delete') {
         const body = await readBody(req)
         const result = word.deleteBank(body && body.id)
         if (!result.ok) return sendJson(res, result.status, result.body)
-        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir) })
+        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'POST' && sub === '/word/next') {
         const body = await readBody(req)
@@ -232,19 +251,19 @@ export function createEnglishGym(ctx, rawConfig) {
       if (req.method === 'POST' && sub === '/word/check') {
         const body = await readBody(req)
         const result = word.checkWord(body || {})
-        return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir) })
+        return sendJson(res, 200, { ...result, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'POST' && sub === '/word/rate') {
         const body = await readBody(req)
         const result = word.rateWord(body || {})
         if (!result.ok) return sendJson(res, result.status, result.body)
-        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir) })
+        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'POST' && sub === '/word/master') {
         const body = await readBody(req)
         const result = word.markMastered(body || {})
         if (!result.ok) return sendJson(res, result.status, result.body)
-        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir) })
+        return sendJson(res, 200, { ...result.body, summary: summarize(loadState(dir), conf, dir, weekly) })
       }
       if (req.method === 'GET' && sub === '/coach/entries') {
         const sessionId = url.searchParams.get('sessionId') || ''
@@ -286,6 +305,53 @@ export function createEnglishGym(ctx, rawConfig) {
             scope: (body && body.scope) || 'all',
           }),
         )
+      }
+      if (req.method === 'GET' && sub === '/weekly/status') {
+        return sendJson(res, 200, await weekly.getStatus({ sync: true }))
+      }
+      if (req.method === 'GET' && sub === '/weekly/reports') {
+        const limit = Number(url.searchParams.get('limit') || 20)
+        return sendJson(res, 200, await weekly.listReports({ limit }))
+      }
+      if (req.method === 'GET' && sub === '/weekly/report') {
+        const id = url.searchParams.get('id') || ''
+        return sendJson(res, 200, weekly.getReport(id))
+      }
+      if (req.method === 'GET' && sub === '/weekly/stream') {
+        weekly.attachSse(req, res)
+        return
+      }
+      if (req.method === 'POST' && sub === '/weekly/subscribe') {
+        return sendJson(res, 200, await weekly.subscribe())
+      }
+      if (req.method === 'POST' && sub === '/weekly/unsubscribe') {
+        return sendJson(res, 200, await weekly.unsubscribe())
+      }
+      if (req.method === 'POST' && sub === '/weekly/generate') {
+        const body = await readBody(req)
+        return sendJson(
+          res,
+          200,
+          await weekly.generateReport({
+            trigger: 'manual',
+            days: body && body.days,
+          }),
+        )
+      }
+      if (req.method === 'POST' && sub === '/weekly/enrich') {
+        const body = await readBody(req)
+        return sendJson(res, 200, await weekly.enrichReport(body && body.id))
+      }
+      if (req.method === 'POST' && sub === '/weekly/read') {
+        const body = await readBody(req)
+        return sendJson(res, 200, weekly.markRead({ id: (body && body.id) || '' }))
+      }
+      if (req.method === 'POST' && sub === '/weekly/delete') {
+        const body = await readBody(req)
+        if (body && body.id) {
+          return sendJson(res, 200, weekly.removeReport(body.id))
+        }
+        return sendJson(res, 200, weekly.clearAll())
       }
       return sendJson(res, 404, { error: 'not found', sub })
     } catch (error) {
@@ -398,6 +464,68 @@ export function createEnglishGym(ctx, rawConfig) {
       ),
     )
 
+    disposers.push(
+      tools.register(
+        {
+          name: 'english_weekly_report',
+          description:
+            'English Gym: generate and archive a 7-day learning weekly report covering word training, phrase training, and live spoken coach.',
+          parameters: {
+            type: 'object',
+            properties: {
+              trigger: { type: 'string', enum: ['scheduled', 'manual'], description: 'Report trigger kind.' },
+              days: { type: 'number', description: 'Number of days to aggregate (default 7).' },
+            },
+            additionalProperties: false,
+          },
+          output: {
+            schema: {
+              type: 'object',
+              properties: {
+                empty: { type: 'boolean' },
+                message: { type: 'string' },
+                reportId: { type: 'string' },
+                headline: { type: 'string' },
+                aiStatus: { type: 'string' },
+                markdown: { type: 'string' },
+              },
+              additionalProperties: true,
+            },
+            render(_args, value) {
+              return [{ type: 'text', text: value.empty ? value.message : value.markdown || value.headline || '' }]
+            },
+          },
+          async execute(args) {
+            const trigger = args && args.trigger === 'manual' ? 'manual' : 'scheduled'
+            const res = await weekly.generateReport({ trigger, days: args && args.days })
+            if (res.empty) {
+              return {
+                empty: true,
+                message: res.message,
+                period: res.period,
+                markdown: res.message,
+              }
+            }
+            const r = res.report
+            return {
+              empty: false,
+              reportId: r.id,
+              headline: r.headline,
+              aiStatus: r.aiStatus,
+              period: r.period,
+              overview: r.stats && r.stats.overview,
+              word: r.stats && r.stats.word,
+              phrase: r.stats && r.stats.phrase,
+              coach: r.stats && r.stats.coach,
+              ai: r.ai,
+              markdown: res.markdown,
+            }
+          },
+        },
+        {},
+      ),
+    )
+
     return () => {
       for (const dispose of disposers) {
         try {
@@ -416,9 +544,11 @@ export function createEnglishGym(ctx, rawConfig) {
     startDailyReporter: report.startDailyReporter,
     getReport: report.getReport,
     enrichReport: report.enrichReport,
-    summarize,
+    weekly,
+    summarize: (state, c, d) => summarize(state, c, d, weekly),
     close: () => {
       coach.stopWatcher()
+      weekly.close()
       closeDb(dir)
     },
   }

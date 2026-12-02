@@ -93,11 +93,13 @@ export function createWordService({ dir }) {
     saveState(dir, state)
 
     const mem = state.wordMemory[normalizeWordKey(picked.word)] || null
+    const cleanLetters = spellingKey(picked.word)
     return {
       id,
       zh: picked.meaning,
       pos: picked.pos || '',
-      letters: letterCount(picked.word),
+      letters: cleanLetters.length,
+      firstLetter: cleanLetters.slice(0, 1),
       // The full sentence stays server-side until the answer is checked.
       example: scrubExample(picked.word, picked.example || ''),
       bankSize: bank.entries.length,

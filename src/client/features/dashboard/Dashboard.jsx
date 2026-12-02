@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../core/api.js'
+import { useShared } from '../../core/store.js'
 import { buildContributionGrid, getPageItems } from './heatmap.js'
 import { ContributionCard } from './ContributionCard.jsx'
 import { DailyHistoryList, WEEKDAYS } from './DailyHistoryList.jsx'
+import { WeeklyReportView } from '../weekly/WeeklyReportView.jsx'
 
 export { WEEKDAYS }
 
@@ -16,7 +18,10 @@ export function invalidateDashboardCache() {
   cachedDashboard = null
 }
 
-export function Dashboard() {
+export function Dashboard({ open = true, active = true }) {
+  const shared = useShared()
+  const [view, setView] = useState(() => (shared.openWeeklyRequest ? 'weekly' : 'heatmap'))
+  const lastWeeklyTickRef = useRef(shared.openWeeklyRequest ? shared.openWeeklyRequest.tick : 0)
   const [data, setData] = useState(() => cachedDashboard)
   const [loading, setLoading] = useState(() => !cachedDashboard)
   const [error, setError] = useState('')
@@ -26,6 +31,13 @@ export function Dashboard() {
   const flashTimerRef = useRef(null)
   const pendingJumpRef = useRef('')
   const histHeadRef = useRef(null)
+
+  useEffect(() => {
+    const req = shared.openWeeklyRequest
+    if (!req || !req.tick || req.tick === lastWeeklyTickRef.current) return
+    lastWeeklyTickRef.current = req.tick
+    setView('weekly')
+  }, [shared.openWeeklyRequest])
 
   useEffect(() => {
     return () => clearTimeout(flashTimerRef.current)
@@ -160,70 +172,99 @@ export function Dashboard() {
   }
 
   const rangeLabel = range === 'last-year' ? '近一年' : range + ' 年'
+  const weeklyUnread = Number(shared.weekly && shared.weekly.unread) || 0
 
   return (
     <div className="eg-dash">
       <div className="eg-dash-top">
-        <div className="eg-dash-title">学习看板</div>
-        <div className="eg-dash-ranges" role="tablist" aria-label="统计范围">
+        <div className="eg-dash-subtabs" role="tablist" aria-label="看板视图">
           <button
             type="button"
             role="tab"
-            aria-selected={range === 'last-year' ? 'true' : 'false'}
-            className={'eg-rangebtn' + (range === 'last-year' ? ' active' : '')}
-            onClick={() => setRange('last-year')}
+            aria-selected={view === 'heatmap' ? 'true' : 'false'}
+            className={'eg-dash-subtab' + (view === 'heatmap' ? ' active' : '')}
+            onClick={() => setView('heatmap')}
           >
-            近一年
+            学习看板
           </button>
-          {years.map((y) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'weekly' ? 'true' : 'false'}
+            className={'eg-dash-subtab' + (view === 'weekly' ? ' active' : '')}
+            onClick={() => setView('weekly')}
+          >
+            <span>学习周报</span>
+            {weeklyUnread > 0 ? <i className="eg-weekly-dot" aria-label="有未读周报" /> : null}
+          </button>
+        </div>
+        {view === 'heatmap' ? (
+          <div className="eg-dash-ranges" role="tablist" aria-label="统计范围">
             <button
-              key={y}
               type="button"
               role="tab"
-              aria-selected={range === y ? 'true' : 'false'}
-              className={'eg-rangebtn' + (range === y ? ' active' : '')}
-              onClick={() => setRange(y)}
+              aria-selected={range === 'last-year' ? 'true' : 'false'}
+              className={'eg-rangebtn' + (range === 'last-year' ? ' active' : '')}
+              onClick={() => setRange('last-year')}
             >
-              {y}
+              近一年
             </button>
-          ))}
-        </div>
+            {years.map((y) => (
+              <button
+                key={y}
+                type="button"
+                role="tab"
+                aria-selected={range === y ? 'true' : 'false'}
+                className={'eg-rangebtn' + (range === y ? ' active' : '')}
+                onClick={() => setRange(y)}
+              >
+                {y}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
-      <div className="eg-dash-sum">
-        <div className="eg-stat">
-          <b>{streak}</b>
-          <span title="连续学习天数">连续</span>
-        </div>
-        <div className="eg-stat">
-          <b>{totals.words || 0}</b>
-          <span title="累计单词">单词</span>
-        </div>
-        <div className="eg-stat">
-          <b>{totals.phrases || 0}</b>
-          <span title="累计句子">句子</span>
-        </div>
-        <div className="eg-stat">
-          <b>{totals.days || 0}</b>
-          <span title="累计学习天数">累计</span>
-        </div>
-      </div>
-      <ContributionCard range={range} rangeLabel={rangeLabel} grid={grid} onSelectDay={jumpTo} />
-      {error ? <div className="eg-dash-error">{error}</div> : null}
-      {filteredRecords.length ? (
-        <DailyHistoryList
-          pageRecords={pageRecords}
-          totalFilteredCount={filteredRecords.length}
-          safePage={safePage}
-          totalPages={totalPages}
-          pageItems={pageItems}
-          flashDay={flashDay}
-          histHeadRef={histHeadRef}
-          onGoPage={goPage}
-        />
+      {view === 'weekly' ? (
+        <WeeklyReportView open={open} active={active && view === 'weekly'} />
       ) : (
-        <div className="eg-dash-empty">
-          {loading ? '正在加载…' : records.length ? rangeLabel + '还没有详细学习记录。' : '还没有学习记录，去练几题吧。'}
-        </div>
+        <>
+          <div className="eg-dash-sum">
+            <div className="eg-stat">
+              <b>{streak}</b>
+              <span title="连续学习天数">连续</span>
+            </div>
+            <div className="eg-stat">
+              <b>{totals.words || 0}</b>
+              <span title="累计单词">单词</span>
+            </div>
+            <div className="eg-stat">
+              <b>{totals.phrases || 0}</b>
+              <span title="累计句子">句子</span>
+            </div>
+            <div className="eg-stat">
+              <b>{totals.days || 0}</b>
+              <span title="累计学习天数">累计</span>
+            </div>
+          </div>
+          <ContributionCard range={range} rangeLabel={rangeLabel} grid={grid} onSelectDay={jumpTo} />
+          {error ? <div className="eg-dash-error">{error}</div> : null}
+          {filteredRecords.length ? (
+            <DailyHistoryList
+              pageRecords={pageRecords}
+              totalFilteredCount={filteredRecords.length}
+              safePage={safePage}
+              totalPages={totalPages}
+              pageItems={pageItems}
+              flashDay={flashDay}
+              histHeadRef={histHeadRef}
+              onGoPage={goPage}
+            />
+          ) : (
+            <div className="eg-dash-empty">
+              {loading ? '正在加载…' : records.length ? rangeLabel + '还没有详细学习记录。' : '还没有学习记录，去练几题吧。'}
+            </div>
+          )}
+        </>
       )}
     </div>
   )

@@ -21,6 +21,7 @@ export function WordPractice({ bankRev = 0 } = {}) {
     mode,
     refs,
     liveStats,
+    firstLetterHint,
     dueCount,
     learningCount,
     masteredCount,
@@ -220,6 +221,7 @@ export function WordPractice({ bankRev = 0 } = {}) {
             answered={answered}
             ok={ok}
             reference={res && res.reference}
+            firstLetterHint={firstLetterHint && !answered ? item.firstLetter || '' : ''}
             busy={busy}
             inputRefs={refs}
             onSetCell={setCell}

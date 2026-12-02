@@ -8,7 +8,7 @@ import { DirectionSection } from './DirectionSection.jsx'
 import { DataCleanupSection } from './DataCleanupSection.jsx'
 
 // Settings tab: celebration toggle + session/bank links + word bank + FSRS retention + report level + content directions + data cleanup.
-export function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportConfigChange, onWordBankChange, onDataCleared }) {
+export function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportConfigChange, onWordBankChange, onDataCleared, onOpenWeekly }) {
   const [importing, setImporting] = useState(false)
   const {
     data,
@@ -35,6 +35,9 @@ export function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportCon
     activeBankObj,
     bankNotice,
     setBankNotice,
+    weekly,
+    weeklyBusy,
+    toggleWeeklyReport,
     save,
     chooseDirection,
     chooseReportLevel,
@@ -92,6 +95,10 @@ export function SettingsPanel({ onTopicChange, onPhraseConfigChange, onReportCon
         activePhoneticMode={activePhoneticMode}
         liveCoachModes={liveCoachModes}
         activeLiveCoachMode={activeLiveCoachMode}
+        weekly={weekly}
+        weeklyBusy={weeklyBusy}
+        onToggleWeekly={toggleWeeklyReport}
+        onOpenWeekly={onOpenWeekly}
         onSave={save}
         onSetRetries={setRetries}
         onChooseReasoningEffort={chooseReasoningEffort}

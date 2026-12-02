@@ -50,6 +50,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
   const [data, setData] = useState(() => cachedSettings)
   const [bankData, setBankData] = useState(() => cachedBanks)
   const [bankNotice, setBankNotice] = useState('')
+  const [weeklyBusy, setWeeklyBusy] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(() => !cachedSettings)
   const queueRef = useRef(Promise.resolve())
@@ -65,9 +66,10 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
   const load = useCallback(async () => {
     if (!cachedSettings) setLoading(true)
     try {
-      const [settingsRes, banksRes] = await Promise.all([
+      const [settingsRes, banksRes, weeklyRes] = await Promise.all([
         api('/settings'),
         api('/wordbanks').catch(() => null),
+        api('/weekly/status').catch(() => null),
       ])
       cachedSettings = settingsRes
       lastConfirmedRef.current = settingsRes
@@ -78,6 +80,9 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
         cachedBanks = banksRes
         lastConfirmedBanksRef.current = banksRes
         setBankData(banksRes)
+      }
+      if (weeklyRes && typeof weeklyRes === 'object') {
+        store.setWeekly(weeklyRes)
       }
       setError('')
     } catch (e) {
@@ -105,7 +110,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
 
       // Optimistically apply scalar and customTopics removals immediately so controls never flash disabled.
       const scalarPatch = {}
-      for (const key of ['confetti', 'sessionLink', 'bankLink', 'bankRetries', 'reportLevel', 'topicId', 'fsrsRetention', 'reasoningEffort', 'phoneticMode', 'liveCoach', 'liveCoachMode']) {
+      for (const key of ['confetti', 'sessionLink', 'bankLink', 'bankRetries', 'reportLevel', 'topicId', 'fsrsRetention', 'reasoningEffort', 'phoneticMode', 'liveCoach', 'liveCoachMode', 'wordFirstLetterHint']) {
         if (optimisticPatch && optimisticPatch[key] !== undefined) scalarPatch[key] = optimisticPatch[key]
       }
       const hasOptimisticTopics = Boolean(optimisticPatch && Array.isArray(optimisticPatch.customTopics))
@@ -246,6 +251,31 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     save({ liveCoachMode: value }, false)
   }
 
+  const toggleWeeklyReport = async () => {
+    if (weeklyBusy) return
+    const nextEnabled = !Boolean(shared.weekly && shared.weekly.enabled)
+    setWeeklyBusy(true)
+    setError('')
+    try {
+      const status = await api(nextEnabled ? '/weekly/subscribe' : '/weekly/unsubscribe', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      })
+      store.setWeekly(status)
+      setData((prev) => {
+        if (!prev || !prev.settings) return prev
+        const next = { ...prev, settings: { ...prev.settings, weeklyReport: Boolean(status.enabled) } }
+        cachedSettings = next
+        lastConfirmedRef.current = next
+        return next
+      })
+    } catch (e) {
+      setError((e && e.message) || '更新周报订阅失败')
+    } finally {
+      setWeeklyBusy(false)
+    }
+  }
+
   const addCustom = (rawLabel) => {
     const label = String(rawLabel || '').trim()
     if (!label) return Promise.resolve(false)
@@ -383,6 +413,9 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     activeBankObj,
     bankNotice,
     setBankNotice,
+    weekly: shared.weekly,
+    weeklyBusy,
+    toggleWeeklyReport,
     save,
     chooseDirection,
     chooseReportLevel,

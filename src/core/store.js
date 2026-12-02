@@ -3,18 +3,33 @@ import os from 'node:os'
 import path from 'node:path'
 import {
   clearCoachEntries as clearCoachEntriesInDb,
+  clearWeeklyReports as clearWeeklyReportsInDb,
   closeAllDbs,
   closeDb,
   countCoachEntriesBefore as countCoachEntriesBeforeInDb,
   countUnreadCoachEntries as countUnreadCoachEntriesInDb,
+  countUnreadWeeklyReports as countUnreadWeeklyReportsInDb,
+  countWeeklyReportsBefore as countWeeklyReportsBeforeInDb,
   dbPath,
   deleteCoachEntriesBefore as deleteCoachEntriesBeforeInDb,
   deleteCoachEntry as deleteCoachEntryInDb,
+  deleteWeeklyReport as deleteWeeklyReportInDb,
+  deleteWeeklyReportsBefore as deleteWeeklyReportsBeforeInDb,
   getDb,
   getLatestCoachEntry as getLatestCoachEntryInDb,
+  getLatestWeeklyReport as getLatestWeeklyReportInDb,
+  getWeeklyReport as getWeeklyReportInDb,
+  getWeeklySubscription as getWeeklySubscriptionInDb,
   insertCoachEntry as insertCoachEntryInDb,
+  insertWeeklyReport as insertWeeklyReportInDb,
   listCoachEntries as listCoachEntriesInDb,
+  listWeeklyReports as listWeeklyReportsInDb,
   markCoachEntriesRead as markCoachEntriesReadInDb,
+  markWeeklyReportsRead as markWeeklyReportsReadInDb,
+  queryCoachEntriesRange as queryCoachEntriesRangeInDb,
+  queryStudyLogRange as queryStudyLogRangeInDb,
+  saveWeeklySubscription as saveWeeklySubscriptionInDb,
+  updateWeeklyReport as updateWeeklyReportInDb,
   writeReportToDb,
   writeStateToDb,
   writeWordBankToDb,
@@ -80,7 +95,7 @@ export function defaultState() {
     wordMemory: {}, // lowercased word -> FSRS-6 { state, stability, difficulty, dueAt, lastAt, reps, lapses, mastered, fsrs }
     wordReviewStreak: 0,
     wordBankId: 'builtin', // active word bank (builtin or an imported bank id)
-    settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa', liveCoach: false, liveCoachMode: 'both' },
+    settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa', liveCoach: false, liveCoachMode: 'both', weeklyReport: false, wordFirstLetterHint: false },
     // Per-day study log used by the dashboard:
     // dayKey -> { words: [{ en, zh, pos, ok, at }], phrases: [{ zh, en, answer, ok, score, at }] }
     log: {},
@@ -326,4 +341,64 @@ export function countCoachEntriesBefore(dir, cutoffDay) {
 
 export function deleteCoachEntriesBefore(dir, cutoffDay) {
   return deleteCoachEntriesBeforeInDb(getDb(dir), cutoffDay)
+}
+
+export function getWeeklySubscription(dir) {
+  return getWeeklySubscriptionInDb(getDb(dir))
+}
+
+export function saveWeeklySubscription(dir, sub) {
+  return saveWeeklySubscriptionInDb(getDb(dir), sub)
+}
+
+export function insertWeeklyReport(dir, report, maxKeep) {
+  return insertWeeklyReportInDb(getDb(dir), report, maxKeep)
+}
+
+export function updateWeeklyReport(dir, reportUuid, patch) {
+  return updateWeeklyReportInDb(getDb(dir), reportUuid, patch)
+}
+
+export function listWeeklyReports(dir, opts) {
+  return listWeeklyReportsInDb(getDb(dir), opts)
+}
+
+export function getWeeklyReport(dir, reportUuid) {
+  return getWeeklyReportInDb(getDb(dir), reportUuid)
+}
+
+export function countUnreadWeeklyReports(dir) {
+  return countUnreadWeeklyReportsInDb(getDb(dir))
+}
+
+export function getLatestWeeklyReport(dir) {
+  return getLatestWeeklyReportInDb(getDb(dir))
+}
+
+export function markWeeklyReportsRead(dir, opts) {
+  return markWeeklyReportsReadInDb(getDb(dir), opts)
+}
+
+export function deleteWeeklyReport(dir, reportUuid) {
+  return deleteWeeklyReportInDb(getDb(dir), reportUuid)
+}
+
+export function clearWeeklyReports(dir) {
+  return clearWeeklyReportsInDb(getDb(dir))
+}
+
+export function countWeeklyReportsBefore(dir, cutoffDay) {
+  return countWeeklyReportsBeforeInDb(getDb(dir), cutoffDay)
+}
+
+export function deleteWeeklyReportsBefore(dir, cutoffDay) {
+  return deleteWeeklyReportsBeforeInDb(getDb(dir), cutoffDay)
+}
+
+export function queryStudyLogRange(dir, range) {
+  return queryStudyLogRangeInDb(getDb(dir), range)
+}
+
+export function queryCoachEntriesRange(dir, range) {
+  return queryCoachEntriesRangeInDb(getDb(dir), range)
 }

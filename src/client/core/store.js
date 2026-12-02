@@ -8,8 +8,23 @@ export const store = {
   sessionId: '',
   wordModeRequest: null,
   openCoachRequest: null,
+  openWeeklyRequest: null,
   coach: { analyzing: false, unread: 0, latest: null, rev: 0 },
-  settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, reportLevel: 'B1', fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa', liveCoach: false, liveCoachMode: 'both' },
+  weekly: {
+    enabled: false,
+    generating: false,
+    unread: 0,
+    scheduleId: '',
+    dshStatus: 'off',
+    weekday: null,
+    time: '',
+    timeZone: '',
+    anchorAt: null,
+    lastDeliveryAt: null,
+    latest: null,
+    rev: 0,
+  },
+  settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, reportLevel: 'B1', fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa', liveCoach: false, liveCoachMode: 'both', weeklyReport: false, wordFirstLetterHint: false },
   burst: 0,
   listeners: new Set(),
   emit() {
@@ -36,6 +51,11 @@ export const store = {
     this.openCoachRequest = { tick: Date.now() }
     this.emit()
   },
+  openWeekly() {
+    this.open = true
+    this.openWeeklyRequest = { tick: Date.now() }
+    this.emit()
+  },
   setCoach(patch) {
     if (!patch || typeof patch !== 'object') return
     this.coach = { ...this.coach, ...patch }
@@ -45,8 +65,26 @@ export const store = {
     this.coach = { ...this.coach, rev: (this.coach.rev || 0) + 1 }
     this.emit()
   },
+  setWeekly(patch) {
+    if (!patch || typeof patch !== 'object') return
+    this.weekly = { ...this.weekly, ...patch }
+    if (typeof patch.enabled === 'boolean') {
+      this.settings = { ...this.settings, weeklyReport: patch.enabled }
+    }
+    this.emit()
+  },
+  bumpWeeklyRev() {
+    this.weekly = { ...this.weekly, rev: (this.weekly.rev || 0) + 1 }
+    this.emit()
+  },
   setStats(s) {
     this.stats = s
+    if (s && s.word && typeof s.word.firstLetterHint === 'boolean') {
+      this.settings = {
+        ...this.settings,
+        wordFirstLetterHint: s.word.firstLetterHint,
+      }
+    }
     if (s && s.coach && typeof s.coach === 'object') {
       this.settings = {
         ...this.settings,
@@ -58,6 +96,26 @@ export const store = {
         unread: Number(s.coach.unread) || 0,
         latest: s.coach.latest !== undefined ? s.coach.latest : this.coach.latest,
         ...(typeof s.coach.analyzing === 'boolean' ? { analyzing: s.coach.analyzing } : {}),
+      }
+    }
+    if (s && s.weekly && typeof s.weekly === 'object') {
+      this.settings = {
+        ...this.settings,
+        weeklyReport: Boolean(s.weekly.enabled),
+      }
+      this.weekly = {
+        ...this.weekly,
+        enabled: Boolean(s.weekly.enabled),
+        generating: Boolean(s.weekly.generating),
+        unread: Number(s.weekly.unread) || 0,
+        scheduleId: s.weekly.scheduleId || '',
+        dshStatus: s.weekly.dshStatus || (s.weekly.enabled ? 'active' : 'off'),
+        weekday: s.weekly.weekday || null,
+        time: s.weekly.time || '',
+        timeZone: s.weekly.timeZone || '',
+        anchorAt: s.weekly.anchorAt || null,
+        lastDeliveryAt: s.weekly.lastDeliveryAt || null,
+        latest: s.weekly.latest !== undefined ? s.weekly.latest : this.weekly.latest,
       }
     }
     this.emit()

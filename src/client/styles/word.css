@@ -33,6 +33,11 @@
   100% { transform: translateY(0) scale(1); }
 }
 .eg-letter.bad { border-bottom-color: var(--eg-bad); color: var(--eg-bad); }
+.eg-letter.has-hint::placeholder {
+  color: color-mix(in srgb, var(--eg-accent) 55%, var(--eg-ink-2));
+  opacity: .68;
+  font-weight: 500;
+}
 .eg-letters.answered .eg-letter { cursor: default; }
 /* word training: centred column */
 .eg-word {
