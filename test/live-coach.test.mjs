@@ -4,13 +4,29 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { EventEmitter } from 'node:events'
-import { closeDb, loadState, saveState } from '../src/core/store.js'
-import { createSettingsService } from '../src/features/settings/service.js'
-import { executeCleanup, previewCleanup } from '../src/features/activity/cleanup.js'
-import { cleanCoachInstruction, evaluateInstruction, extractUserMessageText } from '../src/features/coach/filter.js'
-import { analyzeInstruction } from '../src/features/coach/analyze.js'
-import { createCoachService } from '../src/features/coach/service.js'
-import { createEnglishGym } from '../src/host/plugin.js'
+import { closeDb, loadState, saveState } from '#core/store.js'
+import { createSettingsService } from '#features/settings/settingsService.js'
+import { executeCleanup, previewCleanup } from '#features/maintenance/maintenanceService.js'
+import { cleanCoachInstruction, evaluateInstruction, extractUserMessageText } from '#features/coach/coachFilter.js'
+import { analyzeInstruction } from '#features/coach/coachAnalyze.js'
+import { createCoachService } from '#features/coach/coachService.js'
+import { createEnglishGym } from '#host/plugin.js'
+import { createSseHub } from '#host/sseHub.js'
+
+function attachMockCoachSse(coach, res, sessionId) {
+  const hub = createSseHub()
+  const offSub = coach.subscribe((event, payload) => hub.broadcast(event, payload))
+  const release = coach.trackClient(sessionId)
+  hub.attach(null, res, {
+    initialEvent: 'init',
+    initialData: coach.getSummary({ sessionId }),
+    onDisconnect: () => {
+      release()
+      offSub()
+      hub.close()
+    },
+  })
+}
 
 function makeConf(overrides = {}) {
   return { provider: 'mock', model: 'mock-fast', level: 'B1', ...overrides }
@@ -280,7 +296,7 @@ test('coach service: zero retroactive history, real-time session/event, polling 
       getSettings: () => settingsSvc.get().settings,
     })
     const sseRes = makeMockHttpRes()
-    coachPoll.attachSse(null, sseRes, 'sess-1')
+    attachMockCoachSse(coachPoll, sseRes, 'sess-1')
     assert.ok(sseRes.body.includes('event: init'))
     eventsBySession['sess-1'].push({
       seq: 5,
@@ -404,7 +420,7 @@ test('coach HTTP routes, SSE push, mark read, delete, and cleanup integration', 
     saveState(dir, st)
     const oldDate = new Date(Date.now() - 40 * 86400 * 1000)
     const oldDay = `${oldDate.getFullYear()}-${String(oldDate.getMonth() + 1).padStart(2, '0')}-${String(oldDate.getDate()).padStart(2, '0')}`
-    const { insertCoachEntry } = await import('../src/core/store.js')
+    const { insertCoachEntry } = await import('#features/coach/coachRepo.js')
     insertCoachEntry(dir, {
       id: 'coach-old-1',
       sessionId: 'sess-http',
@@ -826,7 +842,7 @@ test('coach service: cold session hydration, sessionQuery seeding, historical ti
     })
     const stop1 = coach1.startWatcher()
     const sse1 = makeMockHttpRes()
-    coach1.attachSse(null, sse1, 'sess-cold')
+    attachMockCoachSse(coach1, sse1, 'sess-cold')
 
     // Hydrate cold session history AFTER attachSse
     eventsBySession['sess-cold'] = [
@@ -890,7 +906,7 @@ test('coach service: cold session hydration, sessionQuery seeding, historical ti
     })
     const stop2 = coach2.startWatcher()
     const sse2 = makeMockHttpRes()
-    coach2.attachSse(null, sse2, 'sess-sq')
+    attachMockCoachSse(coach2, sse2, 'sess-sq')
     await new Promise((r) => setTimeout(r, 25))
     eventsBySession2['sess-sq'].push(...persistedEvents)
     coach2._pollOnce()

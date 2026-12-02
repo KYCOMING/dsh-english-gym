@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../../core/api.js'
-import { copyToClipboard, normalizeEnglish, splitByTerms } from '../../core/text.js'
-import { bounceButton, clamp, useCountUp } from '../../components/motion.js'
-import { ScoreRing } from '../../components/ScoreRing.jsx'
-import { phraseVerdict } from './verdict.js'
+import { api } from '#client/core/api.js'
+import { useCopyFeedback } from '#client/core/clipboard.js'
+import { normalizeEnglish, splitByTerms } from '#client/core/text.js'
+import { bounceButton, clamp, useCountUp } from '#client/components/motion.js'
+import { ScoreRing } from '#client/components/ScoreRing.jsx'
+import { phraseVerdict } from './phraseVerdict.js'
 
 function hasAnalysisContent(data) {
   return Boolean(
@@ -25,8 +26,7 @@ export function PhraseFeedback({
   onRetry,
   onNext,
 }) {
-  const [copied, setCopied] = useState(false)
-  const copyTimerRef = useRef(null)
+  const { copied, copy, reset: resetCopy } = useCopyFeedback(1600)
   const explainAbortRef = useRef(null)
   const initialAnalysis = feedback && feedback.analysis ? feedback.analysis : null
   const [analysis, setAnalysis] = useState(initialAnalysis)
@@ -38,7 +38,7 @@ export function PhraseFeedback({
   const displayScore = useCountUp(feedback ? feedback.score : 0, !!feedback)
 
   useEffect(() => {
-    setCopied(false)
+    resetCopy()
     if (explainAbortRef.current) {
       explainAbortRef.current.abort()
       explainAbortRef.current = null
@@ -49,13 +49,12 @@ export function PhraseFeedback({
     setAnalysisLoading(false)
     setAnalysisError('')
     return () => {
-      clearTimeout(copyTimerRef.current)
       if (explainAbortRef.current) {
         explainAbortRef.current.abort()
         explainAbortRef.current = null
       }
     }
-  }, [feedback])
+  }, [feedback, resetCopy])
 
   // Enter triggers the primary action on the feedback card (retry when missed, next when passed).
   useEffect(() => {
@@ -72,13 +71,8 @@ export function PhraseFeedback({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [feedback, busy, onNext, onRetry])
 
-  const handleCopy = async () => {
-    if (!feedback || !feedback.reference) return
-    const ok = await copyToClipboard(feedback.reference)
-    if (!ok) return
-    setCopied(true)
-    clearTimeout(copyTimerRef.current)
-    copyTimerRef.current = setTimeout(() => setCopied(false), 1600)
+  const handleCopy = () => {
+    if (feedback && feedback.reference) copy(feedback.reference)
   }
 
   const ok = !!feedback.correct

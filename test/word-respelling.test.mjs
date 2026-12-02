@@ -9,8 +9,8 @@ import {
   ipaToRespelling,
   ipaToSyllables,
   RESPELLING_GUIDE,
-} from '../src/shared/respelling.js'
-import { createSettingsService, normalizePhoneticMode, PHONETIC_MODES } from '../src/features/settings/service.js'
+} from '#shared/respelling.js'
+import { createSettingsService, normalizePhoneticMode, PHONETIC_MODES } from '#features/settings/settingsService.js'
 
 test('ipaToRespelling converts representative UK & US words in Pinyin-style accurately', () => {
   const cases = [

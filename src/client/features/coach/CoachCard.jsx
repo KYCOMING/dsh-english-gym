@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { copyToClipboard } from '../../core/text.js'
+import React, { useState } from 'react'
+import { useCopyFeedback } from '#client/core/clipboard.js'
 
 /** Render `**word**` stress markers as bold React elements without raw HTML. */
 export function renderStressedEnglish(text) {
@@ -47,11 +47,8 @@ function scoreTone(score) {
 }
 
 export function CoachCard({ entry, busy, onDelete }) {
-  const [copied, setCopied] = useState(false)
+  const { copied, copy } = useCopyFeedback(1500)
   const [expanded, setExpanded] = useState(false)
-  const timerRef = useRef(null)
-
-  useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const isZh2En = entry.mode === 'zh2en'
   const plainSpoken = stripStress(entry.spokenEn)
@@ -59,13 +56,8 @@ export function CoachCard({ entry, busy, onDelete }) {
   const orig = String(entry.originalText || '')
   const isLongOrig = orig.length > 86
 
-  const handleCopy = async () => {
-    if (!plainSpoken) return
-    const ok = await copyToClipboard(plainSpoken)
-    if (!ok) return
-    setCopied(true)
-    clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setCopied(false), 1500)
+  const handleCopy = () => {
+    if (plainSpoken) copy(plainSpoken)
   }
 
   return (

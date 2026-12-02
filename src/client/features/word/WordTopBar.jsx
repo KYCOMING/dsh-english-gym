@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { MODES } from './srsFormat.js'
-
-const useIsoLayoutEffect = React.useLayoutEffect || useEffect
+import React, { useRef, useState } from 'react'
+import { useIsoLayoutEffect } from '#client/core/hooks.js'
+import { MODES } from './wordSrsFormat.js'
 
 export function WordTopBar({ mode, dueCount, busy, liveStats, learningCount, masteredCount, bankLabel, onSwitchMode }) {
   const [hoverMode, setHoverMode] = useState('')

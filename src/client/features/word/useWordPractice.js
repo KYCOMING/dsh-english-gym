@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../../core/api.js'
-import { store, useShared } from '../../core/store.js'
-import { popElement } from '../../components/motion.js'
-import { shortBankName } from './srsFormat.js'
+import { api } from '#client/core/api.js'
+import { shallowEqual, store, useSharedSelector } from '#client/core/store.js'
+import { popElement } from '#client/components/motion.js'
+import { shortBankName } from './wordSrsFormat.js'
+
+const PHONETIC_NEXT = {
+  ipa: 'both',
+  both: 'respelling',
+  respelling: 'ipa',
+}
 
 const cachedWord = {
   item: null,
@@ -18,7 +24,19 @@ const cachedWord = {
 let lastConsumedWordReqTick = 0
 
 export function useWordPractice({ bankRev = 0 } = {}) {
-  const shared = useShared()
+  const { wordModeRequest, statsWordSrs, statsWordBankName, firstLetterHint, phoneticMode, wordBankRev } =
+    useSharedSelector(
+      (s) => ({
+        wordModeRequest: s.wordModeRequest,
+        statsWordSrs: s.stats && s.stats.wordSrs,
+        statsWordBankName: s.stats && s.stats.wordBank && s.stats.wordBank.name,
+        firstLetterHint: Boolean(s.settings && s.settings.wordFirstLetterHint),
+        phoneticMode: (s.settings && s.settings.phoneticMode) || 'ipa',
+        wordBankRev: s.wordBankRev || 0,
+      }),
+      shallowEqual,
+    )
+  const effectiveBankRev = bankRev || wordBankRev
   const [item, setItem] = useState(() => cachedWord.item)
   const [cells, setCells] = useState(() => cachedWord.cells)
   const [res, setRes] = useState(() => cachedWord.res)
@@ -102,25 +120,25 @@ export function useWordPractice({ bankRev = 0 } = {}) {
   }, [])
 
   useEffect(() => {
-    const req = shared.wordModeRequest
+    const req = wordModeRequest
     if (req && req.tick && req.tick !== lastConsumedWordReqTick) {
       lastConsumedWordReqTick = req.tick
-      cachedWord.bankRev = bankRev
+      cachedWord.bankRev = effectiveBankRev
       const nextMode = req.mode || 'review'
       setMode(nextMode)
       modeRef.current = nextMode
       load(nextMode)
       return
     }
-    if (bankRev !== cachedWord.bankRev) {
-      cachedWord.bankRev = bankRev
+    if (effectiveBankRev !== cachedWord.bankRev) {
+      cachedWord.bankRev = effectiveBankRev
       setItem(null)
       setRes(null)
       load(modeRef.current)
       return
     }
     if (!cachedWord.item) load(modeRef.current)
-  }, [shared.wordModeRequest, bankRev, load])
+  }, [wordModeRequest, effectiveBankRev, load])
 
   const rate = useCallback(
     async (rating) => {
@@ -332,12 +350,20 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     }
   }
 
-  const liveStats = (shared.stats && shared.stats.wordSrs) || srsStats || null
-  const firstLetterHint = Boolean(shared.settings && shared.settings.wordFirstLetterHint)
+  const cyclePhoneticMode = useCallback(() => {
+    const next = PHONETIC_NEXT[phoneticMode] || 'both'
+    store.setSettings({ phoneticMode: next })
+    api('/settings', {
+      method: 'POST',
+      body: JSON.stringify({ phoneticMode: next }),
+    }).catch(() => {})
+  }, [phoneticMode])
+
+  const liveStats = statsWordSrs || srsStats || null
   const dueCount = liveStats ? Number(liveStats.due) || 0 : 0
   const learningCount = liveStats ? Number(liveStats.learning) || 0 : 0
   const masteredCount = liveStats ? Number(liveStats.mastered) || 0 : 0
-  const bankLabel = shortBankName((item && item.bankName) || (shared.stats && shared.stats.wordBank && shared.stats.wordBank.name) || '')
+  const bankLabel = shortBankName((item && item.bankName) || statsWordBankName || '')
 
   return {
     item,
@@ -351,12 +377,14 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     refs,
     liveStats,
     firstLetterHint,
+    phoneticMode,
     dueCount,
     learningCount,
     masteredCount,
     bankLabel,
     load,
     rate,
+    cyclePhoneticMode,
     switchMode,
     submit,
     revealAnswer,

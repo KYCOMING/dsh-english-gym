@@ -1,30 +1,23 @@
-import { useCallback, useEffect, useState } from 'react'
-import { API, api } from '../../core/api.js'
-import { store, useShared } from '../../core/store.js'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { api } from '#client/core/api.js'
+import { useEventSource } from '#client/core/sse.js'
+import { shallowEqual, store, useSharedSelector } from '#client/core/store.js'
 
-function parseSseData(raw) {
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
-
-const WEEKDAY_NAMES = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
-
-export function formatScheduleLabel(weekly) {
-  if (!weekly || !weekly.enabled) return '未订阅'
-  const wd = WEEKDAY_NAMES[weekly.weekday] || '每周'
-  const t = weekly.time ? String(weekly.time).slice(0, 5) : ''
-  const prefix = wd === '每周' ? '每周' : '每' + wd
-  return t ? prefix + ' ' + t : prefix
-}
-
-export function formatDshStatusLabel(dshStatus) {
-  if (dshStatus === 'paused') return '已在 DSH 中暂停'
-  if (dshStatus === 'ended') return 'DSH 任务已结束'
-  if (dshStatus === 'active') return 'DSH 定时任务运行中'
-  return '未开启'
+function applySubscriptionPayload(data) {
+  if (!data || typeof data !== 'object') return
+  store.setWeekly({
+    ...(typeof data.enabled === 'boolean' ? { enabled: data.enabled } : {}),
+    ...(typeof data.generating === 'boolean' ? { generating: data.generating } : {}),
+    ...(data.unread !== undefined ? { unread: Number(data.unread) || 0 } : {}),
+    ...(data.scheduleId !== undefined ? { scheduleId: data.scheduleId || '' } : {}),
+    ...(data.dshStatus !== undefined ? { dshStatus: data.dshStatus || 'off' } : {}),
+    ...(data.weekday !== undefined ? { weekday: data.weekday || null } : {}),
+    ...(data.time !== undefined ? { time: data.time || '' } : {}),
+    ...(data.timeZone !== undefined ? { timeZone: data.timeZone || '' } : {}),
+    ...(data.anchorAt !== undefined ? { anchorAt: data.anchorAt || null } : {}),
+    ...(data.lastDeliveryAt !== undefined ? { lastDeliveryAt: data.lastDeliveryAt || null } : {}),
+    ...(data.latest !== undefined ? { latest: data.latest } : {}),
+  })
 }
 
 /**
@@ -32,115 +25,68 @@ export function formatDshStatusLabel(dshStatus) {
  * enabled or unread weekly reports exist. Mounted once on `EnglishGymPill`.
  */
 export function useWeeklySubscription() {
-  const shared = useShared()
-  const enabled = Boolean(shared.settings && shared.settings.weeklyReport)
-  const hasUnread = Number(shared.weekly && shared.weekly.unread) > 0
+  const { enabled, hasUnread } = useSharedSelector(
+    (s) => ({
+      enabled: Boolean(s.settings && s.settings.weeklyReport),
+      hasUnread: Number(s.weekly && s.weekly.unread) > 0,
+    }),
+    shallowEqual,
+  )
 
-  useEffect(() => {
-    if ((!enabled && !hasUnread) || typeof EventSource !== 'function') {
-      store.setWeekly({ generating: false })
-      return undefined
-    }
-
-    let es = null
-    let retryTimer = null
-    let disposed = false
-    let retryDelay = 2000
-
-    const applyPayload = (data) => {
-      if (!data || typeof data !== 'object') return
-      store.setWeekly({
-        ...(typeof data.enabled === 'boolean' ? { enabled: data.enabled } : {}),
-        ...(typeof data.generating === 'boolean' ? { generating: data.generating } : {}),
-        ...(data.unread !== undefined ? { unread: Number(data.unread) || 0 } : {}),
-        ...(data.scheduleId !== undefined ? { scheduleId: data.scheduleId || '' } : {}),
-        ...(data.dshStatus !== undefined ? { dshStatus: data.dshStatus || 'off' } : {}),
-        ...(data.weekday !== undefined ? { weekday: data.weekday || null } : {}),
-        ...(data.time !== undefined ? { time: data.time || '' } : {}),
-        ...(data.timeZone !== undefined ? { timeZone: data.timeZone || '' } : {}),
-        ...(data.anchorAt !== undefined ? { anchorAt: data.anchorAt || null } : {}),
-        ...(data.lastDeliveryAt !== undefined ? { lastDeliveryAt: data.lastDeliveryAt || null } : {}),
-        ...(data.latest !== undefined ? { latest: data.latest } : {}),
-      })
-    }
-
-    const connect = () => {
-      if (disposed) return
-      es = new EventSource(API + '/weekly/stream')
-
-      es.addEventListener('init', (ev) => {
-        retryDelay = 2000
-        applyPayload(parseSseData(ev.data))
-      })
-
-      es.addEventListener('generating', (ev) => {
-        const data = parseSseData(ev.data)
-        if (!data) return
+  const handlers = useMemo(
+    () => ({
+      init(data) {
+        applySubscriptionPayload(data)
+      },
+      generating(data) {
         store.setWeekly({ generating: Boolean(data.generating) })
-      })
-
-      es.addEventListener('report', (ev) => {
-        retryDelay = 2000
-        const data = parseSseData(ev.data)
-        if (!data) return
+      },
+      report(data) {
         store.setWeekly({
           generating: Boolean(data.generating),
           unread: Number(data.unread) || 0,
           latest: data.latest !== undefined ? data.latest : null,
         })
         store.bumpWeeklyRev()
-      })
-
-      es.addEventListener('read', (ev) => {
-        const data = parseSseData(ev.data)
-        if (!data) return
+      },
+      read(data) {
         store.setWeekly({
           unread: Number(data.unread) || 0,
           ...(data.latest !== undefined ? { latest: data.latest } : {}),
         })
-      })
-
-      es.addEventListener('subscription', (ev) => {
-        applyPayload(parseSseData(ev.data))
-      })
-
-      es.addEventListener('cleared', (ev) => {
-        const data = parseSseData(ev.data)
-        if (!data) return
+      },
+      subscription(data) {
+        applySubscriptionPayload(data)
+      },
+      cleared(data) {
         store.setWeekly({
           unread: Number(data.unread) || 0,
           latest: data.latest !== undefined ? data.latest : null,
         })
         store.bumpWeeklyRev()
-      })
+      },
+    }),
+    [],
+  )
 
-      es.onerror = () => {
-        if (es) {
-          es.close()
-          es = null
-        }
-        if (disposed) return
-        const wait = retryDelay
-        retryDelay = Math.min(15000, retryDelay * 2)
-        retryTimer = setTimeout(connect, wait)
-      }
-    }
-
-    connect()
-
-    return () => {
-      disposed = true
-      if (retryTimer) clearTimeout(retryTimer)
-      if (es) {
-        es.close()
-        es = null
-      }
-    }
-  }, [enabled, hasUnread])
+  useEventSource({
+    url: '/weekly/stream',
+    enabled: enabled || hasUnread,
+    handlers,
+    onDisabled: () => store.setWeekly({ generating: false }),
+  })
 }
 
 export function useWeeklyView({ open, active }) {
-  const shared = useShared()
+  const { weekly, weeklyRev, unread } = useSharedSelector(
+    (s) => ({
+      weekly: s.weekly,
+      weeklyRev: (s.weekly && s.weekly.rev) || 0,
+      unread: (s.weekly && s.weekly.unread) || 0,
+    }),
+    shallowEqual,
+  )
+
   const [reports, setReports] = useState([])
   const [selectedId, setSelectedId] = useState('')
   const [loading, setLoading] = useState(false)
@@ -149,9 +95,6 @@ export function useWeeklyView({ open, active }) {
   const [subBusy, setSubBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-
-  const weeklyRev = (shared.weekly && shared.weekly.rev) || 0
-  const unread = (shared.weekly && shared.weekly.unread) || 0
 
   const load = useCallback(async () => {
     setLoading((prev) => (reports.length ? prev : true))
@@ -272,7 +215,7 @@ export function useWeeklyView({ open, active }) {
 
   const toggleSubscription = async () => {
     if (subBusy) return
-    const currentlyEnabled = Boolean(shared.weekly && shared.weekly.enabled)
+    const currentlyEnabled = Boolean(weekly && weekly.enabled)
     setSubBusy(true)
     setError('')
     setNotice('')
@@ -288,7 +231,7 @@ export function useWeeklyView({ open, active }) {
   }
 
   return {
-    weekly: shared.weekly,
+    weekly,
     reports,
     selected,
     selectedId: (selected && selected.id) || '',

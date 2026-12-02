@@ -13,7 +13,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { isCleanPhonetic, normalizePhonetic } from '../src/shared/text.js'
+import { isCleanPhonetic, normalizePhonetic } from '#features/word/wordText.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA_DIR = path.join(ROOT, 'src/features/word/data')

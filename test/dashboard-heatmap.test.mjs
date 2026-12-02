@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildContributionGrid, getPageItems, levelOf } from '../src/client/features/dashboard/heatmap.js'
+import { buildContributionGrid, getPageItems, levelOf } from '#client/features/dashboard/dashboardHeatmap.js'
 
 test('buildContributionGrid builds 53-week last-year heatmap ending on today', () => {
   const activityMap = {

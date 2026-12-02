@@ -5,11 +5,11 @@ import { Readable } from 'node:stream'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { explainPhraseTranslation, normalizePhraseAnalysis } from '../src/features/phrase/explain.js'
-import { gradeAnswer } from '../src/features/phrase/grade.js'
-import { createPhraseService } from '../src/features/phrase/service.js'
-import { createEnglishGym } from '../src/host/plugin.js'
-import { loadState } from '../src/core/store.js'
+import { explainPhraseTranslation, normalizePhraseAnalysis } from '#features/phrase/phraseExplain.js'
+import { gradeAnswer } from '#features/phrase/phraseGrade.js'
+import { createPhraseService } from '#features/phrase/phraseService.js'
+import { createEnglishGym } from '#host/plugin.js'
+import { loadState } from '#core/store.js'
 
 function createMockReq(method, url, body) {
   const payload = body === undefined ? '' : typeof body === 'string' ? body : JSON.stringify(body)

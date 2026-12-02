@@ -1,118 +1,86 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { API, api } from '../../core/api.js'
-import { store, useShared } from '../../core/store.js'
-
-function parseSseData(raw) {
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { api } from '#client/core/api.js'
+import { useEventSource } from '#client/core/sse.js'
+import { shallowEqual, store, useSharedSelector } from '#client/core/store.js'
 
 /**
  * Subscribe to the live coach SSE stream while `settings.liveCoach` is enabled.
  * Mounted once on `EnglishGymPill` so the composer pill stays live with zero polling.
  */
 export function useCoachSubscription() {
-  const shared = useShared()
-  const enabled = Boolean(shared.settings && shared.settings.liveCoach)
-  const sessionId = shared.sessionId || ''
+  const { enabled, sessionId } = useSharedSelector(
+    (s) => ({
+      enabled: Boolean(s.settings && s.settings.liveCoach),
+      sessionId: s.sessionId || '',
+    }),
+    shallowEqual,
+  )
 
-  useEffect(() => {
-    if (!enabled || typeof EventSource !== 'function') {
-      store.setCoach({ analyzing: false })
-      return undefined
-    }
+  const url = useMemo(() => {
+    const query = sessionId ? '?sessionId=' + encodeURIComponent(sessionId) : ''
+    return '/coach/stream' + query
+  }, [sessionId])
 
-    let es = null
-    let retryTimer = null
-    let disposed = false
-    let retryDelay = 2000
-
-    const connect = () => {
-      if (disposed) return
-      const query = sessionId ? '?sessionId=' + encodeURIComponent(sessionId) : ''
-      es = new EventSource(API + '/coach/stream' + query)
-
-      es.addEventListener('init', (ev) => {
-        retryDelay = 2000
-        const data = parseSseData(ev.data)
-        if (!data) return
+  const handlers = useMemo(
+    () => ({
+      init(data) {
         store.setCoach({
           analyzing: Boolean(data.analyzing),
           unread: Number(data.unread) || 0,
           latest: data.latest !== undefined ? data.latest : null,
         })
-      })
-
-      es.addEventListener('analyzing', (ev) => {
-        const data = parseSseData(ev.data)
-        if (!data) return
+      },
+      analyzing(data) {
         store.setCoach({ analyzing: Boolean(data.analyzing) })
-      })
-
-      es.addEventListener('entry', (ev) => {
-        retryDelay = 2000
-        const data = parseSseData(ev.data)
-        if (!data) return
+      },
+      entry(data) {
         store.setCoach({
           analyzing: false,
           unread: Number(data.unread) || 0,
           latest: data.latest || data.entry || null,
         })
         store.bumpCoachRev()
-      })
-
-      es.addEventListener('read', (ev) => {
-        const data = parseSseData(ev.data)
-        if (!data) return
+      },
+      read(data) {
         store.setCoach({
           unread: Number(data.unread) || 0,
           ...(data.latest !== undefined ? { latest: data.latest } : {}),
         })
-      })
-
-      es.addEventListener('cleared', (ev) => {
-        const data = parseSseData(ev.data)
-        if (!data) return
+      },
+      cleared(data) {
         store.setCoach({
           unread: Number(data.unread) || 0,
           latest: data.latest !== undefined ? data.latest : null,
         })
         store.bumpCoachRev()
-      })
+      },
+    }),
+    [],
+  )
 
-      es.onerror = () => {
-        if (es) {
-          es.close()
-          es = null
-        }
-        if (disposed) return
-        const wait = retryDelay
-        retryDelay = Math.min(15000, retryDelay * 2)
-        retryTimer = setTimeout(connect, wait)
-      }
-    }
-
-    connect()
-
-    return () => {
-      disposed = true
-      if (retryTimer) clearTimeout(retryTimer)
-      if (es) {
-        es.close()
-        es = null
-      }
-    }
-  }, [enabled, sessionId])
+  useEventSource({
+    url,
+    enabled,
+    handlers,
+    onDisabled: () => store.setCoach({ analyzing: false }),
+  })
 }
 
 /**
  * Manage the coach timeline view inside the floating board's `口语` tab.
  */
 export function useCoachFeed({ open, active, sessionId }) {
-  const shared = useShared()
+  const { coachRev, unread, analyzing, enabled, liveCoachMode } = useSharedSelector(
+    (s) => ({
+      coachRev: (s.coach && s.coach.rev) || 0,
+      unread: (s.coach && s.coach.unread) || 0,
+      analyzing: Boolean(s.coach && s.coach.analyzing),
+      enabled: Boolean(s.settings && s.settings.liveCoach),
+      liveCoachMode: (s.settings && s.settings.liveCoachMode) || 'both',
+    }),
+    shallowEqual,
+  )
+
   const [scope, setScope] = useState(() => (sessionId ? 'session' : 'all'))
   const [modeFilter, setModeFilter] = useState('all')
   const [entries, setEntries] = useState([])
@@ -129,10 +97,6 @@ export function useCoachFeed({ open, active, sessionId }) {
   }, [sessionId])
 
   const effectiveScope = scope === 'session' && sessionId ? 'session' : 'all'
-  const coachRev = (shared.coach && shared.coach.rev) || 0
-  const unread = (shared.coach && shared.coach.unread) || 0
-  const enabled = Boolean(shared.settings && shared.settings.liveCoach)
-  const liveCoachMode = (shared.settings && shared.settings.liveCoachMode) || 'both'
 
   const load = useCallback(async () => {
     setLoading((prev) => (entries.length ? prev : true))
@@ -279,7 +243,7 @@ export function useCoachFeed({ open, active, sessionId }) {
     error,
     enabled,
     liveCoachMode,
-    analyzing: Boolean(shared.coach && shared.coach.analyzing),
+    analyzing,
     hasSession: Boolean(sessionId),
     toggleEnabled,
     setCoachMode,

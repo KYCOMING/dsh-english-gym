@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { createSettingsService, normalizeReportLevel, REPORT_LEVELS } from '../src/features/settings/service.js'
-import { createReportService } from '../src/features/report/service.js'
-import { dayKey, loadReport } from '../src/core/store.js'
+import { createSettingsService, normalizeReportLevel, REPORT_LEVELS } from '#features/settings/settingsService.js'
+import { createReportService } from '#features/report/reportService.js'
+import { dayKey } from '#core/store.js'
+import { loadReport } from '#features/report/reportRepo.js'
 
 test('normalizeReportLevel normalizes case, rejects invalid levels, and respects fallback', () => {
   assert.equal(normalizeReportLevel('c1'), 'C1')

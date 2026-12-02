@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { gradeAnswer } from '../src/features/phrase/grade.js'
-import { createPhraseService } from '../src/features/phrase/service.js'
-import { createSettingsService } from '../src/features/settings/service.js'
-import { loadState } from '../src/core/store.js'
+import { gradeAnswer } from '#features/phrase/phraseGrade.js'
+import { createPhraseService } from '#features/phrase/phraseService.js'
+import { createSettingsService } from '#features/settings/settingsService.js'
+import { loadState } from '#core/store.js'
 
 test('gradeAnswer short-circuits blank input without invoking LLM', async () => {
   let llmCalls = 0

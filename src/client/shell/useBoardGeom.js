@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { clamp } from '../components/motion.js'
+import { clamp } from '#client/components/motion.js'
 import { EDGE_PAD, fitGeom, GEOM_KEY, loadGeom, MIN_TOP, pillAnchorGeom } from './geom.js'
 
 export function useBoardGeom(open) {

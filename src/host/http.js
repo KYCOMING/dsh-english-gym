@@ -1,4 +1,4 @@
-/** Minimal Node request/response helpers for the widget's JSON API. */
+/** Minimal Node request/response helpers for the widget's JSON & SSE API. */
 
 export function readBody(req) {
   return new Promise((resolve) => {
@@ -29,6 +29,14 @@ export function sendJson(res, status, obj) {
   res.setHeader('content-type', 'application/json; charset=utf-8')
   res.setHeader('cache-control', 'no-store')
   res.end(body)
+}
+
+export function sendServiceResult(res, result, extraOnSuccess = null) {
+  if (!result || !result.ok) {
+    return sendJson(res, (result && result.status) || 400, (result && result.body) || { error: 'request failed' })
+  }
+  const extra = typeof extraOnSuccess === 'function' ? extraOnSuccess() : extraOnSuccess
+  return sendJson(res, 200, extra ? { ...result.body, ...extra } : result.body)
 }
 
 export function startSse(res) {

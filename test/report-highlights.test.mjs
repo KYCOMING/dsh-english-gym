@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { MAX_REPORT_HIGHLIGHTS, normalizeReportHighlights } from '../src/features/report/highlights.js'
-import { FALLBACK_REPORT } from '../src/features/report/fallback.js'
-import { segmentReportParagraphs } from '../src/client/features/report/highlight.js'
-import { formatPos } from '../src/client/core/text.js'
+import { MAX_REPORT_HIGHLIGHTS, normalizeReportHighlights } from '#features/report/reportHighlights.js'
+import { FALLBACK_REPORT } from '#features/report/reportFallback.js'
+import { segmentReportParagraphs } from '#client/features/report/reportHighlight.js'
+import { formatPos } from '#client/core/text.js'
 
 test('normalizeReportHighlights validates existence, filters stop words, deduplicates, and enforces cap', () => {
   const body =

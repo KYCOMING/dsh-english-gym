@@ -3,17 +3,18 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { completeText, selectSupportedEffort } from '../src/core/llm.js'
-import { generateReport } from '../src/features/report/generate.js'
+import { completeText, selectSupportedEffort } from '#core/llm.js'
+import { generateReport } from '#features/report/reportGenerate.js'
 import {
   createSettingsService,
   normalizeReasoningEffort,
   REASONING_EFFORTS,
-} from '../src/features/settings/service.js'
-import { createReportService } from '../src/features/report/service.js'
-import { createPhraseService } from '../src/features/phrase/service.js'
-import { dayKey, saveReport } from '../src/core/store.js'
-import { REPORT_SCHEMA } from '../src/features/report/structure.js'
+} from '#features/settings/settingsService.js'
+import { createReportService } from '#features/report/reportService.js'
+import { createPhraseService } from '#features/phrase/phraseService.js'
+import { dayKey } from '#core/store.js'
+import { saveReport } from '#features/report/reportRepo.js'
+import { REPORT_SCHEMA } from '#features/report/reportStructure.js'
 
 test('normalizeReasoningEffort and createSettingsService manage reasoningEffort cleanly', () => {
   assert.equal(normalizeReasoningEffort('HIGH'), 'high')

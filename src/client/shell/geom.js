@@ -1,4 +1,4 @@
-import { clamp } from '../components/motion.js'
+import { clamp } from '#client/components/motion.js'
 
 export const GEOM_KEY = 'eg-board-geom-v3'
 export const MIN_TOP = 44

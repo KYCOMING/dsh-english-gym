@@ -1,55 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../../core/api.js'
-import { store, useShared } from '../../core/store.js'
+import {
+  FSRS_RETENTIONS,
+  LIVE_COACH_MODES,
+  PHONETIC_MODES,
+  REASONING_EFFORTS,
+  REPORT_LEVELS,
+} from '#shared/constants.js'
+import { api } from '#client/core/api.js'
+import { shallowEqual, store, useSharedSelector } from '#client/core/store.js'
+import { useSettingsWordBanks } from './useSettingsWordBanks.js'
 
 let cachedSettings = null
-let cachedBanks = null
 
-export const FALLBACK_LEVELS = [
-  { id: 'A1', label: 'A1', desc: '入门', detail: '约小学至初中水平 · 简短句式与日常基础词汇，适合零基础起步' },
-  { id: 'A2', label: 'A2', desc: '基础', detail: '约初中至高中入门 · 常见生活话题与直白表达，轻松建立阅读语感' },
-  { id: 'B1', label: 'B1', desc: '进阶', detail: '约高考 / 大学四级（CET-4）· 清晰自然的实用表达，日常与职场阅读主力' },
-  { id: 'B2', label: 'B2', desc: '熟练', detail: '约大学六级（CET-6）/ 雅思 6.0–6.5 · 句式更丰富，流畅阅读技术博客与行业资讯' },
-  { id: 'C1', label: 'C1', desc: '高级', detail: '约雅思 7.0–7.5 / 托福 95+ · 地道外刊文风，含精准词汇与复杂长难句' },
-  { id: 'C2', label: 'C2', desc: '精通', detail: '约雅思 8.0+ / 母语外刊水准 · 细腻修辞、高阶词汇与深度评论风格' },
-]
-
-export const FALLBACK_RETENTIONS = [
-  { id: 0.85, label: '85%', desc: '轻松', detail: '复习间隔更长、每日复习负担最轻，适合长期泛背积累' },
-  { id: 0.9, label: '90%', desc: '均衡', detail: 'FSRS 官方推荐默认值，在记忆牢固度与复习量之间取得最佳平衡' },
-  { id: 0.93, label: '93%', desc: '强化', detail: '复习频率适度提高、遗忘率更低，适合四六级 / 雅思 / 托福备考' },
-  { id: 0.95, label: '95%', desc: '极致', detail: '高频巩固以维持极高记住率，适合考前冲刺（每日复习量明显增加）' },
-]
-
-export const FALLBACK_REASONING_EFFORTS = [
-  { id: 'off', label: '关闭', desc: '极速', detail: '关闭思考过程，生成文章、出题与讲解响应最快（推荐）' },
-  { id: 'low', label: '低', desc: '轻量', detail: '少量思考，在保持较快响应的同时略微提升表达准确度' },
-  { id: 'medium', label: '中', desc: '均衡', detail: '适度思考，兼顾响应速度与句式、译文及讲解质量' },
-  { id: 'high', label: '高', desc: '深度', detail: '深度思考，表达更细腻严谨，但等待时间会明显变长' },
-  { id: 'auto', label: '跟随', desc: '默认', detail: '不覆盖思考强度，跟随 DSH 当前默认模型的思考设置' },
-]
-
-export const FALLBACK_PHONETIC_MODES = [
-  { id: 'ipa', label: '国际音标', desc: '经典', detail: '仅展示英 / 美国际音标（IPA），保持简洁紧凑' },
-  { id: 'both', label: '双显', desc: '音标 + 拼读', detail: '同时展示国际音标与通俗拼读（英美读法相同时自动合并），无声认读并逐步熟悉音标' },
-  { id: 'respelling', label: '通俗拼读', desc: '零门槛', detail: '按汉语拼音习惯分音节与大写重音标示读法（如 e-KA-me-deit），不懂音标也能直接读准' },
-]
-
-export const FALLBACK_LIVE_COACH_MODES = [
-  { id: 'both', label: '双语自动', desc: '推荐', detail: '发中文自动示范地道口语英文，发英文实时评分、改写并附中文回译核对' },
-  { id: 'zh2en', label: '仅中译英', desc: '中文示范', detail: '仅在发送中文工作指令时，后台给出地道英文口语表达' },
-  { id: 'en2zh', label: '仅英译中', desc: '英文评分', detail: '仅在发送英文指令（含语音输入）时，后台评分、改写并回译中文核对' },
-]
-
-export function shortBankName(name) {
-  return String(name || '').replace(/^内置\s*·\s*/, '')
+function mergeOptionMeta(serverList, metaList) {
+  const source = Array.isArray(serverList) && serverList.length ? serverList : metaList
+  return source.map((item) => {
+    const fb = metaList.find((m) => m.id === item.id)
+    return item.detail || !fb ? item : { ...item, detail: fb.detail }
+  })
 }
 
 export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange, onWordBankChange }) {
-  const shared = useShared()
+  const { sharedSettings, weekly } = useSharedSelector(
+    (s) => ({
+      sharedSettings: s.settings,
+      weekly: s.weekly,
+    }),
+    shallowEqual,
+  )
   const [data, setData] = useState(() => cachedSettings)
-  const [bankData, setBankData] = useState(() => cachedBanks)
-  const [bankNotice, setBankNotice] = useState('')
   const [weeklyBusy, setWeeklyBusy] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(() => !cachedSettings)
@@ -59,9 +38,20 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
   const customTopicsRef = useRef(
     (cachedSettings && cachedSettings.settings && cachedSettings.settings.customTopics) || [],
   )
-  const bankQueueRef = useRef(Promise.resolve())
-  const bankSeqRef = useRef(0)
-  const lastConfirmedBanksRef = useRef(cachedBanks)
+
+  const {
+    syncBanks,
+    banks,
+    activeBankId,
+    builtinBanks,
+    customBanks,
+    activeBankObj,
+    bankNotice,
+    setBankNotice,
+    chooseBank,
+    removeBank,
+    handleBankImported,
+  } = useSettingsWordBanks({ setError, onWordBankChange })
 
   const load = useCallback(async () => {
     if (!cachedSettings) setLoading(true)
@@ -76,11 +66,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
       customTopicsRef.current = (settingsRes && settingsRes.settings && settingsRes.settings.customTopics) || []
       setData(settingsRes)
       store.setSettings(settingsRes.settings)
-      if (banksRes && Array.isArray(banksRes.banks)) {
-        cachedBanks = banksRes
-        lastConfirmedBanksRef.current = banksRes
-        setBankData(banksRes)
-      }
+      syncBanks(banksRes)
       if (weeklyRes && typeof weeklyRes === 'object') {
         store.setWeekly(weeklyRes)
       }
@@ -90,7 +76,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [syncBanks])
 
   useEffect(() => {
     load()
@@ -110,7 +96,20 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
 
       // Optimistically apply scalar and customTopics removals immediately so controls never flash disabled.
       const scalarPatch = {}
-      for (const key of ['confetti', 'sessionLink', 'bankLink', 'bankRetries', 'reportLevel', 'topicId', 'fsrsRetention', 'reasoningEffort', 'phoneticMode', 'liveCoach', 'liveCoachMode', 'wordFirstLetterHint']) {
+      for (const key of [
+        'confetti',
+        'sessionLink',
+        'bankLink',
+        'bankRetries',
+        'reportLevel',
+        'topicId',
+        'fsrsRetention',
+        'reasoningEffort',
+        'phoneticMode',
+        'liveCoach',
+        'liveCoachMode',
+        'wordFirstLetterHint',
+      ]) {
         if (optimisticPatch && optimisticPatch[key] !== undefined) scalarPatch[key] = optimisticPatch[key]
       }
       const hasOptimisticTopics = Boolean(optimisticPatch && Array.isArray(optimisticPatch.customTopics))
@@ -179,47 +178,20 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     [onTopicChange, onPhraseConfigChange, onReportConfigChange],
   )
 
-  const settings = data ? data.settings : shared.settings
+  const settings = data ? data.settings : sharedSettings
   const directions = data ? data.directions : []
-  const levels = (data && Array.isArray(data.levels) && data.levels.length ? data.levels : FALLBACK_LEVELS).map((item) => {
-    const fb = FALLBACK_LEVELS.find((f) => f.id === item.id)
-    return item.detail || !fb ? item : { ...item, detail: fb.detail }
-  })
-  const retentions = (data && Array.isArray(data.retentions) && data.retentions.length ? data.retentions : FALLBACK_RETENTIONS).map((item) => {
-    const fb = FALLBACK_RETENTIONS.find((f) => f.id === item.id)
-    return item.detail || !fb ? item : { ...item, detail: fb.detail }
-  })
-  const reasoningEfforts = (
-    data && Array.isArray(data.reasoningEfforts) && data.reasoningEfforts.length
-      ? data.reasoningEfforts
-      : FALLBACK_REASONING_EFFORTS
-  ).map((item) => {
-    const fb = FALLBACK_REASONING_EFFORTS.find((f) => f.id === item.id)
-    return item.detail || !fb ? item : { ...item, detail: fb.detail }
-  })
-  const phoneticModes = (
-    data && Array.isArray(data.phoneticModes) && data.phoneticModes.length
-      ? data.phoneticModes
-      : FALLBACK_PHONETIC_MODES
-  ).map((item) => {
-    const fb = FALLBACK_PHONETIC_MODES.find((f) => f.id === item.id)
-    return item.detail || !fb ? item : { ...item, detail: fb.detail }
-  })
-  const liveCoachModes = (
-    data && Array.isArray(data.liveCoachModes) && data.liveCoachModes.length
-      ? data.liveCoachModes
-      : FALLBACK_LIVE_COACH_MODES
-  ).map((item) => {
-    const fb = FALLBACK_LIVE_COACH_MODES.find((f) => f.id === item.id)
-    return item.detail || !fb ? item : { ...item, detail: fb.detail }
-  })
+  const levels = mergeOptionMeta(data && data.levels, REPORT_LEVELS)
+  const retentions = mergeOptionMeta(data && data.retentions, FSRS_RETENTIONS)
+  const reasoningEfforts = mergeOptionMeta(data && data.reasoningEfforts, REASONING_EFFORTS)
+  const phoneticModes = mergeOptionMeta(data && data.phoneticModes, PHONETIC_MODES)
+  const liveCoachModes = mergeOptionMeta(data && data.liveCoachModes, LIVE_COACH_MODES)
   const customTopics = settings.customTopics || []
   const activeId = settings.topicId
   const activeLevel = settings.reportLevel || 'B1'
   const activeRetention = Number.isFinite(Number(settings.fsrsRetention)) ? Number(settings.fsrsRetention) : 0.9
   const activeReasoningEffort = settings.reasoningEffort || 'off'
-  const activePhoneticMode = (shared.settings && shared.settings.phoneticMode) || settings.phoneticMode || 'ipa'
-  const activeLiveCoachMode = (shared.settings && shared.settings.liveCoachMode) || settings.liveCoachMode || 'both'
+  const activePhoneticMode = (sharedSettings && sharedSettings.phoneticMode) || settings.phoneticMode || 'ipa'
+  const activeLiveCoachMode = (sharedSettings && sharedSettings.liveCoachMode) || settings.liveCoachMode || 'both'
 
   const chooseDirection = (id) => {
     if (id === activeId) return
@@ -253,7 +225,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
 
   const toggleWeeklyReport = async () => {
     if (weeklyBusy) return
-    const nextEnabled = !Boolean(shared.weekly && shared.weekly.enabled)
+    const nextEnabled = !Boolean(weekly && weekly.enabled)
     setWeeklyBusy(true)
     setError('')
     try {
@@ -308,85 +280,6 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     save({ bankRetries: next }, false)
   }
 
-  const banks = bankData && Array.isArray(bankData.banks) ? bankData.banks : []
-  const activeBankId = (bankData && bankData.active) || 'builtin'
-  const builtinBanks = banks.filter((b) => b.builtin !== false)
-  const customBanks = banks.filter((b) => b.builtin === false)
-  const activeBankObj = banks.find((b) => b.id === activeBankId)
-
-  const chooseBank = (id) => {
-    if (!id || id === activeBankId) return undefined
-    const seq = ++bankSeqRef.current
-    setError('')
-    setBankNotice('')
-    setBankData((cur) => {
-      if (!cur) return cur
-      const next = { ...cur, active: id }
-      cachedBanks = next
-      return next
-    })
-    const task = bankQueueRef.current.then(async () => {
-      try {
-        const res = await api('/wordbanks/active', { method: 'POST', body: JSON.stringify({ id }) })
-        const base = lastConfirmedBanksRef.current || cachedBanks
-        if (base) {
-          lastConfirmedBanksRef.current = { ...base, active: (res && res.active) || id }
-        }
-        if (seq === bankSeqRef.current) {
-          if (lastConfirmedBanksRef.current) {
-            cachedBanks = lastConfirmedBanksRef.current
-            setBankData(lastConfirmedBanksRef.current)
-          }
-          if (res.summary) store.setStats(res.summary)
-          if (typeof onWordBankChange === 'function') onWordBankChange()
-        }
-      } catch (e) {
-        if (seq === bankSeqRef.current) {
-          const rollback = lastConfirmedBanksRef.current
-          if (rollback) {
-            cachedBanks = rollback
-            setBankData(rollback)
-          }
-          setError(e.message || '切换词库失败')
-        }
-      }
-    })
-    bankQueueRef.current = task.catch(() => {})
-    return task
-  }
-
-  const removeBank = async (id) => {
-    const wasActive = id === activeBankId
-    setError('')
-    setBankNotice('')
-    try {
-      const res = await api('/wordbanks/delete', { method: 'POST', body: JSON.stringify({ id }) })
-      const next = { active: res.active, banks: Array.isArray(res.banks) ? res.banks : banks.filter((b) => b.id !== id) }
-      cachedBanks = next
-      lastConfirmedBanksRef.current = next
-      setBankData(next)
-      if (res.summary) store.setStats(res.summary)
-      if (wasActive && typeof onWordBankChange === 'function') onWordBankChange()
-    } catch (e) {
-      setError(e.message || '删除词库失败')
-    }
-  }
-
-  const handleBankImported = async (res) => {
-    setBankNotice('已导入「' + res.bank.name + '」' + res.bank.count + ' 条')
-    try {
-      const banksRes = await api('/wordbanks')
-      if (banksRes && Array.isArray(banksRes.banks)) {
-        cachedBanks = banksRes
-        lastConfirmedBanksRef.current = banksRes
-        setBankData(banksRes)
-      }
-    } catch {
-      /* ignore */
-    }
-    if (typeof onWordBankChange === 'function') onWordBankChange()
-  }
-
   return {
     data,
     loading,
@@ -413,7 +306,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
     activeBankObj,
     bankNotice,
     setBankNotice,
-    weekly: shared.weekly,
+    weekly,
     weeklyBusy,
     toggleWeeklyReport,
     save,

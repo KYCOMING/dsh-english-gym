@@ -6,14 +6,14 @@ import {
   normalizeCore,
   normalizeReportParagraphs,
   REPORT_SCHEMA,
-} from '../src/features/report/structure.js'
-import { FALLBACK_REPORT } from '../src/features/report/fallback.js'
+} from '#features/report/reportStructure.js'
+import { FALLBACK_REPORT } from '#features/report/reportFallback.js'
 import {
   annotateSentenceSegments,
   groupSegmentsBySentence,
   segmentReportParagraphs,
-} from '../src/client/features/report/highlight.js'
-import { generateReport } from '../src/features/report/generate.js'
+} from '#client/features/report/reportHighlight.js'
+import { generateReport } from '#features/report/reportGenerate.js'
 
 test('normalizeReportParagraphs keeps sentences, blanks bad translations, drops empty paragraphs', () => {
   const result = normalizeReportParagraphs([

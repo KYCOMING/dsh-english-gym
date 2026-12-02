@@ -1,0 +1,578 @@
+import crypto from 'node:crypto'
+import { dayKey } from '#core/date.js'
+import { getLiveSessionEvents, hasSessionQuery, listLiveSessionIds, readPersistedSessionEvents } from '#core/session.js'
+import { analyzeInstruction } from './coachAnalyze.js'
+import { evaluateInstruction, extractUserMessageText } from './coachFilter.js'
+import {
+  clearCoachEntries,
+  countUnreadCoachEntries,
+  deleteCoachEntry,
+  getLatestCoachEntry,
+  hasCoachDedupKey,
+  insertCoachEntry,
+  listCoachEntries,
+  markCoachEntriesRead,
+} from './coachRepo.js'
+
+const MAX_QUEUE_SIZE = 3
+const RECENT_DEDUP_MS = 15_000
+const FALLBACK_POLL_MS = 2_500
+
+function hashText(text) {
+  return crypto.createHash('sha256').update(String(text || '')).digest('hex').slice(0, 16)
+}
+
+function eventIdentifier(event, fallbackIndex) {
+  if (event && event.seq !== undefined && event.seq !== null) return `seq:${event.seq}`
+  if (event && typeof event.id === 'string' && event.id) return `id:${event.id}`
+  if (fallbackIndex !== undefined && fallbackIndex !== null) return `idx:${fallbackIndex}`
+  return `ts:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`
+}
+
+function extractEventTimestampMs(event) {
+  if (!event || typeof event !== 'object') return null
+  const candidates = [
+    event.timestamp,
+    event.ts,
+    event.createdAt,
+    event.at,
+    event.data && event.data.timestamp,
+    event.data && event.data.createdAt,
+  ]
+  for (const val of candidates) {
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      if (val >= 1e12) return val
+      if (val > 1e9) return val * 1000
+    } else if (typeof val === 'string' && val.trim()) {
+      const parsed = Date.parse(val)
+      if (Number.isFinite(parsed)) return parsed
+    }
+  }
+  return null
+}
+
+function resolveSessionArg(arg1, arg2) {
+  if (arg2 && typeof arg2 === 'object') {
+    const sid = (arg1 && (arg1.id || arg1.sessionId)) || arg2.sessionId || ''
+    return { sessionId: String(sid || ''), event: arg2 }
+  }
+  if (arg1 && typeof arg1 === 'object' && arg1.event && typeof arg1.event === 'object') {
+    const sid = (arg1.session && (arg1.session.id || arg1.session.sessionId)) || arg1.sessionId || arg1.event.sessionId || ''
+    return { sessionId: String(sid || ''), event: arg1.event }
+  }
+  if (arg1 && typeof arg1 === 'object' && arg1.type) {
+    return { sessionId: String(arg1.sessionId || ''), event: arg1 }
+  }
+  return { sessionId: '', event: null }
+}
+
+/**
+ * Live spoken-instruction coach domain service:
+ * - Zero retroactive history analysis (uses per-session watermarks)
+ * - Dual event capture: primary `ctx.on('session/event')` + fallback active-session poll
+ * - Serial bounded LLM queue (`concurrency = 1`, `maxQueue = 3`)
+ * - Pure event emitter (`subscribe(fn)`) decoupled from HTTP/SSE transport
+ */
+export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSession }) {
+  const watermarks = new Map() // sessionId -> { count: number, seenKeys: Set<string> }
+  const seedingSessions = new Set() // sessionIds currently awaiting cold sessionQuery seeding
+  const persistedChecked = new Set() // sessionIds already seeded from sessionQuery
+  const recentHashes = new Map() // `${sessionId}\0${hash}` -> ts
+  const activeSessions = new Map() // sessionId -> refCount of connected observers
+  const listeners = new Set() // (eventName, payload) => void
+  const queue = []
+
+  let trackedClients = 0
+  let running = false
+  let activeAbort = null
+  let activePreview = null
+  let closed = false
+  let watcherDisposer = null
+  let nativeEventsSeen = false
+  let pollTimer = null
+  let watchFloorMs = Date.now()
+
+  function emit(eventName, payload) {
+    for (const fn of Array.from(listeners)) {
+      try {
+        fn(eventName, payload)
+      } catch {
+        /* listener errors must not break coach queue */
+      }
+    }
+  }
+
+  function subscribe(listener) {
+    if (typeof listener !== 'function') return () => {}
+    listeners.add(listener)
+    return () => listeners.delete(listener)
+  }
+
+  function isHistoricalEvent(event) {
+    const ts = extractEventTimestampMs(event)
+    return Number.isFinite(ts) && ts < watchFloorMs - 2_000
+  }
+
+  function readSettings() {
+    try {
+      const s = typeof getSettings === 'function' ? getSettings() : null
+      return {
+        liveCoach: Boolean(s && s.liveCoach === true),
+        liveCoachMode: (s && s.liveCoachMode) || 'both',
+      }
+    } catch {
+      return { liveCoach: false, liveCoachMode: 'both' }
+    }
+  }
+
+  function ensureWatermark(sessionId) {
+    let wm = watermarks.get(sessionId)
+    if (!wm) {
+      wm = { count: 0, seenKeys: new Set() }
+      watermarks.set(sessionId, wm)
+    }
+    return wm
+  }
+
+  function seedSessionWatermark(sessionId, forceReset = false) {
+    const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+    if (!sid) return false
+    if (!forceReset && watermarks.has(sid)) return true
+    const events = getLiveSessionEvents(ctx, sid)
+    if (!events) {
+      // Cold/unloaded session: do NOT create a zero-count watermark, otherwise
+      // hydrating history later would look like newly arrived live messages.
+      if (forceReset) watermarks.delete(sid)
+      return false
+    }
+    const wm = { count: events.length, seenKeys: new Set() }
+    for (let i = 0; i < events.length; i += 1) {
+      wm.seenKeys.add(eventIdentifier(events[i], i))
+    }
+    watermarks.set(sid, wm)
+    return true
+  }
+
+  function seedFromSessionQuery(sessionId) {
+    const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+    if (!sid || closed || persistedChecked.has(sid) || seedingSessions.has(sid)) return
+    if (!hasSessionQuery(ctx)) return
+
+    seedingSessions.add(sid)
+    readPersistedSessionEvents(ctx, sid)
+      .then((events) => {
+        if (closed || !events || events.length === 0) return
+        const prev = watermarks.get(sid)
+        const wm = prev || { count: 0, seenKeys: new Set() }
+        wm.count = Math.max(wm.count, events.length)
+        for (let i = 0; i < events.length; i += 1) {
+          wm.seenKeys.add(eventIdentifier(events[i], i))
+        }
+        watermarks.set(sid, wm)
+      })
+      .catch(() => {
+        /* ignore unavailable sessionQuery */
+      })
+      .finally(() => {
+        seedingSessions.delete(sid)
+        persistedChecked.add(sid)
+      })
+  }
+
+  function seedAllKnownSessions(forceReset = false) {
+    for (const sid of activeSessions.keys()) {
+      seedSessionWatermark(sid, forceReset)
+    }
+    for (const sid of listLiveSessionIds(ctx)) {
+      seedSessionWatermark(sid, forceReset)
+    }
+  }
+
+  function stopPollTimer() {
+    if (pollTimer) {
+      clearInterval(pollTimer)
+      pollTimer = null
+    }
+  }
+
+  function pollOnce() {
+    if (closed || nativeEventsSeen) {
+      stopPollTimer()
+      return
+    }
+    const settings = readSettings()
+    if (!settings.liveCoach) return
+    for (const sid of activeSessions.keys()) {
+      if (seedingSessions.has(sid)) continue
+      if (!watermarks.has(sid)) {
+        seedSessionWatermark(sid, true)
+        continue
+      }
+      const events = getLiveSessionEvents(ctx, sid)
+      if (!events) continue
+      const wm = ensureWatermark(sid)
+      if (events.length < wm.count) {
+        seedSessionWatermark(sid, true)
+        continue
+      }
+      if (wm.count === 0 && events.length > 1) {
+        let userMsgCount = 0
+        for (let i = 0; i < events.length; i += 1) {
+          if (events[i] && events[i].type === 'user/message') userMsgCount += 1
+        }
+        if (userMsgCount >= 2) {
+          seedSessionWatermark(sid, true)
+          continue
+        }
+      }
+      for (let i = wm.count; i < events.length; i += 1) {
+        const ev = events[i]
+        const evKey = eventIdentifier(ev, i)
+        if (wm.seenKeys.has(evKey)) continue
+        wm.seenKeys.add(evKey)
+        if (isHistoricalEvent(ev)) continue
+        enqueueEvent(sid, ev, i)
+      }
+      wm.count = events.length
+    }
+  }
+
+  function ensureFallbackPoll() {
+    if (closed || nativeEventsSeen || pollTimer || trackedClients === 0) return
+    if (!readSettings().liveCoach) return
+    pollTimer = setInterval(pollOnce, FALLBACK_POLL_MS)
+    if (typeof pollTimer.unref === 'function') pollTimer.unref()
+  }
+
+  function pruneRecentHashes(now) {
+    for (const [k, ts] of recentHashes.entries()) {
+      if (now - ts > RECENT_DEDUP_MS) recentHashes.delete(k)
+    }
+  }
+
+  function enqueueEvent(sessionId, event, fallbackIndex) {
+    if (closed) return false
+    if (typeof shouldIgnoreSession === 'function' && sessionId && shouldIgnoreSession(sessionId)) {
+      return false
+    }
+    if (isHistoricalEvent(event)) return false
+    const settings = readSettings()
+    if (!settings.liveCoach) return false
+
+    const rawText = extractUserMessageText(event)
+    if (!rawText) return false
+
+    const evalRes = evaluateInstruction(rawText, { liveCoachMode: settings.liveCoachMode })
+    if (evalRes.skip) return false
+
+    const textHash = hashText(evalRes.text)
+    const now = Date.now()
+    pruneRecentHashes(now)
+    const recentKey = `${sessionId || ''}\0${textHash}`
+    if (recentHashes.has(recentKey)) return false
+    recentHashes.set(recentKey, now)
+
+    const evId = eventIdentifier(event, fallbackIndex)
+    const dedupKey = `${sessionId || 'global'}:${evId}:${textHash}`
+    if (hasCoachDedupKey(dir, dedupKey)) return false
+
+    if (queue.length >= MAX_QUEUE_SIZE) {
+      queue.shift()
+    }
+    queue.push({
+      sessionId: sessionId || '',
+      dedupKey,
+      originalText: evalRes.text,
+      mode: evalRes.mode,
+      mixed: evalRes.mixed,
+    })
+
+    drainQueue()
+    return true
+  }
+
+  async function drainQueue() {
+    if (running || closed) return
+    running = true
+    try {
+      while (queue.length > 0 && !closed) {
+        const settings = readSettings()
+        if (!settings.liveCoach) {
+          queue.length = 0
+          break
+        }
+        const task = queue.shift()
+        if (!task) continue
+
+        activePreview = { sessionId: task.sessionId, mode: task.mode }
+        emit('analyzing', { analyzing: true, sessionId: task.sessionId, mode: task.mode })
+
+        const ac = new AbortController()
+        activeAbort = ac
+        try {
+          const result = await analyzeInstruction(ctx, conf, {
+            text: task.originalText,
+            mode: task.mode,
+            mixed: task.mixed,
+            signal: ac.signal,
+          })
+          if (closed || ac.signal.aborted || !readSettings().liveCoach) continue
+
+          const createdAt = new Date().toISOString()
+          const inserted = insertCoachEntry(dir, {
+            id: `coach-${crypto.randomUUID()}`,
+            sessionId: task.sessionId,
+            day: dayKey(),
+            mode: result.mode,
+            mixed: result.mixed,
+            dedupKey: task.dedupKey,
+            originalText: task.originalText,
+            summaryZh: result.summaryZh,
+            spokenEn: result.spokenEn,
+            casualEn: result.casualEn,
+            score: result.score,
+            verdict: result.verdict,
+            tip: result.tip,
+            asrHint: result.asrHint,
+            highlights: result.highlights,
+            seen: false,
+            createdAt,
+          })
+
+          if (inserted) {
+            const unread = countUnreadCoachEntries(dir)
+            const latest = getLatestCoachEntry(dir, { sessionId: task.sessionId }) || inserted
+            emit('entry', { entry: inserted, unread, latest })
+          }
+        } catch (err) {
+          if (!ac.signal.aborted) {
+            console.warn('[english-gym] coach analysis skipped:', (err && err.message) || String(err))
+          }
+        } finally {
+          if (activeAbort === ac) activeAbort = null
+        }
+      }
+    } finally {
+      running = false
+      activePreview = null
+      if (!closed) {
+        emit('analyzing', { analyzing: false })
+      }
+    }
+  }
+
+  function handleSessionEvent(arg1, arg2) {
+    if (closed) return
+    nativeEventsSeen = true
+    stopPollTimer()
+    const { sessionId, event } = resolveSessionArg(arg1, arg2)
+    if (!event) return
+
+    const sid = sessionId || ''
+    if (sid) {
+      const wm = ensureWatermark(sid)
+      const evKey = eventIdentifier(event, wm.count)
+      if (wm.seenKeys.has(evKey)) return
+      wm.seenKeys.add(evKey)
+      wm.count += 1
+    }
+
+    if (event.type !== 'user/message') return
+    if (isHistoricalEvent(event)) return
+    enqueueEvent(sid, event)
+  }
+
+  function startWatcher() {
+    if (watcherDisposer) return watcherDisposer
+    closed = false
+    watchFloorMs = Date.now()
+    if (readSettings().liveCoach) {
+      seedAllKnownSessions(true)
+    }
+
+    let off = null
+    if (ctx && typeof ctx.on === 'function') {
+      try {
+        off = ctx.on('session/event', handleSessionEvent)
+      } catch (err) {
+        console.warn('[english-gym] session/event listener skipped:', err && err.message)
+      }
+    }
+
+    watcherDisposer = () => {
+      stopWatcher()
+      if (typeof off === 'function') {
+        try {
+          off()
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    return watcherDisposer
+  }
+
+  function stopWatcher() {
+    closed = true
+    queue.length = 0
+    seedingSessions.clear()
+    persistedChecked.clear()
+    activeSessions.clear()
+    trackedClients = 0
+    stopPollTimer()
+    if (activeAbort) {
+      try {
+        activeAbort.abort()
+      } catch {
+        /* ignore */
+      }
+      activeAbort = null
+    }
+    watcherDisposer = null
+  }
+
+  function onSettingsChange(nextSettings) {
+    const enabled = Boolean(nextSettings && nextSettings.liveCoach === true)
+    const mode = (nextSettings && nextSettings.liveCoachMode) || 'both'
+    if (enabled) {
+      watchFloorMs = Date.now()
+      watermarks.clear()
+      seedingSessions.clear()
+      persistedChecked.clear()
+      seedAllKnownSessions(true)
+      ensureFallbackPoll()
+      emit('init', {
+        ...getSummary(),
+        enabled: true,
+        mode,
+      })
+    } else {
+      queue.length = 0
+      watermarks.clear()
+      seedingSessions.clear()
+      persistedChecked.clear()
+      stopPollTimer()
+      if (activeAbort) {
+        try {
+          activeAbort.abort()
+        } catch {
+          /* ignore */
+        }
+        activeAbort = null
+      }
+      emit('init', {
+        ...getSummary(),
+        enabled: false,
+        mode,
+        analyzing: false,
+      })
+    }
+  }
+
+  function getSummary({ sessionId = '' } = {}) {
+    const settings = readSettings()
+    return {
+      enabled: settings.liveCoach,
+      mode: settings.liveCoachMode,
+      analyzing: Boolean(running || activePreview),
+      unread: countUnreadCoachEntries(dir),
+      latest: getLatestCoachEntry(dir, { sessionId }),
+    }
+  }
+
+  function listEntries({ sessionId = '', scope = 'all', mode = 'all', limit = 50 } = {}) {
+    const settings = readSettings()
+    return {
+      entries: listCoachEntries(dir, { sessionId, scope, mode, limit }),
+      unread: countUnreadCoachEntries(dir),
+      latest: getLatestCoachEntry(dir, { sessionId }),
+      analyzing: Boolean(running || activePreview),
+      enabled: settings.liveCoach,
+      mode: settings.liveCoachMode,
+    }
+  }
+
+  function markRead({ sessionId = '', scope = 'all' } = {}) {
+    const changed = markCoachEntriesRead(dir, { sessionId, scope })
+    const summary = getSummary({ sessionId })
+    if (changed > 0) {
+      emit('read', { unread: summary.unread, latest: summary.latest })
+    }
+    return { ok: true, changed, ...summary }
+  }
+
+  function removeEntry(entryUuid, { sessionId = '' } = {}) {
+    const deleted = deleteCoachEntry(dir, entryUuid)
+    const summary = getSummary({ sessionId })
+    if (deleted) {
+      emit('cleared', { unread: summary.unread, latest: summary.latest })
+    }
+    return { ok: true, deleted, ...summary }
+  }
+
+  function clearAll({ sessionId = '', scope = 'all' } = {}) {
+    const removed = clearCoachEntries(dir, { sessionId, scope })
+    const summary = getSummary({ sessionId })
+    if (removed > 0) {
+      emit('cleared', { unread: summary.unread, latest: summary.latest })
+    }
+    return { ok: true, removed, ...summary }
+  }
+
+  function notifyCleared() {
+    const summary = getSummary()
+    emit('cleared', { unread: summary.unread, latest: summary.latest })
+  }
+
+  /**
+   * Register an active observer for `sessionId`, seeding history watermarks safely
+   * and enabling fallback polling while observers remain connected.
+   * Returns an idempotent disposer for the host SSE hub to call on disconnect.
+   */
+  function trackClient(sessionId = '') {
+    const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+    if (sid) {
+      activeSessions.set(sid, (activeSessions.get(sid) || 0) + 1)
+      if (readSettings().liveCoach) {
+        const seeded = seedSessionWatermark(sid, false)
+        const wm = watermarks.get(sid)
+        if (!seeded || !wm || wm.count === 0) {
+          seedFromSessionQuery(sid)
+        }
+      }
+    }
+    trackedClients += 1
+    ensureFallbackPoll()
+
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      trackedClients = Math.max(0, trackedClients - 1)
+      if (sid) {
+        const nextCount = (activeSessions.get(sid) || 0) - 1
+        if (nextCount <= 0) activeSessions.delete(sid)
+        else activeSessions.set(sid, nextCount)
+      }
+      if (trackedClients === 0) stopPollTimer()
+    }
+  }
+
+  return {
+    startWatcher,
+    stopWatcher,
+    onSettingsChange,
+    getSummary,
+    listEntries,
+    markRead,
+    removeEntry,
+    clearAll,
+    notifyCleared,
+    trackClient,
+    subscribe,
+    // Exposed for unit testing & deterministic diagnostics:
+    _handleSessionEvent: handleSessionEvent,
+    _pollOnce: pollOnce,
+    _seedSessionWatermark: seedSessionWatermark,
+  }
+}

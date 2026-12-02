@@ -1,20 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { api } from '../core/api.js'
-import { useStyle } from '../core/style.js'
-import { refreshStats, store, useShared } from '../core/store.js'
-import { prefersReducedMotion } from '../components/motion.js'
-import { Confetti } from '../components/Confetti.jsx'
+import { api } from '#client/core/api.js'
+import { useIsoLayoutEffect } from '#client/core/hooks.js'
+import { useStyle } from '#client/core/style.js'
+import { refreshStats, shallowEqual, store, useSharedSelector } from '#client/core/store.js'
+import { prefersReducedMotion } from '#client/components/motion.js'
+import { Confetti } from '#client/components/Confetti.jsx'
 import { useBoardGeom } from './useBoardGeom.js'
-import { usePhraseDrill } from '../features/phrase/usePhraseDrill.js'
-import { Drill } from '../features/phrase/Drill.jsx'
-import { WordPractice } from '../features/word/WordPractice.jsx'
-import { useDailyReport } from '../features/report/useDailyReport.js'
-import { Report } from '../features/report/Report.jsx'
-import { CoachStream } from '../features/coach/CoachStream.jsx'
-import { Dashboard, invalidateDashboardCache } from '../features/dashboard/Dashboard.jsx'
-import { SettingsPanel } from '../features/settings/SettingsPanel.jsx'
-
-const useIsoLayoutEffect = React.useLayoutEffect || useEffect
+import { usePhraseDrill } from '#client/features/phrase/usePhraseDrill.js'
+import { PhraseView } from '#client/features/phrase/PhraseView.jsx'
+import { WordView } from '#client/features/word/WordView.jsx'
+import { useReport } from '#client/features/report/useReport.js'
+import { ReportView } from '#client/features/report/ReportView.jsx'
+import { CoachView } from '#client/features/coach/CoachView.jsx'
+import { DashboardView, invalidateDashboardCache } from '#client/features/dashboard/DashboardView.jsx'
+import { SettingsView } from '#client/features/settings/SettingsView.jsx'
 
 const TABS = [
   { id: 'word', label: '单词训练' },
@@ -25,20 +24,29 @@ const TABS = [
   { id: 'settings', label: '设置' },
 ]
 
-// Small floating board: draggable + resizable, never reflows the chat.
 export function EnglishGymBoard() {
   useStyle()
-  const shared = useShared()
+  const { open, burst, wordModeRequest, openCoachRequest, openWeeklyRequest, sessionId, wordBankRev } =
+    useSharedSelector(
+      (s) => ({
+        open: s.open,
+        burst: s.burst || 0,
+        wordModeRequest: s.wordModeRequest,
+        openCoachRequest: s.openCoachRequest,
+        openWeeklyRequest: s.openWeeklyRequest,
+        sessionId: s.sessionId,
+        wordBankRev: s.wordBankRev,
+      }),
+      shallowEqual,
+    )
   const [tab, setTab] = useState('word')
-  const open = shared.open
   const [mounted, setMounted] = useState(open)
   const [closing, setClosing] = useState(false)
   const tabRefs = useRef({})
   const bodyRef = useRef(null)
   const [slider, setSlider] = useState({ left: 0, width: 0, ready: false })
   const [confettiKey, setConfettiKey] = useState(0)
-  const [wordBankRev, setWordBankRev] = useState(0)
-  const lastBurstRef = useRef(shared.burst || 0)
+  const lastBurstRef = useRef(burst)
   const lastWordReqTickRef = useRef(0)
   const lastCoachReqTickRef = useRef(0)
   const lastWeeklyReqTickRef = useRef(0)
@@ -55,7 +63,7 @@ export function EnglishGymBoard() {
   } = useBoardGeom(open)
 
   const drill = usePhraseDrill({ open, active: tab === 'drill' })
-  const dailyReport = useDailyReport({ open, active: tab === 'report' })
+  const dailyReport = useReport({ open, active: tab === 'report' })
 
   useEffect(() => {
     if (open) {
@@ -113,34 +121,33 @@ export function EnglishGymBoard() {
   // animation merely because the host re-mounted the overlay (e.g. after
   // the window is resized).
   useEffect(() => {
-    const burst = shared.burst || 0
     if (!burst || burst === lastBurstRef.current) return
     lastBurstRef.current = burst
     setConfettiKey(burst)
     const timer = setTimeout(() => setConfettiKey(0), 1400)
     return () => clearTimeout(timer)
-  }, [shared.burst])
+  }, [burst])
 
   useEffect(() => {
-    const req = shared.wordModeRequest
+    const req = wordModeRequest
     if (!req || !req.tick || req.tick === lastWordReqTickRef.current) return
     lastWordReqTickRef.current = req.tick
     setTab('word')
-  }, [shared.wordModeRequest])
+  }, [wordModeRequest])
 
   useEffect(() => {
-    const req = shared.openCoachRequest
+    const req = openCoachRequest
     if (!req || !req.tick || req.tick === lastCoachReqTickRef.current) return
     lastCoachReqTickRef.current = req.tick
     setTab('coach')
-  }, [shared.openCoachRequest])
+  }, [openCoachRequest])
 
   useEffect(() => {
-    const req = shared.openWeeklyRequest
+    const req = openWeeklyRequest
     if (!req || !req.tick || req.tick === lastWeeklyReqTickRef.current) return
     lastWeeklyReqTickRef.current = req.tick
     setTab('dashboard')
-  }, [shared.openWeeklyRequest])
+  }, [openWeeklyRequest])
 
   useEffect(() => {
     if (open || !store.stats) refreshStats()
@@ -203,7 +210,7 @@ export function EnglishGymBoard() {
         <div className="eg-view" key={tab}>
           {tab === 'drill' ? (
             <div className="eg-drill">
-              <Drill
+              <PhraseView
                 key={drill.card ? (drill.card.turnKey || drill.card.id) : drill.feedback ? 'fb' : 'loading'}
                 card={drill.card}
                 answer={drill.answer}
@@ -222,11 +229,11 @@ export function EnglishGymBoard() {
               />
             </div>
           ) : tab === 'word' ? (
-            <WordPractice key="word" bankRev={wordBankRev} />
+            <WordView key="word" bankRev={wordBankRev} />
           ) : tab === 'coach' ? (
-            <CoachStream open={open} active={tab === 'coach'} sessionId={shared.sessionId} />
+            <CoachView open={open} active={tab === 'coach'} sessionId={sessionId} />
           ) : tab === 'report' ? (
-            <Report
+            <ReportView
               report={dailyReport.report}
               loading={dailyReport.loading}
               enriching={dailyReport.enriching}
@@ -236,22 +243,23 @@ export function EnglishGymBoard() {
               onRetryEnrich={dailyReport.retryEnrich}
             />
           ) : tab === 'dashboard' ? (
-            <Dashboard key="dashboard" open={open} active={tab === 'dashboard'} />
+            <DashboardView key="dashboard" open={open} active={tab === 'dashboard'} />
           ) : (
-            <SettingsPanel
+            <SettingsView
               onPhraseConfigChange={drill.reset}
               onReportConfigChange={dailyReport.invalidate}
               onOpenWeekly={() => store.openWeekly()}
               onWordBankChange={() => {
-                setWordBankRev((n) => n + 1)
+                store.notifyWordBankChanged()
                 drill.reset()
                 dailyReport.invalidate()
               }}
               onDataCleared={({ range, clearMemory } = {}) => {
+                store.notifyDataCleared()
                 invalidateDashboardCache()
                 store.bumpCoachRev()
                 store.bumpWeeklyRev()
-                if (clearMemory || range === 'all') setWordBankRev((n) => n + 1)
+                if (clearMemory || range === 'all') store.notifyWordBankChanged()
                 if (range === 'all') {
                   drill.reset()
                   dailyReport.invalidate()

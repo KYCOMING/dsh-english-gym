@@ -4,18 +4,13 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { EventEmitter } from 'node:events'
-import {
-  closeDb,
-  dayKey,
-  insertCoachEntry,
-  loadState,
-  saveState,
-} from '../src/core/store.js'
-import { aggregateWeeklyData, DAY_MS, WEEK_MS } from '../src/features/weekly/aggregate.js'
-import { analyzeWeeklyData, normalizeWeeklyAi } from '../src/features/weekly/analyze.js'
-import { createWeeklyService, resolveAnchorParts } from '../src/features/weekly/service.js'
-import { executeCleanup, previewCleanup } from '../src/features/activity/cleanup.js'
-import { createEnglishGym } from '../src/host/plugin.js'
+import { closeDb, dayKey, loadState, saveState } from '#core/store.js'
+import { insertCoachEntry } from '#features/coach/coachRepo.js'
+import { aggregateWeeklyData, DAY_MS, WEEK_MS } from '#features/weekly/weeklyAggregate.js'
+import { analyzeWeeklyData, normalizeWeeklyAi } from '#features/weekly/weeklyAnalyze.js'
+import { createWeeklyService, resolveAnchorParts } from '#features/weekly/weeklyService.js'
+import { executeCleanup, previewCleanup } from '#features/maintenance/maintenanceService.js'
+import { createEnglishGym } from '#host/plugin.js'
 
 function makeConf(overrides = {}) {
   return { provider: 'mock', model: 'mock-fast', level: 'B1', ...overrides }

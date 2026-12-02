@@ -7,7 +7,10 @@
     "watch:client": "node scripts/build-client.mjs --watch",
     "gen:examples": "node scripts/gen-examples.mjs",
     "verify:data": "node scripts/verify-data.mjs",
-    "prepublishOnly": "npm run build:client && npm run verify:data"
+    "test": "node --test test/*.test.mjs",
+    "check:arch": "node scripts/check-arch.mjs",
+    "verify": "npm run check:arch && npm run build:client && npm run verify:data && npm test",
+    "prepublishOnly": "npm run verify"
   },
   "devDependencies": {
     "esbuild": "^0.25.0"
@@ -44,6 +47,13 @@
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
+  },
+  "imports": {
+    "#shared/*": "./src/shared/*",
+    "#core/*": "./src/core/*",
+    "#features/*": "./src/features/*",
+    "#host/*": "./src/host/*",
+    "#client/*": "./src/client/*"
   },
   "files": [
     "index.js",

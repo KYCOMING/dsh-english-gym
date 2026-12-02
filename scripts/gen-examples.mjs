@@ -11,8 +11,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { extractJson } from '../src/core/llm.js'
-import { isCleanExample } from '../src/shared/text.js'
+import { extractJson } from '#core/llmParse.js'
+import { isCleanExample } from '#features/word/wordText.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA_DIR = path.join(ROOT, 'src/features/word/data')

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { createEnglishGym } from '../src/host/plugin.js'
+import { createEnglishGym } from '#host/plugin.js'
 
 function createMockReq(url = '/api/english-gym/health') {
   return { method: 'GET', url, headers: { host: '127.0.0.1:60160' } }

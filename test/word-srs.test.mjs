@@ -18,12 +18,12 @@ import {
   previewWordRatings,
   SHORT_TERM_MS,
   summarizeBankMemory,
-} from '../src/features/word/srs.js'
-import { createWordService } from '../src/features/word/service.js'
-import { createSettingsService } from '../src/features/settings/service.js'
-import { countDueBankWords, pickBankCandidates } from '../src/features/word/sample.js'
-import { formatPos, formatMeaning } from '../src/client/core/text.js'
-import { loadState, saveState } from '../src/core/store.js'
+} from '#features/word/wordSrs.js'
+import { createWordService } from '#features/word/wordService.js'
+import { createSettingsService } from '#features/settings/settingsService.js'
+import { countDueBankWords, pickBankCandidates } from '#features/word/wordSample.js'
+import { formatPos, formatMeaning } from '#client/core/text.js'
+import { loadState, saveState } from '#core/store.js'
 
 const DAY = 24 * 60 * 60 * 1000
 

@@ -1,14 +1,14 @@
 import { useEffect } from 'react'
-import tokensCss from '../styles/tokens.css'
-import shellCss from '../styles/shell.css'
-import phraseCss from '../styles/phrase.css'
-import reportCss from '../styles/report.css'
-import wordCss from '../styles/word.css'
-import coachCss from '../styles/coach.css'
-import settingsCss from '../styles/settings.css'
-import dashboardCss from '../styles/dashboard.css'
-import weeklyCss from '../styles/weekly.css'
-import reducedMotionCss from '../styles/reduced-motion.css'
+import tokensCss from '#client/styles/tokens.css'
+import shellCss from '#client/styles/shell.css'
+import phraseCss from '#client/styles/phrase.css'
+import reportCss from '#client/styles/report.css'
+import wordCss from '#client/styles/word.css'
+import coachCss from '#client/styles/coach.css'
+import settingsCss from '#client/styles/settings.css'
+import dashboardCss from '#client/styles/dashboard.css'
+import weeklyCss from '#client/styles/weekly.css'
+import reducedMotionCss from '#client/styles/reduced-motion.css'
 
 export const STYLE_ID = 'eg-dock-style'
 
@@ -25,17 +25,27 @@ export const CSS = [
   reducedMotionCss,
 ].join('\n')
 
+let styleRefCount = 0
+
 export function useStyle() {
   useEffect(() => {
-    const existing = document.getElementById(STYLE_ID)
-    if (existing) {
+    styleRefCount += 1
+    let el = document.getElementById(STYLE_ID)
+    if (el) {
       // Refresh in place so live edits / HMR updates take effect without a reload.
-      if (existing.textContent !== CSS) existing.textContent = CSS
-      return
+      if (el.textContent !== CSS) el.textContent = CSS
+    } else {
+      el = document.createElement('style')
+      el.id = STYLE_ID
+      el.textContent = CSS
+      document.head.appendChild(el)
     }
-    const el = document.createElement('style')
-    el.id = STYLE_ID
-    el.textContent = CSS
-    document.head.appendChild(el)
+    return () => {
+      styleRefCount = Math.max(0, styleRefCount - 1)
+      if (styleRefCount === 0) {
+        const node = document.getElementById(STYLE_ID)
+        if (node) node.remove()
+      }
+    }
   }, [])
 }

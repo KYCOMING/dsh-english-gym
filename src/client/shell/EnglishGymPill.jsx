@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react'
-import { useStyle } from '../core/style.js'
-import { refreshStats, store, useShared } from '../core/store.js'
-import { useCoachSubscription } from '../features/coach/useCoachStream.js'
-import { useWeeklySubscription } from '../features/weekly/useWeeklyReport.js'
+import { useStyle } from '#client/core/style.js'
+import { refreshStats, shallowEqual, store, useSharedSelector } from '#client/core/store.js'
+import { useCoachSubscription } from '#client/features/coach/useCoachStream.js'
+import { useWeeklySubscription } from '#client/features/weekly/useWeeklyReport.js'
 
 function coachBadgeInfo(coach) {
   if (!coach) return { label: '口语', tone: 'is-idle', title: '口语实战伴随运行中，点击查看复盘流' }
@@ -38,7 +38,16 @@ export function EnglishGymPill(props) {
   useStyle()
   useCoachSubscription()
   useWeeklySubscription()
-  const shared = useShared()
+  const { open, stats, liveCoachOn, coach, weekly } = useSharedSelector(
+    (s) => ({
+      open: s.open,
+      stats: s.stats,
+      liveCoachOn: Boolean(s.settings && s.settings.liveCoach),
+      coach: s.coach,
+      weekly: s.weekly,
+    }),
+    shallowEqual,
+  )
   const sessionId = props && typeof props.sessionId === 'string' ? props.sessionId : ''
   useEffect(() => {
     store.setSessionId(sessionId)
@@ -66,10 +75,7 @@ export function EnglishGymPill(props) {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
-  const stats = shared.stats
-  const liveCoachOn = Boolean(shared.settings && shared.settings.liveCoach)
-  const coachInfo = liveCoachOn ? coachBadgeInfo(shared.coach) : null
-  const weekly = shared.weekly
+  const coachInfo = liveCoachOn ? coachBadgeInfo(coach) : null
   const weeklyGenerating = Boolean(weekly && weekly.generating)
   const weeklyUnread = Number(weekly && weekly.unread) || 0
   const showWeeklyBadge = weeklyGenerating || weeklyUnread > 0
@@ -77,58 +83,60 @@ export function EnglishGymPill(props) {
 
   return (
     <div className="eg-root eg-entry">
-      <button
+      <div
         className="eg-pill"
-        onClick={() => store.toggle()}
-        title="English Gym — 短语造句 + 单词拼写"
+        role="group"
         aria-label="English Gym"
-        aria-expanded={shared.open ? 'true' : 'false'}
+        data-expanded={open ? 'true' : 'false'}
       >
-        <span className="eg-mono">EG</span>
-        {stats && stats.streakDays > 0 ? (
-          <span className="eg-pill-item eg-streak" title={'连续学习 ' + stats.streakDays + ' 天'}>
-            {stats.streakDays + '天'}
-          </span>
-        ) : null}
+        <button
+          type="button"
+          className="eg-pill-main"
+          onClick={() => store.toggle()}
+          title="English Gym — 短语造句 + 单词拼写"
+          aria-label="English Gym"
+          aria-expanded={open ? 'true' : 'false'}
+        >
+          <span className="eg-mono">EG</span>
+          {stats && stats.streakDays > 0 ? (
+            <span className="eg-pill-item eg-streak" title={'连续学习 ' + stats.streakDays + ' 天'}>
+              {stats.streakDays + '天'}
+            </span>
+          ) : null}
+        </button>
         {stats && stats.reviewCount > 0 ? (
-          <span
+          <button
+            type="button"
             className="eg-pill-item is-review"
             title={'有 ' + stats.reviewCount + ' 个单词到期复习，点击直接开始'}
-            onClick={(e) => {
-              e.stopPropagation()
-              store.openWordReview()
-            }}
+            onClick={() => store.openWordReview()}
           >
             {'待复习 ' + stats.reviewCount}
-          </span>
+          </button>
         ) : null}
         {coachInfo ? (
-          <span
+          <button
+            type="button"
             className={'eg-pill-item is-coach ' + coachInfo.tone}
             title={coachInfo.title}
-            onClick={(e) => {
-              e.stopPropagation()
-              store.openCoach()
-            }}
+            onClick={() => store.openCoach()}
           >
             <i className="eg-coach-dot" aria-hidden="true" />
             {coachInfo.label}
-          </span>
+          </button>
         ) : null}
         {showWeeklyBadge ? (
-          <span
+          <button
+            type="button"
             className={'eg-pill-item is-weekly' + (weeklyGenerating ? ' is-generating' : '')}
             title={weeklyGenerating ? '正在生成本周学习周报…' : '有新的学习周报，点击查看'}
-            onClick={(e) => {
-              e.stopPropagation()
-              store.openWeekly()
-            }}
+            onClick={() => store.openWeekly()}
           >
             <i className="eg-weekly-pill-dot" aria-hidden="true" />
             {weeklyLabel}
-          </span>
+          </button>
         ) : null}
-      </button>
+      </div>
     </div>
   )
 }

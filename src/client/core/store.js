@@ -1,4 +1,5 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
+import { DEFAULT_SETTINGS } from '#shared/constants.js'
 import { api } from './api.js'
 
 // Shared state between the inline pill and the floating board.
@@ -24,8 +25,10 @@ export const store = {
     latest: null,
     rev: 0,
   },
-  settings: { confetti: true, topicId: 'ai', customTopics: [], bankLink: true, bankRetries: 1, sessionLink: false, reportLevel: 'B1', fsrsRetention: 0.9, reasoningEffort: 'off', phoneticMode: 'ipa', liveCoach: false, liveCoachMode: 'both', weeklyReport: false, wordFirstLetterHint: false },
+  settings: { ...DEFAULT_SETTINGS },
   burst: 0,
+  dataRev: 0,
+  wordBankRev: 0,
   listeners: new Set(),
   emit() {
     for (const l of Array.from(this.listeners)) l()
@@ -75,6 +78,14 @@ export const store = {
   },
   bumpWeeklyRev() {
     this.weekly = { ...this.weekly, rev: (this.weekly.rev || 0) + 1 }
+    this.emit()
+  },
+  notifyDataCleared() {
+    this.dataRev += 1
+    this.emit()
+  },
+  notifyWordBankChanged() {
+    this.wordBankRev += 1
     this.emit()
   },
   setStats(s) {
@@ -153,8 +164,39 @@ export async function refreshStats() {
   }
 }
 
-export function useShared() {
+export function shallowEqual(a, b) {
+  if (Object.is(a, b)) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
+  const keysA = Object.keys(a)
+  const keysB = Object.keys(b)
+  if (keysA.length !== keysB.length) return false
+  for (const k of keysA) {
+    if (!Object.prototype.hasOwnProperty.call(b, k) || !Object.is(a[k], b[k])) return false
+  }
+  return true
+}
+
+export function useSharedSelector(selector, isEqual = Object.is) {
+  const selectorRef = useRef(selector)
+  selectorRef.current = selector
+  const isEqualRef = useRef(isEqual)
+  isEqualRef.current = isEqual
+
+  const slice = selector(store)
+  const sliceRef = useRef(slice)
+  sliceRef.current = slice
   const [, force] = useReducer((x) => x + 1, 0)
-  useEffect(() => store.subscribe(force), [])
-  return store
+
+  useEffect(() => {
+    const check = () => {
+      const next = selectorRef.current(store)
+      if (!isEqualRef.current(sliceRef.current, next)) {
+        sliceRef.current = next
+        force()
+      }
+    }
+    return store.subscribe(check)
+  }, [])
+
+  return slice
 }

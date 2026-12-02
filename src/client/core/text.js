@@ -1,3 +1,7 @@
+import { escapeRegExp, normalize } from '#shared/text.js'
+
+export { escapeRegExp }
+
 export const POS_LABELS = {
   n: '名词', v: '动词', adj: '形容词', adv: '副词', prep: '介词', pron: '代词',
   conj: '连词', num: '数词', art: '冠词', aux: '助动词', int: '感叹词',
@@ -19,10 +23,6 @@ export function formatPos(pos) {
       return POS_LABELS[p] ? POS_LABELS[p] + ' ' + p + '.' : p
     })
     .join(' / ')
-}
-
-export function escapeRegExp(text) {
-  return String(text || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 function splitOutsideParens(str, seps) {
@@ -90,38 +90,5 @@ export function splitByTerms(text, terms) {
 }
 
 export function normalizeEnglish(text) {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201c\u201d]/g, '"')
-    .replace(/[.!?,;:]+$/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-export async function copyToClipboard(text) {
-  const value = String(text || '')
-  if (!value) return false
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(value)
-      return true
-    }
-  } catch {
-    /* fall back to execCommand */
-  }
-  try {
-    const ta = document.createElement('textarea')
-    ta.value = value
-    ta.setAttribute('readonly', '')
-    ta.style.position = 'fixed'
-    ta.style.opacity = '0'
-    document.body.appendChild(ta)
-    ta.select()
-    const ok = document.execCommand('copy')
-    document.body.removeChild(ta)
-    return !!ok
-  } catch {
-    return false
-  }
+  return normalize(text)
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import { annotateSentenceSegments } from './highlight.js'
+import { annotateSentenceSegments } from './reportHighlight.js'
 
 function hasSentenceHint(s) {
   return Boolean(

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { buildDashboard, currentStreak, touchStreak } from '../src/features/activity/service.js'
-import { createWordService } from '../src/features/word/service.js'
-import { createPhraseService } from '../src/features/phrase/service.js'
-import { createSettingsService } from '../src/features/settings/service.js'
-import { dayKey, loadState, saveState, yesterdayKey } from '../src/core/store.js'
+import { buildDashboard, currentStreak, touchStreak } from '#features/activity/activityService.js'
+import { createWordService } from '#features/word/wordService.js'
+import { createPhraseService } from '#features/phrase/phraseService.js'
+import { createSettingsService } from '#features/settings/settingsService.js'
+import { dayKey, loadState, saveState, yesterdayKey } from '#core/store.js'
 
 test('touchStreak and currentStreak track consecutive days and expire after missed days', () => {
   const day1 = new Date('2026-11-23T10:00:00')

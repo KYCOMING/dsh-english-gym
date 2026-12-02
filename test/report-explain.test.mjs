@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { explainReportSentence, normalizeExplanation } from '../src/features/report/explain.js'
-import { createReportService } from '../src/features/report/service.js'
-import { createSettingsService } from '../src/features/settings/service.js'
-import { dayKey, loadReport, saveReport } from '../src/core/store.js'
-import { REPORT_SCHEMA } from '../src/features/report/structure.js'
+import { explainReportSentence, normalizeExplanation } from '#features/report/reportExplain.js'
+import { createReportService } from '#features/report/reportService.js'
+import { createSettingsService } from '#features/settings/settingsService.js'
+import { dayKey } from '#core/store.js'
+import { loadReport, saveReport } from '#features/report/reportRepo.js'
+import { REPORT_SCHEMA } from '#features/report/reportStructure.js'
 
 test('normalizeExplanation validates Chinese fields, caps points, and rejects empty/non-Chinese output', () => {
   assert.equal(normalizeExplanation(null), null)

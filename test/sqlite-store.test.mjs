@@ -4,26 +4,27 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { closeDb, getDb } from '../src/core/db.js'
+import { closeDb, dbPath, getDb } from '#core/db.js'
+import { loadState, saveState } from '#core/store.js'
+import { deleteReportsBefore, listReportDays, loadReport, saveReport } from '#features/report/reportRepo.js'
 import {
-  dbPath,
   deleteCustomWordBank,
-  deleteReportsBefore,
+  listCustomWordBanks,
+  loadCustomWordBank,
+  saveCustomWordBank,
+} from '#features/word/wordRepo.js'
+import {
   getWeeklyReport,
   getWeeklySubscription,
   insertWeeklyReport,
-  listCustomWordBanks,
-  listReportDays,
   listWeeklyReports,
-  loadCustomWordBank,
-  loadReport,
-  loadState,
-  saveCustomWordBank,
-  saveReport,
-  saveState,
   saveWeeklySubscription,
-  writeJson,
-} from '../src/core/store.js'
+} from '#features/weekly/weeklyRepo.js'
+
+function writeJson(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify(value, null, 2), 'utf8')
+}
 
 const EXPECTED_TABLES = [
   'kv_meta',

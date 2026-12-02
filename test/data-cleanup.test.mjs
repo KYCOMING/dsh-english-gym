@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { cutoffDayKey, executeCleanup, previewCleanup, pruneOldReports } from '../src/features/activity/cleanup.js'
-import { loadReport, loadState, saveReport, saveState } from '../src/core/store.js'
-import { createWordService } from '../src/features/word/service.js'
+import { cutoffDayKey, executeCleanup, previewCleanup } from '#features/maintenance/maintenanceService.js'
+import { loadState, saveState } from '#core/store.js'
+import { loadReport, pruneOldReports, saveReport } from '#features/report/reportRepo.js'
+import { createWordService } from '#features/word/wordService.js'
 
 test('cutoffDayKey calculates local cutoff dates across ranges', () => {
   const now = new Date('2026-11-25T15:00:00')

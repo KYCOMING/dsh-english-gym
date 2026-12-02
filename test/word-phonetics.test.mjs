@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { isCleanPhonetic, normalizePhonetic } from '../src/shared/text.js'
-import { closeDb, loadState } from '../src/core/store.js'
-import { createSettingsService } from '../src/features/settings/service.js'
-import { parseWordBank } from '../src/features/word/import.js'
-import { createWordService } from '../src/features/word/service.js'
-import { createEnglishGym } from '../src/host/plugin.js'
+import { isCleanPhonetic, normalizePhonetic } from '#features/word/wordText.js'
+import { closeDb, loadState } from '#core/store.js'
+import { createSettingsService } from '#features/settings/settingsService.js'
+import { parseWordBank } from '#features/word/wordImport.js'
+import { createWordService } from '#features/word/wordService.js'
+import { createEnglishGym } from '#host/plugin.js'
 
 test('normalizePhonetic and isCleanPhonetic normalize IPA symbols and reject invalid values', () => {
   assert.equal(normalizePhonetic('  /əˈkɒmədeɪt/  '), 'əˈkɒmədeɪt')

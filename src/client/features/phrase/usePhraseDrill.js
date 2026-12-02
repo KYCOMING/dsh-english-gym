@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, apiStream } from '../../core/api.js'
-import { store } from '../../core/store.js'
+import { api, apiStream } from '#client/core/api.js'
+import { store } from '#client/core/store.js'
 
 export function usePhraseDrill({ open, active }) {
   const [card, setCard] = useState(null)
