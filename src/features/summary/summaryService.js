@@ -59,7 +59,9 @@ function formatSummary({
  * Incremental `/state` summary builder: reads only the scalar counters, settings,
  * active bank, word_memory, and unread counts without scanning `study_log` or `pending_items`.
  */
-export function buildSummary({ dir, conf, weeklySvc = null }) {
+export function buildSummary({ dir, conf, weeklySvc = null, sessionId = '' }) {
+  const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+  const coachTarget = sid ? { sessionId: sid, scope: 'session' } : { sessionId: '', scope: 'all' }
   return formatSummary({
     conf,
     streakDays: readCurrentStreak(dir),
@@ -70,8 +72,8 @@ export function buildSummary({ dir, conf, weeklySvc = null }) {
     wordMemory: getAllWordMemory(dir),
     settings: readSettings(dir),
     coachSummary: {
-      unread: countUnreadCoachEntries(dir),
-      latest: getLatestCoachEntry(dir),
+      unread: countUnreadCoachEntries(dir, coachTarget),
+      latest: getLatestCoachEntry(dir, coachTarget),
     },
     weeklySvc,
   })

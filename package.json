@@ -5,7 +5,6 @@
   "scripts": {
     "build:client": "node scripts/build-client.mjs",
     "watch:client": "node scripts/build-client.mjs --watch",
-    "gen:examples": "node scripts/gen-examples.mjs",
     "verify:data": "node scripts/verify-data.mjs",
     "test": "node --test test/*.test.mjs",
     "check:arch": "node scripts/check-arch.mjs",

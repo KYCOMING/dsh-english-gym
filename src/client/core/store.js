@@ -2,6 +2,8 @@ import { useEffect, useReducer, useRef } from 'react'
 import { DEFAULT_SETTINGS } from '#shared/constants.js'
 import { api } from './api.js'
 
+let statsReqSeq = 0
+
 // Shared state between the inline pill and the floating board.
 export const store = {
   open: false,
@@ -88,7 +90,7 @@ export const store = {
     this.wordBankRev += 1
     this.emit()
   },
-  setStats(s) {
+  setStats(s, { syncCoach = false } = {}) {
     this.stats = s
     if (s && s.word && typeof s.word.firstLetterHint === 'boolean') {
       this.settings = {
@@ -102,11 +104,13 @@ export const store = {
         liveCoach: Boolean(s.coach.enabled),
         liveCoachMode: s.coach.mode || this.settings.liveCoachMode,
       }
-      this.coach = {
-        ...this.coach,
-        unread: Number(s.coach.unread) || 0,
-        latest: s.coach.latest !== undefined ? s.coach.latest : this.coach.latest,
-        ...(typeof s.coach.analyzing === 'boolean' ? { analyzing: s.coach.analyzing } : {}),
+      if (!this.sessionId || syncCoach) {
+        this.coach = {
+          ...this.coach,
+          unread: Number(s.coach.unread) || 0,
+          latest: s.coach.latest !== undefined ? s.coach.latest : this.coach.latest,
+          ...(typeof s.coach.analyzing === 'boolean' ? { analyzing: s.coach.analyzing } : {}),
+        }
       }
     }
     if (s && s.weekly && typeof s.weekly === 'object') {
@@ -141,6 +145,7 @@ export const store = {
     const next = typeof id === 'string' ? id : ''
     if (this.sessionId === next) return
     this.sessionId = next
+    this.coach = { ...this.coach, analyzing: false, unread: 0, latest: null }
     this.emit()
   },
   setSettings(s) {
@@ -157,8 +162,13 @@ export const store = {
 }
 
 export async function refreshStats() {
+  const sid = store.sessionId || ''
+  const seq = ++statsReqSeq
   try {
-    store.setStats(await api('/state'))
+    const path = sid ? '/state?sessionId=' + encodeURIComponent(sid) : '/state'
+    const data = await api(path)
+    if (seq !== statsReqSeq || sid !== (store.sessionId || '')) return
+    store.setStats(data, { syncCoach: true })
   } catch {
     /* ignore */
   }

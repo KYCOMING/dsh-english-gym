@@ -659,6 +659,7 @@ async function apiStream(path, { method = "POST", body, signal, onEvent } = {}) 
 }
 
 // src/client/core/store.js
+var statsReqSeq = 0;
 var store = {
   open: false,
   stats: null,
@@ -744,7 +745,7 @@ var store = {
     this.wordBankRev += 1;
     this.emit();
   },
-  setStats(s) {
+  setStats(s, { syncCoach = false } = {}) {
     this.stats = s;
     if (s && s.word && typeof s.word.firstLetterHint === "boolean") {
       this.settings = {
@@ -758,12 +759,14 @@ var store = {
         liveCoach: Boolean(s.coach.enabled),
         liveCoachMode: s.coach.mode || this.settings.liveCoachMode
       };
-      this.coach = {
-        ...this.coach,
-        unread: Number(s.coach.unread) || 0,
-        latest: s.coach.latest !== void 0 ? s.coach.latest : this.coach.latest,
-        ...typeof s.coach.analyzing === "boolean" ? { analyzing: s.coach.analyzing } : {}
-      };
+      if (!this.sessionId || syncCoach) {
+        this.coach = {
+          ...this.coach,
+          unread: Number(s.coach.unread) || 0,
+          latest: s.coach.latest !== void 0 ? s.coach.latest : this.coach.latest,
+          ...typeof s.coach.analyzing === "boolean" ? { analyzing: s.coach.analyzing } : {}
+        };
+      }
     }
     if (s && s.weekly && typeof s.weekly === "object") {
       this.settings = {
@@ -797,6 +800,7 @@ var store = {
     const next = typeof id === "string" ? id : "";
     if (this.sessionId === next) return;
     this.sessionId = next;
+    this.coach = { ...this.coach, analyzing: false, unread: 0, latest: null };
     this.emit();
   },
   setSettings(s) {
@@ -812,8 +816,13 @@ var store = {
   }
 };
 async function refreshStats() {
+  const sid = store.sessionId || "";
+  const seq = ++statsReqSeq;
   try {
-    store.setStats(await api("/state"));
+    const path = sid ? "/state?sessionId=" + encodeURIComponent(sid) : "/state";
+    const data = await api(path);
+    if (seq !== statsReqSeq || sid !== (store.sessionId || "")) return;
+    store.setStats(data, { syncCoach: true });
   } catch {
   }
 }
@@ -939,9 +948,12 @@ function useCoachSubscription() {
         });
       },
       analyzing(data) {
+        if (sessionId && data && data.sessionId && data.sessionId !== sessionId) return;
         store.setCoach({ analyzing: Boolean(data.analyzing) });
       },
       entry(data) {
+        const entrySid = data && data.entry && data.entry.sessionId || data && data.latest && data.latest.sessionId || data && data.sessionId || "";
+        if (sessionId && entrySid && entrySid !== sessionId) return;
         store.setCoach({
           analyzing: false,
           unread: Number(data.unread) || 0,
@@ -950,12 +962,14 @@ function useCoachSubscription() {
         store.bumpCoachRev();
       },
       read(data) {
+        if (sessionId && data && data.scope === "session" && data.sessionId && data.sessionId !== sessionId) return;
         store.setCoach({
           unread: Number(data.unread) || 0,
           ...data.latest !== void 0 ? { latest: data.latest } : {}
         });
       },
       cleared(data) {
+        if (sessionId && data && data.scope === "session" && data.sessionId && data.sessionId !== sessionId) return;
         store.setCoach({
           unread: Number(data.unread) || 0,
           latest: data.latest !== void 0 ? data.latest : null
@@ -963,7 +977,7 @@ function useCoachSubscription() {
         store.bumpCoachRev();
       }
     }),
-    []
+    [sessionId]
   );
   useEventSource({
     url,
@@ -1009,11 +1023,13 @@ function useCoachFeed({ open, active, sessionId }) {
       if (sessionId) qs.set("sessionId", sessionId);
       const res = await api("/coach/entries?" + qs.toString());
       setEntries(Array.isArray(res.entries) ? res.entries : []);
-      store.setCoach({
-        analyzing: Boolean(res.analyzing),
-        unread: Number(res.unread) || 0,
-        latest: res.latest !== void 0 ? res.latest : null
-      });
+      if (!sessionId || effectiveScope === "session") {
+        store.setCoach({
+          analyzing: Boolean(res.analyzing),
+          unread: Number(res.unread) || 0,
+          latest: res.latest !== void 0 ? res.latest : null
+        });
+      }
       if (typeof res.enabled === "boolean") {
         store.setSettings({
           liveCoach: res.enabled,
@@ -1030,19 +1046,32 @@ function useCoachFeed({ open, active, sessionId }) {
     if (!open || !active) return;
     load();
   }, [open, active, coachRev, enabled, load]);
+  const hasUnreadEntries = entries.some((e) => !e.seen);
   (0, import_react4.useEffect)(() => {
-    if (!open || !active || unread <= 0) return;
+    if (!open || !active) return;
+    if (!sessionId || effectiveScope === "session") {
+      if (unread <= 0) return;
+      api("/coach/read", {
+        method: "POST",
+        body: JSON.stringify({ sessionId, scope: effectiveScope })
+      }).then((res) => {
+        store.setCoach({
+          unread: Number(res.unread) || 0,
+          ...res.latest !== void 0 ? { latest: res.latest } : {}
+        });
+      }).catch(() => {
+      });
+      return;
+    }
+    if (!hasUnreadEntries) return;
     api("/coach/read", {
       method: "POST",
-      body: JSON.stringify({ sessionId, scope: "all" })
-    }).then((res) => {
-      store.setCoach({
-        unread: Number(res.unread) || 0,
-        ...res.latest !== void 0 ? { latest: res.latest } : {}
-      });
+      body: JSON.stringify({ sessionId: "", scope: "all" })
+    }).then(() => {
+      setEntries((prev) => prev.map((e) => e.seen ? e : { ...e, seen: true }));
     }).catch(() => {
     });
-  }, [open, active, unread, sessionId]);
+  }, [open, active, unread, hasUnreadEntries, sessionId, effectiveScope]);
   const toggleEnabled = async (nextVal) => {
     if (busy) return;
     const target = typeof nextVal === "boolean" ? nextVal : !enabled;
@@ -1414,8 +1443,13 @@ function EnglishGymPill(props) {
     shallowEqual
   );
   const sessionId = props && typeof props.sessionId === "string" ? props.sessionId : "";
+  const prevSidRef = (0, import_react6.useRef)(sessionId);
   (0, import_react6.useEffect)(() => {
     store.setSessionId(sessionId);
+    if (prevSidRef.current !== sessionId) {
+      prevSidRef.current = sessionId;
+      if (store.stats) refreshStats();
+    }
     return () => {
       if (sessionId && store.sessionId === sessionId) store.setSessionId("");
     };
@@ -1998,7 +2032,7 @@ var import_react14 = __toESM(require("react"), 1);
 
 // src/client/core/clipboard.js
 var import_react12 = __toESM(require("react"), 1);
-var { useState: useState7, useRef: useRef6, useCallback: useCallback5, useEffect: useEffect11 } = import_react12.default;
+var { useState: useState7, useRef: useRef7, useCallback: useCallback5, useEffect: useEffect11 } = import_react12.default;
 async function copyToClipboard(text) {
   const s = String(text ?? "");
   if (!s) return false;
@@ -2027,7 +2061,7 @@ async function copyToClipboard(text) {
 }
 function useCopyFeedback(durationMs = 1500) {
   const [copiedKey, setCopiedKey] = useState7(null);
-  const timerRef = useRef6(null);
+  const timerRef = useRef7(null);
   useEffect11(() => () => {
     if (timerRef.current) clearTimeout(timerRef.current);
   }, []);
@@ -4809,7 +4843,17 @@ function CoachView({ open, active, sessionId }) {
       disabled: busy,
       onClick: () => toggleEnabled()
     }
-  ))) : showMinimalBar ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar is-minimal" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-status" }, /* @__PURE__ */ import_react31.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react31.default.createElement("span", null, "伴随中")), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar-right" }, /* @__PURE__ */ import_react31.default.createElement(
+  ))) : showMinimalBar ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar is-minimal" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-status" }, /* @__PURE__ */ import_react31.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react31.default.createElement("span", null, "伴随中")), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react31.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "eg-coach-scope-btn" + (scope === "session" ? " active" : ""),
+      "aria-pressed": scope === "session" ? "true" : "false",
+      title: scope === "session" ? "当前仅看本会话，点击查看全部会话" : "当前看全部会话，点击仅看本会话",
+      onClick: () => setScope(scope === "session" ? "all" : "session")
+    },
+    "仅本会话"
+  ) : null, /* @__PURE__ */ import_react31.default.createElement(
     "button",
     {
       type: "button",

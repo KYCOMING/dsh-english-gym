@@ -116,15 +116,23 @@ export function countUnreadCoachEntries(dir, { sessionId = '', scope = 'all' } =
   return Number((row && row.cnt) || 0)
 }
 
-export function getLatestCoachEntry(dir, { sessionId = '' } = {}) {
+export function getLatestCoachEntry(dir, { sessionId = '', scope = '' } = {}) {
   const db = getDb(dir)
   const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
-  if (sid) {
+  const scopedMode = scope === 'session' || (!scope && Boolean(sid))
+  if (scopedMode) {
+    if (!sid) return null
     const scoped = db.prepare('SELECT * FROM coach_entries WHERE session_id = ? ORDER BY id DESC LIMIT 1').get(sid)
-    if (scoped) return mapCoachRow(scoped)
+    return mapCoachRow(scoped)
   }
   const row = db.prepare('SELECT * FROM coach_entries ORDER BY id DESC LIMIT 1').get()
   return mapCoachRow(row)
+}
+
+export function getCoachEntrySessionId(dir, entryUuid) {
+  if (!entryUuid) return ''
+  const row = getDb(dir).prepare('SELECT session_id FROM coach_entries WHERE entry_uuid = ?').get(String(entryUuid))
+  return (row && row.session_id) || ''
 }
 
 export function markCoachEntriesRead(dir, { sessionId = '', scope = 'all' } = {}) {

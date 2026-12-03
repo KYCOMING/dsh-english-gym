@@ -962,3 +962,134 @@ test('coach service: cold session hydration, sessionQuery seeding, historical ti
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('coach session isolation: session-scoped entries, /state, /coach/read, and SSE never leak another session latest', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-coach-iso-'))
+  const ctx = makeMockCtx({
+    onLlmCall: async () =>
+      JSON.stringify({
+        summaryZh: '请检查接口超时原因',
+        spokenEn: 'Could you check why the endpoint **times out**?',
+        casualEn: 'Can you see why this endpoint is timing out?',
+        highlights: [{ en: 'times out', zh: '超时' }],
+      }),
+  })
+  const gym = createEnglishGym(ctx, { dataDir: dir, ...makeConf() })
+  const stopWatcher = gym.startCoachWatcher()
+  const peer = { id: 'owner' }
+  const sseReqs = []
+  const sseRess = []
+
+  try {
+    const setRes = makeMockHttpRes()
+    await gym.route.handler(
+      makeMockHttpReq('POST', '/api/english-gym/settings', { liveCoach: true, liveCoachMode: 'both' }),
+      setRes,
+      peer,
+    )
+    assert.equal(setRes.statusCode, 200)
+
+    // 1. Produce one unread entry in session s1
+    ctx.emitSessionEvent(
+      { id: 's1' },
+      { seq: 1, type: 'user/message', data: { content: '帮我查一下接口为什么会超时' } },
+    )
+    await new Promise((r) => setTimeout(r, 40))
+
+    // 2. Session-scoped list on empty s2 must return latest=null and unread=0
+    const scopedS2Res = makeMockHttpRes()
+    await gym.route.handler(
+      makeMockHttpReq('GET', '/api/english-gym/coach/entries?scope=session&sessionId=s2'),
+      scopedS2Res,
+      peer,
+    )
+    const scopedS2 = JSON.parse(scopedS2Res.body)
+    assert.equal(scopedS2.entries.length, 0)
+    assert.equal(scopedS2.unread, 0)
+    assert.equal(scopedS2.latest, null)
+
+    // 3. scope=all with sessionId=s2 must still return global entries/unread/latest
+    const allWithS2Res = makeMockHttpRes()
+    await gym.route.handler(
+      makeMockHttpReq('GET', '/api/english-gym/coach/entries?scope=all&sessionId=s2'),
+      allWithS2Res,
+      peer,
+    )
+    const allWithS2 = JSON.parse(allWithS2Res.body)
+    assert.equal(allWithS2.entries.length, 1)
+    assert.equal(allWithS2.unread, 1)
+    assert.equal(allWithS2.latest.sessionId, 's1')
+
+    // 4. /state with sessionId=s2 vs sessionId=s1 vs global
+    const stateS2Res = makeMockHttpRes()
+    await gym.route.handler(makeMockHttpReq('GET', '/api/english-gym/state?sessionId=s2'), stateS2Res, peer)
+    const stateS2 = JSON.parse(stateS2Res.body)
+    assert.equal(stateS2.coach.unread, 0)
+    assert.equal(stateS2.coach.latest, null)
+
+    const stateS1Res = makeMockHttpRes()
+    await gym.route.handler(makeMockHttpReq('GET', '/api/english-gym/state?sessionId=s1'), stateS1Res, peer)
+    const stateS1 = JSON.parse(stateS1Res.body)
+    assert.equal(stateS1.coach.unread, 1)
+    assert.equal(stateS1.coach.latest.sessionId, 's1')
+
+    const stateGlobalRes = makeMockHttpRes()
+    await gym.route.handler(makeMockHttpReq('GET', '/api/english-gym/state'), stateGlobalRes, peer)
+    const stateGlobal = JSON.parse(stateGlobalRes.body)
+    assert.equal(stateGlobal.coach.unread, 1)
+    assert.equal(stateGlobal.coach.latest.sessionId, 's1')
+
+    // 5. Scoped /coach/read on s2 returns unread=0 and latest=null
+    const readS2Res = makeMockHttpRes()
+    await gym.route.handler(
+      makeMockHttpReq('POST', '/api/english-gym/coach/read', { scope: 'session', sessionId: 's2' }),
+      readS2Res,
+      peer,
+    )
+    const readS2 = JSON.parse(readS2Res.body)
+    assert.equal(readS2.changed, 0)
+    assert.equal(readS2.unread, 0)
+    assert.equal(readS2.latest, null)
+
+    // 6. Dual SSE streams: s2 init has unread=0/latest=null and never receives s1 live events
+    const sseReq1 = new EventEmitter()
+    const sseRes1 = makeMockHttpRes()
+    const sseReq2 = new EventEmitter()
+    const sseRes2 = makeMockHttpRes()
+    sseReqs.push(sseReq1, sseReq2)
+    sseRess.push(sseRes1, sseRes2)
+
+    await gym.route.handler(
+      { method: 'GET', url: '/api/english-gym/coach/stream?sessionId=s1', headers: { host: '127.0.0.1:60160' }, on: sseReq1.on.bind(sseReq1) },
+      sseRes1,
+      peer,
+    )
+    await gym.route.handler(
+      { method: 'GET', url: '/api/english-gym/coach/stream?sessionId=s2', headers: { host: '127.0.0.1:60160' }, on: sseReq2.on.bind(sseReq2) },
+      sseRes2,
+      peer,
+    )
+    assert.ok(sseRes1.body.includes('"unread":1'))
+    assert.ok(sseRes2.body.includes('"unread":0'))
+    assert.ok(sseRes2.body.includes('"latest":null'))
+    const s2AfterInitLen = sseRes2.body.length
+
+    ctx.emitSessionEvent(
+      { id: 's1' },
+      { seq: 2, type: 'user/message', data: { content: '再帮我看一下数据库连接池配置' } },
+    )
+    await new Promise((r) => setTimeout(r, 40))
+
+    assert.ok(sseRes1.body.includes('event: entry'))
+    const s2Delta = sseRes2.body.slice(s2AfterInitLen)
+    assert.equal(s2Delta.includes('event: entry'), false, 's2 stream must not receive s1 entry events')
+    assert.equal(s2Delta.includes('event: analyzing'), false, 's2 stream must not receive s1 analyzing events')
+  } finally {
+    for (const r of sseReqs) r.emit('close')
+    for (const r of sseRess) r.emit('close')
+    stopWatcher()
+    gym.close()
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

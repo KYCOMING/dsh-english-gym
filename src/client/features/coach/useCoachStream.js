@@ -31,9 +31,16 @@ export function useCoachSubscription() {
         })
       },
       analyzing(data) {
+        if (sessionId && data && data.sessionId && data.sessionId !== sessionId) return
         store.setCoach({ analyzing: Boolean(data.analyzing) })
       },
       entry(data) {
+        const entrySid =
+          (data && data.entry && data.entry.sessionId) ||
+          (data && data.latest && data.latest.sessionId) ||
+          (data && data.sessionId) ||
+          ''
+        if (sessionId && entrySid && entrySid !== sessionId) return
         store.setCoach({
           analyzing: false,
           unread: Number(data.unread) || 0,
@@ -42,12 +49,14 @@ export function useCoachSubscription() {
         store.bumpCoachRev()
       },
       read(data) {
+        if (sessionId && data && data.scope === 'session' && data.sessionId && data.sessionId !== sessionId) return
         store.setCoach({
           unread: Number(data.unread) || 0,
           ...(data.latest !== undefined ? { latest: data.latest } : {}),
         })
       },
       cleared(data) {
+        if (sessionId && data && data.scope === 'session' && data.sessionId && data.sessionId !== sessionId) return
         store.setCoach({
           unread: Number(data.unread) || 0,
           latest: data.latest !== undefined ? data.latest : null,
@@ -55,7 +64,7 @@ export function useCoachSubscription() {
         store.bumpCoachRev()
       },
     }),
-    [],
+    [sessionId],
   )
 
   useEventSource({
@@ -110,11 +119,13 @@ export function useCoachFeed({ open, active, sessionId }) {
       if (sessionId) qs.set('sessionId', sessionId)
       const res = await api('/coach/entries?' + qs.toString())
       setEntries(Array.isArray(res.entries) ? res.entries : [])
-      store.setCoach({
-        analyzing: Boolean(res.analyzing),
-        unread: Number(res.unread) || 0,
-        latest: res.latest !== undefined ? res.latest : null,
-      })
+      if (!sessionId || effectiveScope === 'session') {
+        store.setCoach({
+          analyzing: Boolean(res.analyzing),
+          unread: Number(res.unread) || 0,
+          latest: res.latest !== undefined ? res.latest : null,
+        })
+      }
       if (typeof res.enabled === 'boolean') {
         store.setSettings({
           liveCoach: res.enabled,
@@ -133,22 +144,39 @@ export function useCoachFeed({ open, active, sessionId }) {
     load()
   }, [open, active, coachRev, enabled, load])
 
+  const hasUnreadEntries = entries.some((e) => !e.seen)
+
   useEffect(() => {
-    if (!open || !active || unread <= 0) return
+    if (!open || !active) return
+    if (!sessionId || effectiveScope === 'session') {
+      if (unread <= 0) return
+      api('/coach/read', {
+        method: 'POST',
+        body: JSON.stringify({ sessionId, scope: effectiveScope }),
+      })
+        .then((res) => {
+          store.setCoach({
+            unread: Number(res.unread) || 0,
+            ...(res.latest !== undefined ? { latest: res.latest } : {}),
+          })
+        })
+        .catch(() => {
+          /* ignore */
+        })
+      return
+    }
+    if (!hasUnreadEntries) return
     api('/coach/read', {
       method: 'POST',
-      body: JSON.stringify({ sessionId, scope: 'all' }),
+      body: JSON.stringify({ sessionId: '', scope: 'all' }),
     })
-      .then((res) => {
-        store.setCoach({
-          unread: Number(res.unread) || 0,
-          ...(res.latest !== undefined ? { latest: res.latest } : {}),
-        })
+      .then(() => {
+        setEntries((prev) => prev.map((e) => (e.seen ? e : { ...e, seen: true })))
       })
       .catch(() => {
         /* ignore */
       })
-  }, [open, active, unread, sessionId])
+  }, [open, active, unread, hasUnreadEntries, sessionId, effectiveScope])
 
   const toggleEnabled = async (nextVal) => {
     if (busy) return

@@ -90,11 +90,13 @@ test('createSseHub attaches clients, broadcasts events, invokes onDisconnect, an
   hub.attach(c1.req, c1.res, {
     initialEvent: 'init',
     initialData: { ok: true, id: 1 },
+    meta: { sessionId: 's1' },
     onDisconnect: () => disconnects.push(1),
   })
   hub.attach(c2.req, c2.res, {
     initialEvent: 'init',
     initialData: { ok: true, id: 2 },
+    meta: { sessionId: 's2' },
     onDisconnect: () => disconnects.push(2),
   })
 
@@ -105,6 +107,10 @@ test('createSseHub attaches clients, broadcasts events, invokes onDisconnect, an
   hub.broadcast('entry', { text: 'hello' })
   assert.match(c1.getOutput(), /event: entry\ndata: \{"text":"hello"\}\n\n/)
   assert.match(c2.getOutput(), /event: entry\ndata: \{"text":"hello"\}\n\n/)
+
+  hub.broadcast('scoped', (meta) => (meta && meta.sessionId === 's1' ? { only: 's1' } : undefined))
+  assert.match(c1.getOutput(), /event: scoped\ndata: \{"only":"s1"\}\n\n/)
+  assert.equal(c2.getOutput().includes('event: scoped'), false)
 
   c1.req.emit('close')
   assert.equal(hub.size(), 1)

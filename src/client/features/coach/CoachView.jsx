@@ -117,6 +117,17 @@ export function CoachView({ open, active, sessionId }) {
             <span>伴随中</span>
           </span>
           <div className="eg-coach-bar-right">
+            {hasSession ? (
+              <button
+                type="button"
+                className={'eg-coach-scope-btn' + (scope === 'session' ? ' active' : '')}
+                aria-pressed={scope === 'session' ? 'true' : 'false'}
+                title={scope === 'session' ? '当前仅看本会话，点击查看全部会话' : '当前看全部会话，点击仅看本会话'}
+                onClick={() => setScope(scope === 'session' ? 'all' : 'session')}
+              >
+                仅本会话
+              </button>
+            ) : null}
             <button
               type="button"
               className="eg-switch eg-coach-switch"

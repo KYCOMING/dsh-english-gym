@@ -18,7 +18,10 @@ export function createCoreRoutes({ ctx, conf, dir, settings, coach, weekly, getS
     {
       method: 'GET',
       path: '/state',
-      handler: ({ res }) => sendJson(res, 200, getSummary()),
+      handler: ({ url, res }) => {
+        const sessionId = (url && url.searchParams && url.searchParams.get('sessionId')) || ''
+        return sendJson(res, 200, getSummary({ sessionId }))
+      },
     },
     {
       method: 'GET',

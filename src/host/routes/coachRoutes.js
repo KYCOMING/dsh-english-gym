@@ -23,6 +23,7 @@ export function createCoachRoutes({ coach, sseHub }) {
           initialEvent: 'init',
           initialData: coach.getSummary({ sessionId }),
           onDisconnect: release,
+          meta: { sessionId: sessionId.trim() },
         })
       },
     },

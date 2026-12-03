@@ -34,12 +34,13 @@ export function createSseHub({ heartbeatMs = DEFAULT_HEARTBEAT_MS } = {}) {
     }
   }
 
-  function attach(req, res, { initialEvent = 'init', initialData, onDisconnect } = {}) {
+  function attach(req, res, { initialEvent = 'init', initialData, onDisconnect, meta = null } = {}) {
     startSse(res)
     const client = {
       res,
       heartbeat: null,
       closed: false,
+      meta,
       onDisconnect: typeof onDisconnect === 'function' ? onDisconnect : null,
     }
     clients.add(client)
@@ -70,13 +71,16 @@ export function createSseHub({ heartbeatMs = DEFAULT_HEARTBEAT_MS } = {}) {
   }
 
   function broadcast(eventName, payload) {
+    const isSelector = typeof payload === 'function'
     for (const client of Array.from(clients)) {
       if (client.closed || client.res.writableEnded || client.res.destroyed) {
         cleanupClient(client)
         continue
       }
       try {
-        sendSse(client.res, eventName, payload)
+        const data = isSelector ? payload(client.meta) : payload
+        if (data === undefined) continue
+        sendSse(client.res, eventName, data)
       } catch {
         cleanupClient(client)
       }

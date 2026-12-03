@@ -52,10 +52,13 @@ export function createEnglishGym(ctx, rawConfig) {
 
   const coachSseHub = createSseHub()
   const weeklySseHub = createSseHub()
-  const offCoachEvents = coach.subscribe((event, payload) => coachSseHub.broadcast(event, payload))
+  const offCoachEvents = coach.subscribe((event, payload) =>
+    coachSseHub.broadcast(event, (meta) => coach.projectEvent(event, payload, (meta && meta.sessionId) || '')),
+  )
   const offWeeklyEvents = weekly.onEvent((event, payload) => weeklySseHub.broadcast(event, payload))
 
-  const getSummary = () => buildSummary({ dir, conf, weeklySvc: weekly })
+  const getSummary = (opts = {}) =>
+    buildSummary({ dir, conf, weeklySvc: weekly, sessionId: (opts && opts.sessionId) || '' })
 
   const handler = createRouter({
     ctx,

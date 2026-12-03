@@ -7,6 +7,7 @@ import {
   clearCoachEntries,
   countUnreadCoachEntries,
   deleteCoachEntry,
+  getCoachEntrySessionId,
   getLatestCoachEntry,
   hasCoachDedupKey,
   insertCoachEntry,
@@ -294,6 +295,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
   async function drainQueue() {
     if (running || closed) return
     running = true
+    let lastSessionId = ''
     try {
       while (queue.length > 0 && !closed) {
         const settings = readSettings()
@@ -303,6 +305,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
         }
         const task = queue.shift()
         if (!task) continue
+        lastSessionId = task.sessionId || ''
 
         activePreview = { sessionId: task.sessionId, mode: task.mode }
         emit('analyzing', { analyzing: true, sessionId: task.sessionId, mode: task.mode })
@@ -340,9 +343,10 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
           })
 
           if (inserted) {
-            const unread = countUnreadCoachEntries(dir)
-            const latest = getLatestCoachEntry(dir, { sessionId: task.sessionId }) || inserted
-            emit('entry', { entry: inserted, unread, latest })
+            const target = resolveSummaryScope(task.sessionId)
+            const unread = countUnreadCoachEntries(dir, target)
+            const latest = getLatestCoachEntry(dir, target) || inserted
+            emit('entry', { entry: inserted, sessionId: task.sessionId || '', unread, latest })
           }
         } catch (err) {
           if (!ac.signal.aborted) {
@@ -350,13 +354,16 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
           }
         } finally {
           if (activeAbort === ac) activeAbort = null
+          if (!closed && queue.length > 0 && task.sessionId && (queue[0].sessionId || '') !== task.sessionId) {
+            emit('analyzing', { analyzing: false, sessionId: task.sessionId, scopedOnly: true })
+          }
         }
       }
     } finally {
       running = false
       activePreview = null
       if (!closed) {
-        emit('analyzing', { analyzing: false })
+        emit('analyzing', { analyzing: false, sessionId: lastSessionId })
       }
     }
   }
@@ -469,59 +476,121 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     }
   }
 
-  function getSummary({ sessionId = '' } = {}) {
+  function resolveSummaryScope(sessionId = '', scope = '') {
+    const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
+    if (scope === 'session') return { scope: 'session', sessionId: sid }
+    if (scope === 'all') return { scope: 'all', sessionId: '' }
+    return sid ? { scope: 'session', sessionId: sid } : { scope: 'all', sessionId: '' }
+  }
+
+  function isAnalyzingFor(target) {
+    if (target.scope === 'session') {
+      return Boolean(target.sessionId && activePreview && activePreview.sessionId === target.sessionId)
+    }
+    return Boolean(running || activePreview)
+  }
+
+  function getSummary({ sessionId = '', scope = '' } = {}) {
     const settings = readSettings()
+    const target = resolveSummaryScope(sessionId, scope)
     return {
       enabled: settings.liveCoach,
       mode: settings.liveCoachMode,
-      analyzing: Boolean(running || activePreview),
-      unread: countUnreadCoachEntries(dir),
-      latest: getLatestCoachEntry(dir, { sessionId }),
+      analyzing: isAnalyzingFor(target),
+      unread: countUnreadCoachEntries(dir, target),
+      latest: getLatestCoachEntry(dir, target),
     }
   }
 
   function listEntries({ sessionId = '', scope = 'all', mode = 'all', limit = 50 } = {}) {
     const settings = readSettings()
+    const target = resolveSummaryScope(sessionId, scope)
     return {
       entries: listCoachEntries(dir, { sessionId, scope, mode, limit }),
-      unread: countUnreadCoachEntries(dir),
-      latest: getLatestCoachEntry(dir, { sessionId }),
-      analyzing: Boolean(running || activePreview),
+      unread: countUnreadCoachEntries(dir, target),
+      latest: getLatestCoachEntry(dir, target),
+      analyzing: isAnalyzingFor(target),
       enabled: settings.liveCoach,
       mode: settings.liveCoachMode,
     }
   }
 
   function markRead({ sessionId = '', scope = 'all' } = {}) {
+    const target = resolveSummaryScope(sessionId, scope)
     const changed = markCoachEntriesRead(dir, { sessionId, scope })
-    const summary = getSummary({ sessionId })
+    const summary = getSummary(target)
     if (changed > 0) {
-      emit('read', { unread: summary.unread, latest: summary.latest })
+      emit('read', { unread: summary.unread, latest: summary.latest, scope: target.scope, sessionId: target.sessionId })
     }
     return { ok: true, changed, ...summary }
   }
 
   function removeEntry(entryUuid, { sessionId = '' } = {}) {
+    const entrySessionId = getCoachEntrySessionId(dir, entryUuid)
     const deleted = deleteCoachEntry(dir, entryUuid)
     const summary = getSummary({ sessionId })
     if (deleted) {
-      emit('cleared', { unread: summary.unread, latest: summary.latest })
+      emit('cleared', {
+        unread: summary.unread,
+        latest: summary.latest,
+        scope: entrySessionId ? 'session' : 'all',
+        sessionId: entrySessionId,
+      })
     }
     return { ok: true, deleted, ...summary }
   }
 
   function clearAll({ sessionId = '', scope = 'all' } = {}) {
+    const target = resolveSummaryScope(sessionId, scope)
     const removed = clearCoachEntries(dir, { sessionId, scope })
-    const summary = getSummary({ sessionId })
+    const summary = getSummary(target)
     if (removed > 0) {
-      emit('cleared', { unread: summary.unread, latest: summary.latest })
+      emit('cleared', { unread: summary.unread, latest: summary.latest, scope: target.scope, sessionId: target.sessionId })
     }
     return { ok: true, removed, ...summary }
   }
 
   function notifyCleared() {
     const summary = getSummary()
-    emit('cleared', { unread: summary.unread, latest: summary.latest })
+    emit('cleared', { unread: summary.unread, latest: summary.latest, scope: 'all', sessionId: '' })
+  }
+
+  function projectEvent(eventName, payload, clientSessionId = '') {
+    const clientSid = typeof clientSessionId === 'string' ? clientSessionId.trim() : ''
+    const p = payload && typeof payload === 'object' ? payload : {}
+    if (eventName === 'init') {
+      const summary = getSummary({ sessionId: clientSid })
+      return {
+        ...summary,
+        enabled: p.enabled !== undefined ? p.enabled : summary.enabled,
+        mode: p.mode !== undefined ? p.mode : summary.mode,
+        ...(p.analyzing === false ? { analyzing: false } : {}),
+      }
+    }
+    if (eventName === 'analyzing') {
+      if (p.scopedOnly && !clientSid) return undefined
+      if (clientSid && p.sessionId && p.sessionId !== clientSid) return undefined
+      return {
+        analyzing: Boolean(p.analyzing),
+        ...(p.sessionId ? { sessionId: p.sessionId } : {}),
+        ...(p.mode ? { mode: p.mode } : {}),
+      }
+    }
+    if (eventName === 'entry') {
+      const entrySid = (p.entry && p.entry.sessionId) || p.sessionId || ''
+      if (clientSid && entrySid !== clientSid) return undefined
+      const summary = getSummary({ sessionId: clientSid })
+      return { entry: p.entry, unread: summary.unread, latest: summary.latest || p.entry }
+    }
+    if (eventName === 'read' || eventName === 'cleared') {
+      if (clientSid && p.scope === 'session' && p.sessionId !== clientSid) return undefined
+      const summary = getSummary({ sessionId: clientSid })
+      return {
+        unread: summary.unread,
+        latest: summary.latest,
+      }
+    }
+    return payload
   }
 
   /**
@@ -568,6 +637,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     removeEntry,
     clearAll,
     notifyCleared,
+    projectEvent,
     trackClient,
     subscribe,
     // Exposed for unit testing & deterministic diagnostics:

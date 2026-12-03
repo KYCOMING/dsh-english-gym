@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useStyle } from '#client/core/style.js'
 import { refreshStats, shallowEqual, store, useSharedSelector } from '#client/core/store.js'
 import { useCoachSubscription } from '#client/features/coach/useCoachStream.js'
@@ -49,8 +49,13 @@ export function EnglishGymPill(props) {
     shallowEqual,
   )
   const sessionId = props && typeof props.sessionId === 'string' ? props.sessionId : ''
+  const prevSidRef = useRef(sessionId)
   useEffect(() => {
     store.setSessionId(sessionId)
+    if (prevSidRef.current !== sessionId) {
+      prevSidRef.current = sessionId
+      if (store.stats) refreshStats()
+    }
     return () => {
       if (sessionId && store.sessionId === sessionId) store.setSessionId('')
     }
