@@ -1,14 +1,20 @@
 import { readJson } from '#core/store.js'
 import {
+  countBuiltinWordBanks,
   deleteCustomWordBank,
-  listCustomWordBanks,
+  getBuiltinLexiconVersion,
+  listAllWordBanks,
   loadCustomWordBank,
+  loadWordBankFromDb,
   readWordBankId,
   saveCustomWordBank,
+  syncBuiltinWordBanks,
 } from './wordRepo.js'
 import { normalizePhonetic } from './wordText.js'
+import { ensureBuiltinMorphemes } from './wordMorphemes.js'
 
 export const BUILTIN_BANK_ID = 'builtin'
+export const BUILTIN_LEXICON_VERSION = 1
 
 const BUILTIN_FILES = [
   { id: BUILTIN_BANK_ID, name: '内置 · CET4', file: './data/cet4.json' },
@@ -17,7 +23,7 @@ const BUILTIN_FILES = [
   { id: 'builtin-toefl', name: '内置 · 托福', file: './data/toefl.json' },
 ]
 
-const builtinCache = new Map()
+const builtinSourceCache = new Map()
 
 function normalizeEntry(row) {
   if (!row || typeof row !== 'object') return null
@@ -36,8 +42,8 @@ function normalizeEntry(row) {
   }
 }
 
-function loadBuiltin(meta) {
-  const cached = builtinCache.get(meta.id)
+function loadBuiltinSource(meta) {
+  const cached = builtinSourceCache.get(meta.id)
   if (cached) return cached
   const data = readJson(new URL(meta.file, import.meta.url), null)
   const rows = data && Array.isArray(data.entries) ? data.entries : []
@@ -47,8 +53,26 @@ function loadBuiltin(meta) {
     source: (data && typeof data.source === 'string' && data.source) || 'builtin',
     entries: rows.map(normalizeEntry).filter(Boolean),
   }
-  builtinCache.set(meta.id, bank)
+  builtinSourceCache.set(meta.id, bank)
   return bank
+}
+
+function loadAllBuiltinSources() {
+  return BUILTIN_FILES.map((meta) => loadBuiltinSource(meta))
+}
+
+export function ensureBuiltinWordBanks(dir) {
+  const version = getBuiltinLexiconVersion(dir)
+  if (version !== BUILTIN_LEXICON_VERSION || countBuiltinWordBanks(dir) < BUILTIN_FILES.length) {
+    syncBuiltinWordBanks(dir, loadAllBuiltinSources(), BUILTIN_LEXICON_VERSION)
+  }
+  try {
+    ensureBuiltinMorphemes(dir)
+  } catch (error) {
+    // A morpheme sync failure must not break the word-bank view; the next
+    // call retries because builtin_morphemes_version is only set on success.
+    console.warn('[english-gym] morpheme sync skipped:', error && error.message)
+  }
 }
 
 function getBuiltinMeta(id) {
@@ -64,34 +88,20 @@ export function isValidBankId(id) {
 }
 
 export function listWordBanks(dir) {
-  const banks = BUILTIN_FILES.map((meta) => {
-    const bank = loadBuiltin(meta)
-    return {
-      id: bank.id,
-      name: bank.name,
-      count: bank.entries.length,
-      source: 'builtin',
-      createdAt: null,
-      builtin: true,
-    }
-  })
-  for (const custom of listCustomWordBanks(dir)) {
-    banks.push(custom)
-  }
-  banks.sort((a, b) => {
-    if (a.builtin && b.builtin) return 0
-    if (a.builtin) return -1
-    if (b.builtin) return 1
-    return String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
-  })
-  return banks
+  ensureBuiltinWordBanks(dir)
+  return listAllWordBanks(dir)
 }
 
 export function loadWordBank(dir, id) {
-  const meta = getBuiltinMeta(id || BUILTIN_BANK_ID)
-  if (meta) return loadBuiltin(meta)
-  if (!isValidBankId(id)) return null
-  const data = loadCustomWordBank(dir, id)
+  const targetId = id || BUILTIN_BANK_ID
+  if (isBuiltinBankId(targetId)) {
+    ensureBuiltinWordBanks(dir)
+    const bank = loadWordBankFromDb(dir, targetId)
+    if (bank && Array.isArray(bank.entries)) return bank
+    return loadBuiltinSource(getBuiltinMeta(targetId))
+  }
+  if (!isValidBankId(targetId)) return null
+  const data = loadCustomWordBank(dir, targetId)
   if (!data || !Array.isArray(data.entries)) return null
   return {
     id: data.id,
@@ -106,7 +116,7 @@ export function saveWordBank(dir, bank) {
     name: bank.name,
     source: bank.source || 'import',
     createdAt: bank.createdAt || new Date().toISOString(),
-    entries: bank.entries,
+    entries: (Array.isArray(bank.entries) ? bank.entries : []).map(normalizeEntry).filter(Boolean),
   }
   saveCustomWordBank(dir, payload)
   return payload

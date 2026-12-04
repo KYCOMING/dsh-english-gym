@@ -301,25 +301,529 @@ export function writeReportToDb(db, day, report) {
   }
 }
 
-export function writeWordBankToDb(db, bank) {
+export function writeWordBankToDb(db, bank, options = {}) {
   const now = new Date().toISOString()
-  const entries = Array.isArray(bank.entries) ? bank.entries : []
-  const createdAt = typeof bank.createdAt === 'string' && bank.createdAt ? bank.createdAt : now
-  const bankId = String(bank.id)
-  const name = String(bank.name || '未命名词库')
-  const source = String(bank.source || 'import')
-  const entriesJson = JSON.stringify(entries)
+  const kind = options && options.kind === 'builtin' ? 'builtin' : 'custom'
+  const sortOrder = Number.isFinite(Number(options && options.sortOrder)) ? Math.trunc(Number(options.sortOrder)) : 0
+  const bankId = String(bank && bank.id ? bank.id : '')
+  if (!bankId) return
+  const name = String((bank && bank.name) || '未命名词库')
+  const source = String((bank && bank.source) || (kind === 'builtin' ? 'builtin' : 'import'))
+  const createdAt = typeof (bank && bank.createdAt) === 'string' && bank.createdAt ? bank.createdAt : now
+  const entries = dedupeBankEntries(bank && bank.entries)
+
+  runInTransaction(db, () => {
+    upsertWordBankMeta(db, {
+      bankId,
+      name,
+      kind,
+      source,
+      sortOrder,
+      wordCount: entries.length,
+      createdAt,
+      now,
+    })
+    db.prepare('DELETE FROM word_bank_items WHERE bank_id = ?').run(bankId)
+
+    const insertItem = prepareInsertBankItem(db)
+    if (kind === 'custom') {
+      const insertCustomWord = db.prepare(
+        `INSERT OR IGNORE INTO words (
+           word_key, word, entry_type, meaning, pos, uk, us, phonetic, example, example_zh,
+           source, created_at, updated_at
+         )
+         VALUES (?, ?, 'word', ?, ?, ?, ?, ?, ?, ?, 'custom', ?, ?)`,
+      )
+      entries.forEach((entry, idx) => {
+        insertCustomWord.run(
+          entry.wordKey,
+          entry.word,
+          entry.meaning,
+          entry.pos,
+          entry.uk,
+          entry.us,
+          entry.phonetic,
+          entry.example,
+          entry.exampleZh,
+          createdAt,
+          now,
+        )
+        insertItem.run(
+          bankId,
+          entry.wordKey,
+          idx,
+          entry.word,
+          entry.meaning,
+          entry.pos,
+          entry.uk,
+          entry.us,
+          entry.phonetic,
+          entry.example,
+          entry.exampleZh,
+          createdAt,
+        )
+      })
+      pruneOrphanWords(db, 'custom')
+    } else {
+      const selectWord = db.prepare(
+        `SELECT word, meaning, pos, uk, us, phonetic, example, example_zh AS exampleZh
+         FROM words WHERE word_key = ?`,
+      )
+      const upsertBuiltinWord = prepareUpsertBuiltinWord(db)
+      entries.forEach((entry, idx) => {
+        const existing = selectWord.get(entry.wordKey)
+        if (!existing) {
+          upsertBuiltinWord(entry, now)
+          insertItem.run(bankId, entry.wordKey, idx, null, null, null, null, null, null, null, null, createdAt)
+        } else {
+          insertItem.run(
+            bankId,
+            entry.wordKey,
+            idx,
+            entry.word !== existing.word ? entry.word : null,
+            entry.meaning !== existing.meaning ? entry.meaning : null,
+            entry.pos !== existing.pos ? entry.pos : null,
+            entry.uk !== existing.uk ? entry.uk : null,
+            entry.us !== existing.us ? entry.us : null,
+            entry.phonetic !== existing.phonetic ? entry.phonetic : null,
+            entry.example !== existing.example ? entry.example : null,
+            entry.exampleZh !== existing.exampleZh ? entry.exampleZh : null,
+            createdAt,
+          )
+        }
+      })
+    }
+  })
+}
+
+function normalizeRawWordEntry(row) {
+  if (!row || typeof row !== 'object') return null
+  const word = String(row.word || '').trim()
+  const meaning = String(row.meaning || '').trim()
+  if (!word || !meaning) return null
+  return {
+    wordKey: word.toLowerCase(),
+    word,
+    meaning,
+    pos: String(row.pos || '').trim(),
+    uk: String(row.uk ?? row.ukphone ?? row.phoneticUk ?? row.phonetic_uk ?? '').trim(),
+    us: String(row.us ?? row.usphone ?? row.phoneticUs ?? row.phonetic_us ?? '').trim(),
+    phonetic: String(row.phonetic ?? row.ipa ?? '').trim(),
+    example: String(row.example || '').trim(),
+    exampleZh: String(row.exampleZh ?? row.example_zh ?? '').trim(),
+  }
+}
+
+function dedupeBankEntries(rawEntries) {
+  const seen = new Set()
+  const out = []
+  for (const raw of Array.isArray(rawEntries) ? rawEntries : []) {
+    const entry = normalizeRawWordEntry(raw)
+    if (!entry || seen.has(entry.wordKey)) continue
+    seen.add(entry.wordKey)
+    out.push(entry)
+  }
+  return out
+}
+
+function upsertWordBankMeta(db, { bankId, name, kind, source, sortOrder, wordCount, createdAt, now }) {
   const updated = db
     .prepare(
-      `UPDATE wordbanks
-       SET name = ?, source = ?, word_count = ?, entries_json = ?, updated_at = ?
+      `UPDATE word_banks
+       SET name = ?, kind = ?, source = ?, sort_order = ?, word_count = ?, updated_at = ?
        WHERE bank_id = ?`,
     )
-    .run(name, source, entries.length, entriesJson, now, bankId)
+    .run(name, kind, source, sortOrder, wordCount, now, bankId)
   if (!updated.changes) {
     db.prepare(
-      `INSERT INTO wordbanks (bank_id, name, source, word_count, entries_json, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    ).run(bankId, name, source, entries.length, entriesJson, createdAt, now)
+      `INSERT INTO word_banks (bank_id, name, kind, source, sort_order, word_count, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(bankId, name, kind, source, sortOrder, wordCount, createdAt, now)
   }
+}
+
+function prepareInsertBankItem(db) {
+  return db.prepare(
+    `INSERT INTO word_bank_items (
+       bank_id, word_key, sort_order,
+       word_override, meaning_override, pos_override, uk_override, us_override,
+       phonetic_override, example_override, example_zh_override, created_at
+     )
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+}
+
+function prepareUpsertBuiltinWord(db) {
+  const update = db.prepare(
+    `UPDATE words
+     SET word = ?, entry_type = 'word', meaning = ?, pos = ?, uk = ?, us = ?, phonetic = ?,
+         example = ?, example_zh = ?, source = 'builtin', updated_at = ?
+     WHERE word_key = ?`,
+  )
+  const insert = db.prepare(
+    `INSERT INTO words (
+       word_key, word, entry_type, meaning, pos, uk, us, phonetic, example, example_zh,
+       source, created_at, updated_at
+     )
+     VALUES (?, ?, 'word', ?, ?, ?, ?, ?, ?, ?, 'builtin', ?, ?)`,
+  )
+  return (entry, now) => {
+    const res = update.run(
+      entry.word,
+      entry.meaning,
+      entry.pos,
+      entry.uk,
+      entry.us,
+      entry.phonetic,
+      entry.example,
+      entry.exampleZh,
+      now,
+      entry.wordKey,
+    )
+    if (!res.changes) {
+      insert.run(
+        entry.wordKey,
+        entry.word,
+        entry.meaning,
+        entry.pos,
+        entry.uk,
+        entry.us,
+        entry.phonetic,
+        entry.example,
+        entry.exampleZh,
+        now,
+        now,
+      )
+    }
+  }
+}
+
+function pruneOrphanWords(db, source) {
+  db.prepare(
+    `DELETE FROM words
+     WHERE source = ?
+       AND NOT EXISTS (SELECT 1 FROM word_bank_items wbi WHERE wbi.word_key = words.word_key)`,
+  ).run(source)
+}
+
+export function syncBuiltinWordBanksToDb(db, banks, version) {
+  const now = new Date().toISOString()
+  const list = Array.isArray(banks) ? banks : []
+
+  runInTransaction(db, () => {
+    const canonicalByKey = new Map()
+    const activeBankIds = new Set()
+    const upsertBuiltinWord = prepareUpsertBuiltinWord(db)
+    const insertItem = prepareInsertBankItem(db)
+    const clearBankItems = db.prepare('DELETE FROM word_bank_items WHERE bank_id = ?')
+
+    list.forEach((bank, bankIndex) => {
+      if (!bank || !bank.id) return
+      const bankId = String(bank.id)
+      const name = String(bank.name || bankId)
+      const source = String(bank.source || 'builtin')
+      const entries = dedupeBankEntries(bank.entries)
+      activeBankIds.add(bankId)
+
+      upsertWordBankMeta(db, {
+        bankId,
+        name,
+        kind: 'builtin',
+        source,
+        sortOrder: bankIndex,
+        wordCount: entries.length,
+        createdAt: now,
+        now,
+      })
+      clearBankItems.run(bankId)
+
+      entries.forEach((entry, idx) => {
+        const canonical = canonicalByKey.get(entry.wordKey)
+        if (!canonical) {
+          upsertBuiltinWord(entry, now)
+          canonicalByKey.set(entry.wordKey, entry)
+          insertItem.run(bankId, entry.wordKey, idx, null, null, null, null, null, null, null, null, now)
+        } else {
+          insertItem.run(
+            bankId,
+            entry.wordKey,
+            idx,
+            entry.word !== canonical.word ? entry.word : null,
+            entry.meaning !== canonical.meaning ? entry.meaning : null,
+            entry.pos !== canonical.pos ? entry.pos : null,
+            entry.uk !== canonical.uk ? entry.uk : null,
+            entry.us !== canonical.us ? entry.us : null,
+            entry.phonetic !== canonical.phonetic ? entry.phonetic : null,
+            entry.example !== canonical.example ? entry.example : null,
+            entry.exampleZh !== canonical.exampleZh ? entry.exampleZh : null,
+            now,
+          )
+        }
+      })
+    })
+
+    const existingBuiltins = db.prepare("SELECT bank_id FROM word_banks WHERE kind = 'builtin'").all()
+    const deleteBank = db.prepare('DELETE FROM word_banks WHERE bank_id = ?')
+    for (const row of existingBuiltins) {
+      if (!activeBankIds.has(row.bank_id)) {
+        deleteBank.run(row.bank_id)
+      }
+    }
+
+    pruneOrphanWords(db, 'builtin')
+    upsertMeta(db, 'builtin_lexicon_version', version, now)
+  })
+}
+
+export function deleteWordBankFromDb(db, bankId, { onlyCustom = true } = {}) {
+  const id = String(bankId || '')
+  if (!id) return false
+  return runInTransaction(db, () => {
+    const sql = onlyCustom
+      ? "DELETE FROM word_banks WHERE bank_id = ? AND kind = 'custom'"
+      : 'DELETE FROM word_banks WHERE bank_id = ?'
+    const changes = Number(db.prepare(sql).run(id).changes || 0)
+    if (changes > 0) {
+      pruneOrphanWords(db, 'custom')
+    }
+    return changes > 0
+  })
+}
+
+const VALID_AFFIX_KINDS = new Set(['prefix', 'root', 'suffix'])
+
+function normalizeAffixKind(raw) {
+  const kind = String(raw || '').trim().toLowerCase()
+  return VALID_AFFIX_KINDS.has(kind) ? kind : ''
+}
+
+export function writeAffixToDb(db, affix) {
+  if (!affix || typeof affix !== 'object') return false
+  const affixKey = String(affix.affixKey ?? affix.key ?? '').trim().toLowerCase()
+  const affixKind = normalizeAffixKind(affix.affixKind ?? affix.kind)
+  if (!affixKey || !affixKind) return false
+
+  const now = new Date().toISOString()
+  const display = String(affix.display || affixKey).trim()
+  const variants = Array.isArray(affix.variants)
+    ? Array.from(new Set(affix.variants.map((v) => String(v || '').trim()).filter(Boolean)))
+    : []
+  const variantsJson = JSON.stringify(variants)
+  const meaningZh = String(affix.meaningZh ?? affix.meaning_zh ?? affix.meaning ?? '').trim()
+  const origin = String(affix.origin || '').trim().toLowerCase()
+  const note = String(affix.note || '').trim()
+  const source = affix.source === 'llm' ? 'llm' : 'builtin'
+
+  const updated = db
+    .prepare(
+      `UPDATE affixes
+       SET display = ?, variants_json = ?, meaning_zh = ?, origin = ?, note = ?, source = ?, updated_at = ?
+       WHERE affix_key = ? AND affix_kind = ?`,
+    )
+    .run(display, variantsJson, meaningZh, origin, note, source, now, affixKey, affixKind)
+
+  if (!updated.changes) {
+    db.prepare(
+      `INSERT INTO affixes (
+         affix_key, affix_kind, display, variants_json, meaning_zh, origin, note, source, created_at, updated_at
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(affixKey, affixKind, display, variantsJson, meaningZh, origin, note, source, now, now)
+  }
+  return true
+}
+
+export function writeWordMorphemeToDb(db, record) {
+  if (!record || typeof record !== 'object') return false
+  const wordKey = String(record.wordKey ?? record.word ?? '').trim().toLowerCase()
+  if (!wordKey) return false
+
+  const now = new Date().toISOString()
+  const splittable = record.splittable === false || record.splittable === 0 ? 0 : 1
+  const parts = []
+  for (const raw of Array.isArray(record.parts) ? record.parts : []) {
+    if (!raw || typeof raw !== 'object') continue
+    const kind = normalizeAffixKind(raw.kind)
+    const text = String(raw.text || '').trim()
+    const affixKey = String(raw.affixKey ?? raw.affix_key ?? '').trim().toLowerCase()
+    const meaning = String(raw.meaning || '').trim()
+    if (!kind || (!text && !affixKey)) continue
+    parts.push({
+      text: text || affixKey,
+      kind,
+      affixKey: affixKey || text.toLowerCase(),
+      meaning,
+    })
+  }
+
+  const partsJson = JSON.stringify(parts)
+  const mnemonic = String(record.mnemonic || '').trim()
+  const etymology = String(record.etymology || '').trim()
+  const source = record.source === 'llm' ? 'llm' : 'builtin'
+
+  runInTransaction(db, () => {
+    const updated = db
+      .prepare(
+        `UPDATE word_morphemes
+         SET splittable = ?, parts_json = ?, mnemonic = ?, etymology = ?, source = ?, updated_at = ?
+         WHERE word_key = ?`,
+      )
+      .run(splittable, partsJson, mnemonic, etymology, source, now, wordKey)
+
+    if (!updated.changes) {
+      db.prepare(
+        `INSERT INTO word_morphemes (
+           word_key, splittable, parts_json, mnemonic, etymology, source, created_at, updated_at
+         )
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(wordKey, splittable, partsJson, mnemonic, etymology, source, now, now)
+    }
+
+    db.prepare('DELETE FROM word_affix_links WHERE word_key = ?').run(wordKey)
+    if (splittable) {
+      const insertLink = db.prepare(
+        `INSERT INTO word_affix_links (word_key, affix_key, affix_kind, part_text, position, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      parts.forEach((part, idx) => {
+        if (!part.affixKey || !part.kind) return
+        insertLink.run(wordKey, part.affixKey, part.kind, part.text, idx, now)
+      })
+    }
+  })
+  return true
+}
+
+/**
+ * Bulk sync the built-in affix dictionary and morpheme breakdowns in one transaction.
+ *
+ * The per-record helpers open a transaction each, which is far too slow for the
+ * full 12k-word payload. Builtin rows that vanished from the static data are
+ * pruned; custom/llm rows for other word keys are left untouched.
+ */
+export function syncBuiltinMorphemesToDb(db, affixes, morphemes, version) {
+  const now = new Date().toISOString()
+  const affixList = Array.isArray(affixes) ? affixes : []
+  const morphemeList = Array.isArray(morphemes) ? morphemes : []
+
+  return runInTransaction(db, () => {
+    const upsertAffix = db.prepare(
+      `INSERT INTO affixes (
+         affix_key, affix_kind, display, variants_json, meaning_zh, origin, note, source, created_at, updated_at
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'builtin', ?, ?)
+       ON CONFLICT(affix_key, affix_kind) DO UPDATE SET
+         display = excluded.display,
+         variants_json = excluded.variants_json,
+         meaning_zh = excluded.meaning_zh,
+         origin = excluded.origin,
+         note = excluded.note,
+         source = excluded.source,
+         updated_at = excluded.updated_at`,
+    )
+    const affixKeys = new Set()
+    for (const affix of affixList) {
+      if (!affix || typeof affix !== 'object') continue
+      const affixKey = String(affix.affixKey ?? affix.key ?? '').trim().toLowerCase()
+      const affixKind = normalizeAffixKind(affix.affixKind ?? affix.kind)
+      if (!affixKey || !affixKind) continue
+      const display = String(affix.display || affixKey).trim()
+      const variants = Array.isArray(affix.variants)
+        ? Array.from(new Set(affix.variants.map((value) => String(value || '').trim()).filter(Boolean)))
+        : []
+      const meaningZh = String(affix.meaningZh ?? affix.meaning_zh ?? affix.meaning ?? '').trim()
+      const origin = String(affix.origin || '').trim().toLowerCase()
+      const note = String(affix.note || '').trim()
+      upsertAffix.run(
+        affixKey,
+        affixKind,
+        display,
+        JSON.stringify(variants),
+        meaningZh,
+        origin,
+        note,
+        now,
+        now,
+      )
+      affixKeys.add(`${affixKey}|${affixKind}`)
+    }
+
+    const upsertMorpheme = db.prepare(
+      `INSERT INTO word_morphemes (
+         word_key, splittable, parts_json, mnemonic, etymology, source, created_at, updated_at
+       )
+       VALUES (?, ?, ?, ?, ?, 'builtin', ?, ?)
+       ON CONFLICT(word_key) DO UPDATE SET
+         splittable = excluded.splittable,
+         parts_json = excluded.parts_json,
+         mnemonic = excluded.mnemonic,
+         etymology = excluded.etymology,
+         source = excluded.source,
+         updated_at = excluded.updated_at`,
+    )
+    const deleteLinks = db.prepare('DELETE FROM word_affix_links WHERE word_key = ?')
+    const insertLink = db.prepare(
+      `INSERT INTO word_affix_links (word_key, affix_key, affix_kind, part_text, position, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    const wordKeys = new Set()
+
+    for (const record of morphemeList) {
+      if (!record || typeof record !== 'object') continue
+      const wordKey = String(record.wordKey ?? record.word ?? '').trim().toLowerCase()
+      if (!wordKey) continue
+      const splittable = record.splittable === false || record.splittable === 0 ? 0 : 1
+      const parts = []
+      for (const raw of Array.isArray(record.parts) ? record.parts : []) {
+        if (!raw || typeof raw !== 'object') continue
+        const kind = normalizeAffixKind(raw.kind)
+        const text = String(raw.text || '').trim()
+        const affixKey = String(raw.affixKey ?? raw.affix_key ?? '').trim().toLowerCase()
+        const meaning = String(raw.meaning || '').trim()
+        if (!kind || (!text && !affixKey)) continue
+        parts.push({ text: text || affixKey, kind, affixKey: affixKey || text.toLowerCase(), meaning })
+      }
+      const mnemonic = String(record.mnemonic || '').trim()
+      const etymology = String(record.etymology || '').trim()
+      upsertMorpheme.run(wordKey, splittable, JSON.stringify(parts), mnemonic, etymology, now, now)
+      wordKeys.add(wordKey)
+      deleteLinks.run(wordKey)
+      if (splittable) {
+        parts.forEach((part, idx) => {
+          if (!part.affixKey || !part.kind) return
+          insertLink.run(wordKey, part.affixKey, part.kind, part.text, idx, now)
+        })
+      }
+    }
+
+    const deleteAffix = db.prepare('DELETE FROM affixes WHERE affix_key = ? AND affix_kind = ?')
+    for (const row of db.prepare("SELECT affix_key, affix_kind FROM affixes WHERE source = 'builtin'").all()) {
+      if (!affixKeys.has(`${row.affix_key}|${row.affix_kind}`)) {
+        deleteAffix.run(row.affix_key, row.affix_kind)
+      }
+    }
+    const deleteMorpheme = db.prepare("DELETE FROM word_morphemes WHERE word_key = ? AND source = 'builtin'")
+    for (const row of db.prepare("SELECT word_key FROM word_morphemes WHERE source = 'builtin'").all()) {
+      if (!wordKeys.has(row.word_key)) deleteMorpheme.run(row.word_key)
+    }
+
+    const affixCount = Number(
+      db.prepare("SELECT COUNT(*) AS cnt FROM affixes WHERE source = 'builtin'").get().cnt,
+    )
+    const morphemeCount = Number(
+      db.prepare("SELECT COUNT(*) AS cnt FROM word_morphemes WHERE source = 'builtin'").get().cnt,
+    )
+    const linkCount = Number(
+      db
+        .prepare(
+          `SELECT COUNT(*) AS cnt
+           FROM word_affix_links l
+           JOIN word_morphemes m ON m.word_key = l.word_key
+           WHERE m.source = 'builtin'`,
+        )
+        .get().cnt,
+    )
+    upsertMeta(db, 'builtin_morphemes_version', version, now)
+    return { affixes: affixCount, morphemes: morphemeCount, links: linkCount }
+  })
 }

@@ -4,14 +4,26 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { closeDb, dbPath, getDb } from '#core/db.js'
+import { closeDb, dbPath, getDb, getMeta, upsertMeta } from '#core/db.js'
 import { loadState, saveState } from '#core/store.js'
 import { deleteReportsBefore, listReportDays, loadReport, saveReport } from '#features/report/reportRepo.js'
 import {
+  BUILTIN_LEXICON_VERSION,
+  deleteWordBank,
+  listWordBanks,
+  loadWordBank,
+} from '#features/word/wordBanks.js'
+import {
   deleteCustomWordBank,
+  getAffix,
+  getWordMemory,
+  getWordMorpheme,
   listCustomWordBanks,
+  listWordFamilyByAffix,
   loadCustomWordBank,
+  saveAffix,
   saveCustomWordBank,
+  saveWordMorpheme,
 } from '#features/word/wordRepo.js'
 import {
   getWeeklyReport,
@@ -36,14 +48,21 @@ const EXPECTED_TABLES = [
   'wordbanks',
   'coach_entries',
   'weekly_reports',
+  'words',
+  'word_banks',
+  'word_bank_items',
+  'affixes',
+  'word_morphemes',
+  'word_affix_links',
 ]
 
-test('SQLite schema defines all 9 tables with auto-increment id primary keys, column comments, and WAL mode', () => {
+test('SQLite schema defines all 15 tables with auto-increment id primary keys, column comments, schema v3, and WAL mode', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-schema-'))
   try {
     const db = getDb(dir)
     const modeRow = db.prepare('PRAGMA journal_mode').get()
     assert.equal(String(modeRow.journal_mode).toLowerCase(), 'wal')
+    assert.equal(getMeta(db, 'schema_version'), 3)
 
     const rows = db
       .prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
@@ -319,6 +338,305 @@ test('migrates legacy state.json, reports/*.json, and wordbanks/*.json once with
     const flag = raw.prepare("SELECT value_json FROM kv_meta WHERE meta_key = 'legacy_json_migrated'").get()
     assert.ok(flag)
     raw.close()
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('seeds all 4 built-in word banks into words, word_banks, and word_bank_items with lossless overrides and idempotent reopen', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-builtins-'))
+  try {
+    const banks = listWordBanks(dir)
+    assert.deepEqual(
+      banks.map((b) => ({ id: b.id, count: b.count, builtin: b.builtin })),
+      [
+        { id: 'builtin', count: 4535, builtin: true },
+        { id: 'builtin-cet6', count: 3990, builtin: true },
+        { id: 'builtin-ielts', count: 5238, builtin: true },
+        { id: 'builtin-toefl', count: 10357, builtin: true },
+      ],
+    )
+
+    const db = getDb(dir)
+    assert.equal(getMeta(db, 'builtin_lexicon_version'), BUILTIN_LEXICON_VERSION)
+    assert.equal(db.prepare("SELECT COUNT(*) AS cnt FROM words WHERE source = 'builtin'").get().cnt, 12862)
+    assert.equal(db.prepare("SELECT COUNT(*) AS cnt FROM word_banks WHERE kind = 'builtin'").get().cnt, 4)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM word_bank_items').get().cnt, 24120)
+
+    // Overlapping word shares one canonical row in `words`, while preserving bank-specific meaning/example
+    assert.equal(db.prepare("SELECT COUNT(*) AS cnt FROM words WHERE word_key = 'abandon'").get().cnt, 1)
+    const cet4Json = JSON.parse(fs.readFileSync(path.resolve('src/features/word/data/cet4.json'), 'utf8'))
+    const toeflJson = JSON.parse(fs.readFileSync(path.resolve('src/features/word/data/toefl.json'), 'utf8'))
+    const cet4Expected = cet4Json.entries.find((e) => e.word === 'abandon')
+    const toeflExpected = toeflJson.entries.find((e) => e.word === 'abandon')
+    const cet4Loaded = loadWordBank(dir, 'builtin').entries.find((e) => e.word === 'abandon')
+    const toeflLoaded = loadWordBank(dir, 'builtin-toefl').entries.find((e) => e.word === 'abandon')
+    assert.equal(cet4Loaded.meaning, cet4Expected.meaning)
+    assert.equal(cet4Loaded.example, cet4Expected.example)
+    assert.equal(toeflLoaded.meaning, toeflExpected.meaning)
+    assert.equal(toeflLoaded.example, toeflExpected.example)
+
+    const bankIdBefore = db.prepare("SELECT id FROM word_banks WHERE bank_id = 'builtin'").get().id
+    const wordIdBefore = db.prepare("SELECT id FROM words WHERE word_key = 'abandon'").get().id
+
+    closeDb(dir)
+    const banksAfter = listWordBanks(dir)
+    assert.equal(banksAfter.length, 4)
+    const dbAfter = getDb(dir)
+    assert.equal(dbAfter.prepare("SELECT id FROM word_banks WHERE bank_id = 'builtin'").get().id, bankIdBefore)
+    assert.equal(dbAfter.prepare("SELECT id FROM words WHERE word_key = 'abandon'").get().id, wordIdBefore)
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('migrates v1 SQLite database to v2 with zero user data loss and preserves legacy wordbanks cold backup', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-v1-v2-'))
+  try {
+    const file = dbPath(dir)
+    const raw = new DatabaseSync(file)
+    raw.exec(`
+      CREATE TABLE kv_meta (id INTEGER PRIMARY KEY AUTOINCREMENT, meta_key TEXT NOT NULL UNIQUE, value_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+      CREATE TABLE daily_stats (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL UNIQUE, answered INTEGER NOT NULL DEFAULT 0, correct INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+      CREATE TABLE study_log (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, kind TEXT NOT NULL, item_key TEXT NOT NULL, en TEXT NOT NULL DEFAULT '', zh TEXT NOT NULL DEFAULT '', pos TEXT NOT NULL DEFAULT '', answer TEXT NOT NULL DEFAULT '', ok INTEGER NOT NULL DEFAULT 0, score INTEGER NOT NULL DEFAULT 0, studied_at TEXT NOT NULL DEFAULT '', UNIQUE (day, kind, item_key));
+      CREATE TABLE word_memory (id INTEGER PRIMARY KEY AUTOINCREMENT, word_key TEXT NOT NULL UNIQUE, state TEXT NOT NULL DEFAULT '', stability REAL, difficulty REAL, due_at INTEGER, last_at INTEGER NOT NULL DEFAULT 0, reps INTEGER NOT NULL DEFAULT 0, lapses INTEGER NOT NULL DEFAULT 0, mastered INTEGER NOT NULL DEFAULT 0, fsrs_version INTEGER, legacy_stage INTEGER, updated_at TEXT NOT NULL);
+      CREATE TABLE pending_items (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, item_uuid TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE (kind, item_uuid));
+      CREATE TABLE daily_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL UNIQUE, report_uuid TEXT NOT NULL DEFAULT '', level TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '', bank_link INTEGER NOT NULL DEFAULT 0, bank_id TEXT, enriched INTEGER NOT NULL DEFAULT 1, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+      CREATE TABLE wordbanks (id INTEGER PRIMARY KEY AUTOINCREMENT, bank_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL, source TEXT NOT NULL DEFAULT 'import', word_count INTEGER NOT NULL DEFAULT 0, entries_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+      CREATE TABLE coach_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, entry_uuid TEXT NOT NULL UNIQUE, session_id TEXT NOT NULL DEFAULT '', day TEXT NOT NULL, mode TEXT NOT NULL, mixed INTEGER NOT NULL DEFAULT 0, dedup_key TEXT NOT NULL UNIQUE, original_text TEXT NOT NULL, summary_zh TEXT NOT NULL DEFAULT '', spoken_en TEXT NOT NULL DEFAULT '', casual_en TEXT NOT NULL DEFAULT '', score INTEGER, verdict TEXT NOT NULL DEFAULT '', tip TEXT NOT NULL DEFAULT '', asr_hint TEXT NOT NULL DEFAULT '', highlights_json TEXT NOT NULL DEFAULT '[]', seen INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+      CREATE TABLE weekly_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, report_uuid TEXT NOT NULL UNIQUE, trigger_kind TEXT NOT NULL DEFAULT 'scheduled', period_start TEXT NOT NULL, period_end TEXT NOT NULL, start_day TEXT NOT NULL, end_day TEXT NOT NULL, ai_status TEXT NOT NULL DEFAULT 'ready', headline TEXT NOT NULL DEFAULT '', payload_json TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    `)
+    const now = '2026-12-01T09:00:00.000Z'
+    const putMeta = raw.prepare('INSERT INTO kv_meta (meta_key, value_json, created_at, updated_at) VALUES (?, ?, ?, ?)')
+    putMeta.run('schema_version', '1', now, now)
+    putMeta.run('legacy_json_migrated', JSON.stringify({ migratedAt: now }), now, now)
+    putMeta.run('word_bank_id', JSON.stringify('wb-v1-custom'), now, now)
+
+    raw.prepare('INSERT INTO daily_stats (day, answered, correct, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run('2026-12-01', 5, 4, now, now)
+    raw.prepare("INSERT INTO study_log (day, kind, item_key, en, zh, pos, answer, ok, score, studied_at) VALUES ('2026-12-01', 'word', 'compact', 'compact', '紧凑的', 'adj', '', 1, 0, ?)").run(now)
+    raw.prepare("INSERT INTO word_memory (word_key, state, stability, difficulty, due_at, last_at, reps, lapses, mastered, fsrs_version, legacy_stage, updated_at) VALUES ('compact', 'review', 4.2, 3.8, 1800000000000, 1799000000000, 3, 0, 0, 6, NULL, ?)").run(now)
+    raw.prepare("INSERT INTO daily_reports (day, report_uuid, level, topic, bank_link, bank_id, enriched, payload_json, created_at, updated_at) VALUES ('2026-12-01', 'r-v1', 'B1', 'AI', 1, 'wb-v1-custom', 1, '{\"title\":\"V1 Report\",\"body\":\"Body\"}', ?, ?)").run(now, now)
+    raw.prepare("INSERT INTO coach_entries (entry_uuid, session_id, day, mode, mixed, dedup_key, original_text, summary_zh, spoken_en, created_at) VALUES ('c-v1', 's1', '2026-12-01', 'zh2en', 0, 'dk-1', '测试', 'test', 'test', ?)").run(now)
+    raw.prepare("INSERT INTO weekly_reports (report_uuid, trigger_kind, period_start, period_end, start_day, end_day, ai_status, headline, payload_json, created_at, updated_at) VALUES ('w-v1', 'manual', ?, ?, '2026-11-24', '2026-12-01', 'ready', 'V1 Weekly', '{}', ?, ?)").run(now, now, now, now)
+
+    const putLegacyBank = raw.prepare('INSERT INTO wordbanks (bank_id, name, source, word_count, entries_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    putLegacyBank.run(
+      'wb-v1-custom',
+      'V1 Custom Bank',
+      'v1.csv',
+      2,
+      JSON.stringify([
+        { word: 'compact', meaning: '自定义紧凑释义', pos: 'adj', uk: '', us: '', phonetic: 'ˈkɒmpækt', example: '', exampleZh: '' },
+        { word: 'vibecoding', meaning: '氛围编程', pos: 'n', uk: '', us: '', phonetic: '', example: '', exampleZh: '' },
+      ]),
+      now,
+      now,
+    )
+    putLegacyBank.run(
+      'wb-v1-second',
+      'V1 Second Bank',
+      'v2.csv',
+      1,
+      JSON.stringify([{ word: 'vibecoding', meaning: '第二词库释义' }]),
+      now,
+      now,
+    )
+    raw.close()
+
+    const db = getDb(dir)
+    assert.equal(getMeta(db, 'schema_version'), 3)
+
+    const allBanks = listWordBanks(dir)
+    assert.equal(allBanks.filter((b) => b.builtin).length, 4)
+    assert.equal(allBanks.filter((b) => !b.builtin).length, 2)
+
+    // Existing user tables remain completely intact
+    assert.equal(getWordMemory(dir, 'compact').stability, 4.2)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM daily_stats').get().cnt, 1)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM study_log').get().cnt, 1)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM daily_reports').get().cnt, 1)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM coach_entries').get().cnt, 1)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM weekly_reports').get().cnt, 1)
+    // Legacy `wordbanks` cold backup table is preserved
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM wordbanks').get().cnt, 2)
+
+    // Custom bank keeps its own meaning and explicit empty uk/us even after built-in seeding
+    const custom1 = loadWordBank(dir, 'wb-v1-custom')
+    assert.equal(custom1.name, 'V1 Custom Bank')
+    assert.equal(custom1.entries[0].meaning, '自定义紧凑释义')
+    assert.equal(custom1.entries[0].uk, '')
+    assert.equal(custom1.entries[0].us, '')
+    assert.equal(custom1.entries[0].phonetic, 'ˈkɒmpækt')
+    assert.equal(custom1.entries[1].word, 'vibecoding')
+
+    // Deleting wb-v1-custom keeps vibecoding (referenced by wb-v1-second) and compact (builtin)
+    assert.equal(deleteWordBank(dir, 'wb-v1-custom'), true)
+    assert.ok(db.prepare("SELECT 1 FROM words WHERE word_key = 'vibecoding'").get())
+    assert.ok(db.prepare("SELECT 1 FROM words WHERE word_key = 'compact' AND source = 'builtin'").get())
+    assert.equal(loadWordBank(dir, 'wb-v1-second').entries[0].meaning, '第二词库释义')
+
+    // Deleting wb-v1-second prunes orphaned custom-only word while preserving word_memory
+    assert.equal(deleteWordBank(dir, 'wb-v1-second'), true)
+    assert.equal(db.prepare("SELECT 1 FROM words WHERE word_key = 'vibecoding'").get(), undefined)
+    assert.equal(getWordMemory(dir, 'compact').stability, 4.2)
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('upgrading builtin_lexicon_version refreshes built-in banks without touching custom banks or word_memory', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-lex-upgrade-'))
+  try {
+    listWordBanks(dir)
+    saveCustomWordBank(dir, {
+      id: 'wb-keep-me',
+      name: 'Keep Me',
+      source: 'keep.txt',
+      entries: [
+        { word: 'compact', meaning: '我的紧凑', uk: '', us: '', phonetic: 'ˈkɒmpækt' },
+        { word: 'customonly', meaning: '仅自定义' },
+      ],
+    })
+    const db = getDb(dir)
+    const now = new Date().toISOString()
+    db.prepare(
+      "INSERT INTO word_memory (word_key, state, stability, difficulty, due_at, last_at, reps, lapses, mastered, fsrs_version, legacy_stage, updated_at) VALUES ('compact', 'review', 6.5, 3.0, 1800000000000, 1799000000000, 4, 0, 0, 6, NULL, ?)",
+    ).run(now)
+
+    // Simulate a built-in lexicon version bump
+    upsertMeta(db, 'builtin_lexicon_version', 0)
+    listWordBanks(dir)
+
+    assert.equal(getMeta(db, 'builtin_lexicon_version'), BUILTIN_LEXICON_VERSION)
+    const kept = loadCustomWordBank(dir, 'wb-keep-me')
+    assert.equal(kept.entries.length, 2)
+    assert.equal(kept.entries[0].meaning, '我的紧凑')
+    assert.equal(kept.entries[1].meaning, '仅自定义')
+    assert.equal(getWordMemory(dir, 'compact').stability, 6.5)
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('morpheme tables seed from built-in JSON and support affix/morpheme round-trips, word-family queries, cascade deletes, and v2-to-v3 upgrades', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-morphemes-'))
+  try {
+    // 1. Fresh DB + built-in word banks seeds the three morpheme tables
+    listWordBanks(dir)
+    const db = getDb(dir)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM affixes').get().cnt, 332)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM word_morphemes').get().cnt, 12862)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM word_affix_links').get().cnt, 3476)
+    assert.equal(getMeta(db, 'builtin_morphemes_version'), 1)
+
+    // 2. Affix upsert preserves AUTOINCREMENT id across updates
+    assert.equal(
+      saveAffix(dir, {
+        affixKey: 'tract',
+        affixKind: 'root',
+        display: 'tract',
+        variants: ['tract'],
+        meaningZh: '拉，拽',
+        origin: 'latin',
+        note: 'trahere',
+      }),
+      true,
+    )
+    const affixId1 = db.prepare("SELECT id FROM affixes WHERE affix_key = 'tract' AND affix_kind = 'root'").get().id
+    assert.equal(
+      saveAffix(dir, {
+        affixKey: 'tract',
+        affixKind: 'root',
+        display: 'tract / trah',
+        variants: ['tract', 'trah'],
+        meaningZh: '拉，引，抽',
+        origin: 'latin',
+        note: 'from Latin trahere',
+      }),
+      true,
+    )
+    const affixId2 = db.prepare("SELECT id FROM affixes WHERE affix_key = 'tract' AND affix_kind = 'root'").get().id
+    assert.equal(affixId2, affixId1)
+    const loadedAffix = getAffix(dir, { affixKey: 'tract', affixKind: 'root' })
+    assert.equal(loadedAffix.display, 'tract / trah')
+    assert.deepEqual(loadedAffix.variants, ['tract', 'trah'])
+    assert.equal(loadedAffix.meaningZh, '拉，引，抽')
+
+    // 3. Morpheme breakdown write populates word_morphemes & word_affix_links and queries by bank or globally
+    saveCustomWordBank(dir, {
+      id: 'wb-morph-custom',
+      name: 'Morph Custom',
+      source: 'morph.txt',
+      entries: [{ word: 'pseudotract', meaning: '伪牵引词' }],
+    })
+    assert.equal(
+      saveWordMorpheme(dir, {
+        wordKey: 'abstract',
+        splittable: true,
+        parts: [
+          { text: 'abs-', kind: 'prefix', affixKey: 'ab-', meaning: '离开' },
+          { text: 'tract', kind: 'root', affixKey: 'tract', meaning: '拉' },
+        ],
+        mnemonic: '把具体特征从表面抽离(ab-)拉出(tract)来，就是“抽象的”。',
+        source: 'llm',
+      }),
+      true,
+    )
+    assert.equal(
+      saveWordMorpheme(dir, {
+        wordKey: 'pseudotract',
+        splittable: true,
+        parts: [{ text: 'tract', kind: 'root', affixKey: 'tract', meaning: '拉' }],
+        mnemonic: '测试自定义词的词根链接。',
+        source: 'llm',
+      }),
+      true,
+    )
+
+    const loadedMorph = getWordMorpheme(dir, 'abstract')
+    assert.equal(loadedMorph.splittable, true)
+    assert.equal(loadedMorph.parts.length, 2)
+    assert.equal(loadedMorph.parts[1].affixKey, 'tract')
+
+    const globalFamily = listWordFamilyByAffix(dir, {
+      affixKey: 'tract',
+      affixKind: 'root',
+      limit: 200,
+    })
+    const globalKeys = globalFamily.map((item) => item.wordKey)
+    assert.ok(globalKeys.includes('abstract'))
+    assert.ok(globalKeys.includes('pseudotract'))
+    const builtinFamily = listWordFamilyByAffix(dir, {
+      affixKey: 'tract',
+      affixKind: 'root',
+      bankId: 'builtin',
+      limit: 200,
+    })
+    const builtinKeys = builtinFamily.map((item) => item.wordKey)
+    assert.ok(builtinKeys.includes('abstract'))
+    assert.ok(!builtinKeys.includes('pseudotract'))
+    assert.ok(builtinFamily.every((item) => item.meaning.length > 0))
+
+    // 4. Deleting a custom bank never fails FK or deletes cached word_morphemes
+    assert.equal(deleteWordBank(dir, 'wb-morph-custom'), true)
+    assert.ok(getWordMorpheme(dir, 'pseudotract'))
+
+    // 5. Deleting from word_morphemes cascades to word_affix_links
+    db.prepare("DELETE FROM word_morphemes WHERE word_key = 'abstract'").run()
+    assert.equal(db.prepare("SELECT COUNT(*) AS cnt FROM word_affix_links WHERE word_key = 'abstract'").get().cnt, 0)
+
+    // 6. Simulate a v2 database upgrading to v3 without losing existing word_banks / words / word_bank_items
+    upsertMeta(db, 'schema_version', 2)
+    closeDb(dir)
+    const upgraded = getDb(dir)
+    assert.equal(getMeta(upgraded, 'schema_version'), 3)
+    assert.equal(upgraded.prepare("SELECT COUNT(*) AS cnt FROM word_banks WHERE kind = 'builtin'").get().cnt, 4)
+    assert.ok(getAffix(dir, { affixKey: 'tract', affixKind: 'root' }))
+    assert.ok(getWordMorpheme(dir, 'pseudotract'))
   } finally {
     closeDb(dir)
     fs.rmSync(dir, { recursive: true, force: true })
