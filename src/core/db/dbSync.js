@@ -719,7 +719,8 @@ export function syncBuiltinMorphemesToDb(db, affixes, morphemes, version) {
          origin = excluded.origin,
          note = excluded.note,
          source = excluded.source,
-         updated_at = excluded.updated_at`,
+         updated_at = excluded.updated_at
+       WHERE affixes.source = 'builtin'`,
     )
     const affixKeys = new Set()
     for (const affix of affixList) {
@@ -759,7 +760,8 @@ export function syncBuiltinMorphemesToDb(db, affixes, morphemes, version) {
          mnemonic = excluded.mnemonic,
          etymology = excluded.etymology,
          source = excluded.source,
-         updated_at = excluded.updated_at`,
+         updated_at = excluded.updated_at
+       WHERE word_morphemes.source = 'builtin'`,
     )
     const deleteLinks = db.prepare('DELETE FROM word_affix_links WHERE word_key = ?')
     const insertLink = db.prepare(
@@ -785,14 +787,16 @@ export function syncBuiltinMorphemesToDb(db, affixes, morphemes, version) {
       }
       const mnemonic = String(record.mnemonic || '').trim()
       const etymology = String(record.etymology || '').trim()
-      upsertMorpheme.run(wordKey, splittable, JSON.stringify(parts), mnemonic, etymology, now, now)
+      const res = upsertMorpheme.run(wordKey, splittable, JSON.stringify(parts), mnemonic, etymology, now, now)
       wordKeys.add(wordKey)
-      deleteLinks.run(wordKey)
-      if (splittable) {
-        parts.forEach((part, idx) => {
-          if (!part.affixKey || !part.kind) return
-          insertLink.run(wordKey, part.affixKey, part.kind, part.text, idx, now)
-        })
+      if (res.changes > 0) {
+        deleteLinks.run(wordKey)
+        if (splittable) {
+          parts.forEach((part, idx) => {
+            if (!part.affixKey || !part.kind) return
+            insertLink.run(wordKey, part.affixKey, part.kind, part.text, idx, now)
+          })
+        }
       }
     }
 

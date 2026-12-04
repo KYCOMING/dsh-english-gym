@@ -2,21 +2,25 @@ import { getDb, getMeta, syncBuiltinMorphemesToDb } from '#core/db.js'
 import { readJson } from '#core/store.js'
 
 /** Bump when affixes.json / morphemes.json change so existing DBs re-sync. */
-export const BUILTIN_MORPHEMES_VERSION = 1
+export const BUILTIN_MORPHEMES_VERSION = 2
 
 const AFFIX_FILE = './data/affixes.json'
 const MORPHEME_FILE = './data/morphemes.json'
 
 let sourceCache = null
+const syncedDbVersion = new WeakMap()
 
 function loadBuiltinMorphemeSources() {
   if (sourceCache) return sourceCache
   const affixData = readJson(new URL(AFFIX_FILE, import.meta.url), null)
   const morphemeData = readJson(new URL(MORPHEME_FILE, import.meta.url), null)
-  sourceCache = {
-    affixes: affixData && Array.isArray(affixData.entries) ? affixData.entries : [],
-    morphemes: morphemeData && Array.isArray(morphemeData.entries) ? morphemeData.entries : [],
-  }
+  const affixes = affixData && Array.isArray(affixData.entries) ? affixData.entries : []
+  const morphemes = morphemeData && Array.isArray(morphemeData.entries) ? morphemeData.entries : []
+  const expectedLinks = morphemes.reduce(
+    (sum, entry) => sum + (entry && entry.splittable && Array.isArray(entry.parts) ? entry.parts.length : 0),
+    0,
+  )
+  sourceCache = { affixes, morphemes, expectedLinks }
   return sourceCache
 }
 
@@ -30,26 +34,21 @@ export function getBuiltinMorphemesVersion(dir) {
  */
 export function ensureBuiltinMorphemes(dir) {
   const { affixes, morphemes } = loadBuiltinMorphemeSources()
-  if (!affixes.length || !morphemes.length) return false
+  if (!affixes.length) return false
 
   const db = getDb(dir)
   const version = Number(getMeta(db, 'builtin_morphemes_version', 0)) || 0
   if (version === BUILTIN_MORPHEMES_VERSION) {
-    const expectedLinks = morphemes.reduce(
-      (sum, entry) => sum + (entry.splittable && Array.isArray(entry.parts) ? entry.parts.length : 0),
-      0,
-    )
+    if (syncedDbVersion.get(db) === BUILTIN_MORPHEMES_VERSION) return false
     const counts = readBuiltinMorphemeCounts(db)
-    if (
-      counts.affixes === affixes.length &&
-      counts.morphemes === morphemes.length &&
-      counts.links === expectedLinks
-    ) {
+    if (counts.affixes >= affixes.length && (counts.morphemes > 0 || morphemes.length === 0)) {
+      syncedDbVersion.set(db, BUILTIN_MORPHEMES_VERSION)
       return false
     }
   }
 
   syncBuiltinMorphemesToDb(db, affixes, morphemes, BUILTIN_MORPHEMES_VERSION)
+  syncedDbVersion.set(db, BUILTIN_MORPHEMES_VERSION)
   return true
 }
 
@@ -58,16 +57,5 @@ function readBuiltinMorphemeCounts(db) {
     affixes: Number(db.prepare("SELECT COUNT(*) AS cnt FROM affixes WHERE source = 'builtin'").get().cnt) || 0,
     morphemes:
       Number(db.prepare("SELECT COUNT(*) AS cnt FROM word_morphemes WHERE source = 'builtin'").get().cnt) || 0,
-    links:
-      Number(
-        db
-          .prepare(
-            `SELECT COUNT(*) AS cnt
-             FROM word_affix_links l
-             JOIN word_morphemes m ON m.word_key = l.word_key
-             WHERE m.source = 'builtin'`,
-          )
-          .get().cnt,
-      ) || 0,
   }
 }

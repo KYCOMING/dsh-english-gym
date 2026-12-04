@@ -39,7 +39,7 @@ export function createEnglishGym(ctx, rawConfig) {
   const getReasoningEffort = () => settings.getReasoningEffort()
 
   const phrase = createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffort })
-  const word = createWordService({ dir })
+  const word = createWordService({ ctx, conf, dir, getReasoningEffort })
   const report = createReportService({ ctx, conf, dir, getTopic, getReportLevel, getReasoningEffort })
   const weekly = createWeeklyService({ ctx, conf, dir, getReasoningEffort })
   const coach = createCoachService({

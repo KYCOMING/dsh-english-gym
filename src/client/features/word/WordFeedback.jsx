@@ -1,10 +1,21 @@
 import React, { useEffect, useRef } from 'react'
 import { popElement } from '#client/components/motion.js'
 import { WordExampleBlock } from './WordExampleBlock.jsx'
+import { WordMorphemeBlock } from './WordMorphemeBlock.jsx'
 import { WordPhoneticRow } from './WordPhoneticRow.jsx'
 import { FSRS_RATINGS } from './wordSrsFormat.js'
 
-export function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCyclePhoneticMode, onRate }) {
+export function WordFeedback({
+  res,
+  revealed,
+  busy,
+  rateBusy,
+  phoneticMode,
+  bankId,
+  onLayoutChange,
+  onCyclePhoneticMode,
+  onRate,
+}) {
   const nextBadgeRef = useRef(null)
   const prevScheduleRef = useRef(null)
   const nextReviewText = res && res.srs ? res.srs.nextReviewText || '' : ''
@@ -77,6 +88,14 @@ export function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCy
           onCyclePhoneticMode={onCyclePhoneticMode}
         />
         <WordExampleBlock example={res.example} exampleZh={res.exampleZh} word={res.reference} highlight={true} />
+        <WordMorphemeBlock
+          word={res.reference}
+          meaning={res.zh}
+          pos={res.pos}
+          bankId={bankId}
+          visible={true}
+          onToggleLayout={onLayoutChange}
+        />
       </div>
     )
   }
@@ -111,6 +130,14 @@ export function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCy
             onCyclePhoneticMode={onCyclePhoneticMode}
           />
           <WordExampleBlock example={res.example} exampleZh={res.exampleZh} word={res.reference} highlight={true} />
+          <WordMorphemeBlock
+            word={res.reference}
+            meaning={res.zh}
+            pos={res.pos}
+            bankId={bankId}
+            visible={revealed}
+            onToggleLayout={onLayoutChange}
+          />
         </div>
       </div>
     </div>

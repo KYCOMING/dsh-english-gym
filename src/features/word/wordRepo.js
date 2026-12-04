@@ -319,17 +319,7 @@ export function prunePendingWords(dir, maxKeep = 10) {
   ).run(cap)
 }
 
-export function getAffix(dir, { affixKey, affixKind } = {}) {
-  const key = String(affixKey || '').trim().toLowerCase()
-  const kind = String(affixKind || '').trim().toLowerCase()
-  if (!key || !kind) return null
-  const row = getDb(dir)
-    .prepare(
-      `SELECT affix_key, affix_kind, display, variants_json, meaning_zh, origin, note, source
-       FROM affixes WHERE affix_key = ? AND affix_kind = ?`,
-    )
-    .get(key, kind)
-  if (!row) return null
+function mapAffixRow(row) {
   const variants = safeJsonParse(row.variants_json, [])
   return {
     affixKey: row.affix_key,
@@ -341,6 +331,77 @@ export function getAffix(dir, { affixKey, affixKind } = {}) {
     note: row.note || '',
     source: row.source || 'builtin',
   }
+}
+
+export function getWordByKey(dir, wordKey) {
+  const key = String(wordKey || '').trim().toLowerCase()
+  if (!key) return null
+  const row = getDb(dir)
+    .prepare('SELECT word, meaning, pos FROM words WHERE word_key = ?')
+    .get(key)
+  if (!row) return null
+  return {
+    word: row.word || key,
+    meaning: row.meaning || '',
+    pos: row.pos || '',
+  }
+}
+
+export function getAffix(dir, { affixKey, affixKind } = {}) {
+  const key = String(affixKey || '').trim().toLowerCase()
+  const kind = String(affixKind || '').trim().toLowerCase()
+  if (!key || !kind) return null
+  const row = getDb(dir)
+    .prepare(
+      `SELECT affix_key, affix_kind, display, variants_json, meaning_zh, origin, note, source
+       FROM affixes WHERE affix_key = ? AND affix_kind = ?`,
+    )
+    .get(key, kind)
+  return row ? mapAffixRow(row) : null
+}
+
+export function listAllAffixes(dir) {
+  return getDb(dir)
+    .prepare(
+      `SELECT affix_key, affix_kind, display, variants_json, meaning_zh, origin, note, source
+       FROM affixes ORDER BY affix_kind ASC, affix_key ASC`,
+    )
+    .all()
+    .map(mapAffixRow)
+}
+
+export function listMatchingAffixes(dir, wordKey, limit = 18) {
+  const cleanKey = String(wordKey || '').trim().toLowerCase().replace(/[^a-z]/g, '')
+  if (!cleanKey) return []
+  const cap = Math.max(1, Math.min(50, Math.trunc(Number(limit) || 18)))
+  const matches = []
+  for (const affix of listAllAffixes(dir)) {
+    const surfaces = affix.variants.length ? affix.variants : [affix.affixKey]
+    let bestLen = 0
+    for (const rawSurface of surfaces) {
+      const surface = String(rawSurface || '').trim().toLowerCase().replace(/^-+|-+$/g, '')
+      const isPrefixE = affix.affixKind === 'prefix' && surface === 'e'
+      if (!surface || (surface.length < 2 && !isPrefixE)) continue
+      let hit = false
+      if (affix.affixKind === 'prefix') {
+        hit = isPrefixE ? cleanKey.startsWith('e') : cleanKey.startsWith(surface) || (surface.length >= 3 && cleanKey.includes(surface))
+      } else if (affix.affixKind === 'suffix') {
+        hit = cleanKey.endsWith(surface) || (surface.length >= 3 && cleanKey.includes(surface))
+      } else {
+        hit = cleanKey.includes(surface)
+      }
+      if (hit && surface.length > bestLen) bestLen = surface.length
+    }
+    if (bestLen > 0) matches.push({ affix, bestLen })
+  }
+  const kindRank = { root: 0, prefix: 1, suffix: 2 }
+  matches.sort((a, b) => {
+    if (b.bestLen !== a.bestLen) return b.bestLen - a.bestLen
+    const kr = (kindRank[a.affix.affixKind] ?? 9) - (kindRank[b.affix.affixKind] ?? 9)
+    if (kr !== 0) return kr
+    return a.affix.affixKey.localeCompare(b.affix.affixKey)
+  })
+  return matches.slice(0, cap).map((item) => item.affix)
 }
 
 export function saveAffix(dir, affix) {

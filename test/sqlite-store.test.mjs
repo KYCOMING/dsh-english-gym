@@ -525,13 +525,13 @@ test('upgrading builtin_lexicon_version refreshes built-in banks without touchin
 test('morpheme tables seed from built-in JSON and support affix/morpheme round-trips, word-family queries, cascade deletes, and v2-to-v3 upgrades', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-morphemes-'))
   try {
-    // 1. Fresh DB + built-in word banks seeds the three morpheme tables
+    // 1. Fresh DB + built-in word banks seeds the three morpheme tables with curated entries
     listWordBanks(dir)
     const db = getDb(dir)
     assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM affixes').get().cnt, 332)
-    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM word_morphemes').get().cnt, 12862)
-    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM word_affix_links').get().cnt, 3476)
-    assert.equal(getMeta(db, 'builtin_morphemes_version'), 1)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM word_morphemes').get().cnt, 50)
+    assert.equal(db.prepare('SELECT COUNT(*) AS cnt FROM word_affix_links').get().cnt, 98)
+    assert.equal(getMeta(db, 'builtin_morphemes_version'), 2)
 
     // 2. Affix upsert preserves AUTOINCREMENT id across updates
     assert.equal(
@@ -637,6 +637,88 @@ test('morpheme tables seed from built-in JSON and support affix/morpheme round-t
     assert.equal(upgraded.prepare("SELECT COUNT(*) AS cnt FROM word_banks WHERE kind = 'builtin'").get().cnt, 4)
     assert.ok(getAffix(dir, { affixKey: 'tract', affixKind: 'root' }))
     assert.ok(getWordMorpheme(dir, 'pseudotract'))
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('upgrading builtin_morphemes_version from v1 to v2 prunes stale mechanical rows while preserving source=llm cache and links', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-morph-upgrade-'))
+  try {
+    listWordBanks(dir)
+    const db = getDb(dir)
+
+    // Simulate a v1 database that still has stale mechanical source='builtin' rows
+    // plus a user-generated source='llm' row (including an override on a curated word 'abstract' and a new word 'international')
+    assert.equal(
+      saveWordMorpheme(dir, {
+        wordKey: 'stalemechanical',
+        splittable: false,
+        parts: [],
+        mnemonic: '旧版机械占位词。',
+        source: 'builtin',
+      }),
+      true,
+    )
+    assert.equal(
+      saveWordMorpheme(dir, {
+        wordKey: 'abstract',
+        splittable: true,
+        parts: [
+          { text: 'abs-', kind: 'prefix', affixKey: 'ab-', meaning: '脱离' },
+          { text: 'tract', kind: 'root', affixKey: 'tract', meaning: '拉' },
+        ],
+        mnemonic: 'LLM 自定义保留记忆锚点。',
+        source: 'llm',
+      }),
+      true,
+    )
+    assert.equal(
+      saveWordMorpheme(dir, {
+        wordKey: 'international',
+        splittable: true,
+        parts: [
+          { text: 'inter-', kind: 'prefix', affixKey: 'inter-', meaning: '在…之间' },
+          { text: 'nation', kind: 'root', affixKey: 'nat', meaning: '出生/国家' },
+          { text: '-al', kind: 'suffix', affixKey: '-al', meaning: '…的' },
+        ],
+        mnemonic: '国(nation)与国之间(inter-)的(-al)。',
+        source: 'llm',
+      }),
+      true,
+    )
+
+    upsertMeta(db, 'builtin_morphemes_version', 1)
+    closeDb(dir)
+
+    // Reopening + listing banks triggers v1 -> v2 builtin morpheme sync
+    listWordBanks(dir)
+    const upgradedDb = getDb(dir)
+    assert.equal(getMeta(upgradedDb, 'builtin_morphemes_version'), 2)
+
+    // Stale mechanical builtin row was pruned
+    assert.equal(getWordMorpheme(dir, 'stalemechanical'), null)
+
+    // Both source='llm' rows and their word_affix_links survived untouched
+    const llmAbstract = getWordMorpheme(dir, 'abstract')
+    assert.equal(llmAbstract.source, 'llm')
+    assert.equal(llmAbstract.mnemonic, 'LLM 自定义保留记忆锚点。')
+    assert.equal(
+      upgradedDb.prepare("SELECT COUNT(*) AS cnt FROM word_affix_links WHERE word_key = 'abstract'").get().cnt,
+      2,
+    )
+
+    const llmIntl = getWordMorpheme(dir, 'international')
+    assert.equal(llmIntl.source, 'llm')
+    assert.equal(llmIntl.parts.length, 3)
+    assert.equal(
+      upgradedDb.prepare("SELECT COUNT(*) AS cnt FROM word_affix_links WHERE word_key = 'international'").get().cnt,
+      3,
+    )
+
+    // Other 49 curated builtin entries remain synced
+    assert.equal(upgradedDb.prepare("SELECT COUNT(*) AS cnt FROM word_morphemes WHERE source = 'builtin'").get().cnt, 49)
   } finally {
     closeDb(dir)
     fs.rmSync(dir, { recursive: true, force: true })

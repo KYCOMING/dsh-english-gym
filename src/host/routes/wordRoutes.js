@@ -77,5 +77,21 @@ export function createWordRoutes({ word, getSummary }) {
         return sendServiceResult(res, result, () => ({ summary: getSummary() }))
       },
     },
+    {
+      method: 'POST',
+      path: '/word/morpheme',
+      handler: async ({ req, res }) => {
+        const body = await readBody(req)
+        return sendJson(res, 200, await word.explainMorpheme(body || {}))
+      },
+    },
+    {
+      method: 'POST',
+      path: '/word/affix-family',
+      handler: async ({ req, res }) => {
+        const body = await readBody(req)
+        return sendJson(res, 200, word.getAffixFamily(body || {}))
+      },
+    },
   ]
 }

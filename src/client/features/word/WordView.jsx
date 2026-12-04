@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { useScrollFade } from '#client/core/hooks.js'
 import { formatMeaning, formatPos } from '#client/core/text.js'
 import { bounceButton } from '#client/components/motion.js'
@@ -41,8 +41,10 @@ export function WordView({ bankRev = 0 } = {}) {
     onKey,
   } = useWordPractice({ bankRev })
   const mainRef = useRef(null)
+  const [layoutTick, setLayoutTick] = useState(0)
+  const bumpLayout = useCallback(() => setLayoutTick((n) => n + 1), [])
   const answered = !!res
-  const mainFade = useScrollFade(mainRef, [item && item.id, answered, revealed, phoneticMode, error])
+  const mainFade = useScrollFade(mainRef, [item && item.id, answered, revealed, phoneticMode, error, layoutTick])
 
   const topBar = (
     <WordTopBar
@@ -255,6 +257,8 @@ export function WordView({ bankRev = 0 } = {}) {
             busy={busy}
             rateBusy={rateBusy}
             phoneticMode={phoneticMode}
+            bankId={item && item.bankId}
+            onLayoutChange={bumpLayout}
             onCyclePhoneticMode={cyclePhoneticMode}
             onRate={rate}
           />

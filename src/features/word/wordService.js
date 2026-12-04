@@ -4,7 +4,7 @@ import { HttpError } from '#core/errors.js'
 import { normalize } from '#shared/text.js'
 import { recordWordStudy } from '#features/activity/activityService.js'
 import { readSettings } from '#features/settings/settingsRepo.js'
-import { normalizeFsrsRetention } from '#features/settings/settingsService.js'
+import { normalizeFsrsRetention, normalizeSettings } from '#features/settings/settingsService.js'
 import {
   BUILTIN_BANK_ID,
   deleteWordBank,
@@ -16,16 +16,24 @@ import {
   saveWordBank,
 } from './wordBanks.js'
 import { parseWordBank, summarizeParse } from './wordImport.js'
+import { generateWordMorpheme } from './wordMorphemeExplain.js'
+import { ensureBuiltinMorphemes } from './wordMorphemes.js'
 import {
   deletePendingWord,
+  getAffix,
   getAllWordMemory,
   getPendingWord,
+  getWordByKey,
   getWordMemory,
+  getWordMorpheme,
+  listMatchingAffixes,
+  listWordFamilyByAffix,
   prunePendingWords,
   readWordBankId,
   readWordRecent,
   readWordReviewStreak,
   savePendingWord,
+  saveWordMorpheme,
   upsertWordMemory,
   writeWordBankId,
   writeWordRecent,
@@ -47,8 +55,34 @@ import { scrubExample } from './wordText.js'
 const spellingKey = (en) => normalize(en).replace(/[^a-z]/g, '')
 const letterCount = (en) => spellingKey(en).length
 
+const VALID_AFFIX_KINDS = new Set(['prefix', 'root', 'suffix'])
+
+function buildWordFamilyPayload(dir, morpheme, { bankId, excludeWord } = {}) {
+  const rootPart =
+    morpheme && morpheme.splittable && Array.isArray(morpheme.parts)
+      ? morpheme.parts.find((p) => p && p.kind === 'root' && p.affixKey)
+      : null
+  if (!rootPart) return null
+  const affix = getAffix(dir, { affixKey: rootPart.affixKey, affixKind: 'root' })
+  const excludeKey = normalizeWordKey(excludeWord || '')
+  const rows = listWordFamilyByAffix(dir, {
+    affixKey: rootPart.affixKey,
+    affixKind: 'root',
+    bankId,
+    limit: 8,
+  })
+  const words = rows.filter((r) => r && normalizeWordKey(r.wordKey || r.word) !== excludeKey).slice(0, 6)
+  return {
+    affixKey: rootPart.affixKey,
+    affixKind: 'root',
+    affix,
+    words,
+  }
+}
+
 /** Word spelling drill + word-bank management (incremental SQLite persistence). */
-export function createWordService({ dir }) {
+export function createWordService({ dir, ctx = null, conf = null, getReasoningEffort = null }) {
+  const morphemeInflight = new Map()
   function nextWord(options = {}) {
     const bank = resolveActiveBank(dir)
     if (!bank || !Array.isArray(bank.entries) || !bank.entries.length) {
@@ -365,5 +399,103 @@ export function createWordService({ dir }) {
     return { ok: true, status: 200, body: { ok: true, active: activeId, banks: listWordBanks(dir) } }
   }
 
-  return { nextWord, checkWord, rateWord, markMastered, listBanks, previewImport, importBank, setActiveBank, deleteBank }
+  async function explainMorpheme({ word, meaning = '', pos = '', bankId = '', force = false } = {}) {
+    const cleanWord = String(word || '').trim().slice(0, 64)
+    const wordKey = normalizeWordKey(cleanWord)
+    if (!wordKey) {
+      throw new HttpError(400, '缺少单词，无法生成构词拆解。')
+    }
+    ensureBuiltinMorphemes(dir)
+    const activeBankId =
+      typeof bankId === 'string' && bankId.trim() ? bankId.trim() : readWordBankId(dir) || BUILTIN_BANK_ID
+
+    if (!force) {
+      const cached = getWordMorpheme(dir, wordKey)
+      if (cached) {
+        return {
+          morpheme: cached,
+          family: buildWordFamilyPayload(dir, cached, { bankId: activeBankId, excludeWord: wordKey }),
+          cached: true,
+        }
+      }
+    }
+
+    if (!ctx) {
+      throw new HttpError(503, '当前未配置可用模型，无法生成构词拆解。')
+    }
+
+    let job = morphemeInflight.get(wordKey)
+    if (!job) {
+      job = (async () => {
+        const wordMeta = getWordByKey(dir, wordKey)
+        const resolvedMeaning = String(meaning || (wordMeta && wordMeta.meaning) || '').trim()
+        const resolvedPos = String(pos || (wordMeta && wordMeta.pos) || '').trim()
+        const candidateAffixes = listMatchingAffixes(dir, wordKey)
+        const reasoningEffort =
+          typeof getReasoningEffort === 'function'
+            ? getReasoningEffort()
+            : normalizeSettings(readSettings(dir)).reasoningEffort
+        const generated = await generateWordMorpheme(ctx, conf, {
+          word: cleanWord,
+          meaning: resolvedMeaning,
+          pos: resolvedPos,
+          candidateAffixes,
+          reasoningEffort,
+        })
+        saveWordMorpheme(dir, generated)
+        return getWordMorpheme(dir, wordKey) || generated
+      })()
+      morphemeInflight.set(wordKey, job)
+    }
+
+    try {
+      const saved = await job
+      return {
+        morpheme: saved,
+        family: buildWordFamilyPayload(dir, saved, { bankId: activeBankId, excludeWord: wordKey }),
+        cached: false,
+      }
+    } finally {
+      if (morphemeInflight.get(wordKey) === job) morphemeInflight.delete(wordKey)
+    }
+  }
+
+  function getAffixFamily({ affixKey, affixKind = 'root', bankId = '', excludeWord = '', limit = 30 } = {}) {
+    const key = String(affixKey || '').trim().toLowerCase()
+    const kind = String(affixKind || 'root').trim().toLowerCase()
+    if (!key || !VALID_AFFIX_KINDS.has(kind)) {
+      throw new HttpError(400, '无效的词缀参数。')
+    }
+    ensureBuiltinMorphemes(dir)
+    const activeBankId = typeof bankId === 'string' ? bankId.trim() : ''
+    const excludeKey = normalizeWordKey(excludeWord || '')
+    const cap = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 30)))
+    const rows = listWordFamilyByAffix(dir, {
+      affixKey: key,
+      affixKind: kind,
+      bankId: activeBankId,
+      limit: excludeKey ? cap + 1 : cap,
+    })
+    const words = excludeKey
+      ? rows.filter((r) => r && normalizeWordKey(r.wordKey || r.word) !== excludeKey).slice(0, cap)
+      : rows.slice(0, cap)
+    return {
+      affix: getAffix(dir, { affixKey: key, affixKind: kind }),
+      words,
+    }
+  }
+
+  return {
+    nextWord,
+    checkWord,
+    rateWord,
+    markMastered,
+    listBanks,
+    previewImport,
+    importBank,
+    setActiveBank,
+    deleteBank,
+    explainMorpheme,
+    getAffixFamily,
+  }
 }

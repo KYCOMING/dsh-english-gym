@@ -1,3 +1,4 @@
+import { getDb } from '#core/db.js'
 import { readJson } from '#core/store.js'
 import {
   countBuiltinWordBanks,
@@ -24,6 +25,7 @@ const BUILTIN_FILES = [
 ]
 
 const builtinSourceCache = new Map()
+const builtinBankCache = new WeakMap()
 
 function normalizeEntry(row) {
   if (!row || typeof row !== 'object') return null
@@ -62,8 +64,10 @@ function loadAllBuiltinSources() {
 }
 
 export function ensureBuiltinWordBanks(dir) {
+  const db = getDb(dir)
   const version = getBuiltinLexiconVersion(dir)
   if (version !== BUILTIN_LEXICON_VERSION || countBuiltinWordBanks(dir) < BUILTIN_FILES.length) {
+    builtinBankCache.delete(db)
     syncBuiltinWordBanks(dir, loadAllBuiltinSources(), BUILTIN_LEXICON_VERSION)
   }
   try {
@@ -73,6 +77,7 @@ export function ensureBuiltinWordBanks(dir) {
     // call retries because builtin_morphemes_version is only set on success.
     console.warn('[english-gym] morpheme sync skipped:', error && error.message)
   }
+  return db
 }
 
 function getBuiltinMeta(id) {
@@ -95,9 +100,22 @@ export function listWordBanks(dir) {
 export function loadWordBank(dir, id) {
   const targetId = id || BUILTIN_BANK_ID
   if (isBuiltinBankId(targetId)) {
-    ensureBuiltinWordBanks(dir)
+    const db = ensureBuiltinWordBanks(dir)
+    const cached = builtinBankCache.get(db)
+    if (cached && cached.version === BUILTIN_LEXICON_VERSION) {
+      const hit = cached.banks.get(targetId)
+      if (hit) return hit
+    }
     const bank = loadWordBankFromDb(dir, targetId)
-    if (bank && Array.isArray(bank.entries)) return bank
+    if (bank && Array.isArray(bank.entries)) {
+      let entry = builtinBankCache.get(db)
+      if (!entry || entry.version !== BUILTIN_LEXICON_VERSION) {
+        entry = { version: BUILTIN_LEXICON_VERSION, banks: new Map() }
+        builtinBankCache.set(db, entry)
+      }
+      entry.banks.set(targetId, bank)
+      return bank
+    }
     return loadBuiltinSource(getBuiltinMeta(targetId))
   }
   if (!isValidBankId(targetId)) return null
