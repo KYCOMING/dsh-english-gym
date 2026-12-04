@@ -5,8 +5,10 @@ import { SourceTag } from './WeeklyCharts.jsx'
 export function WeeklyWordCard({ word, ai }) {
   const bankProg = word.bankProgress || {}
   const bankTotal = Number(bankProg.total) || 0
-  const masteredPct = bankTotal ? Math.round(((Number(bankProg.mastered) || 0) / bankTotal) * 100) : 0
-  const learningPct = bankTotal ? Math.round(((Number(bankProg.learning) || 0) / bankTotal) * 100) : 0
+  const masteredCount = Number(bankProg.mastered) || 0
+  const learningCount = Number(bankProg.learning) || 0
+  const masteredPct = bankTotal ? (masteredCount / bankTotal) * 100 : 0
+  const learningPct = bankTotal ? (learningCount / bankTotal) * 100 : 0
 
   const forecast = word.reviewForecast || {}
   const forecastDaily = Array.isArray(forecast.daily) ? forecast.daily : []
@@ -31,8 +33,8 @@ export function WeeklyWordCard({ word, ai }) {
             </span>
           </div>
           <div className="eg-wk-progbar">
-            <div className="eg-wk-prog-mastered" style={{ width: masteredPct + '%' }} />
-            <div className="eg-wk-prog-learning" style={{ width: learningPct + '%' }} />
+            {masteredCount > 0 ? <div className="eg-wk-prog-mastered" style={{ width: masteredPct.toFixed(2) + '%' }} /> : null}
+            {learningCount > 0 ? <div className="eg-wk-prog-learning" style={{ width: learningPct.toFixed(2) + '%' }} /> : null}
           </div>
         </div>
       ) : null}
@@ -129,25 +131,30 @@ export function WeeklyPhraseCard({ phrase, ai }) {
               <button
                 type="button"
                 className="eg-wk-toggle-samples"
+                aria-expanded={samplesOpen ? 'true' : 'false'}
                 onClick={() => setSamplesOpen((v) => !v)}
               >
                 <span>待巩固译句对照（{phrase.weakSamples.length} 条）</span>
-                <span>{samplesOpen ? '收起 ▲' : '展开 ▼'}</span>
+                <span className={'eg-wk-caret' + (samplesOpen ? ' open' : '')} aria-hidden="true">
+                  ▸
+                </span>
               </button>
-              {samplesOpen ? (
-                <div className="eg-wk-samples">
-                  {phrase.weakSamples.map((s, idx) => (
-                    <div className="eg-wk-sample" key={idx}>
-                      <div className="eg-wk-sample-head">
-                        <span className="eg-wk-sample-zh">{s.zh}</span>
-                        <span className={'eg-wk-score' + (s.score < 65 ? ' is-low' : '')}>{s.score}分</span>
+              <div className={'eg-collapse' + (samplesOpen ? ' open' : '')} aria-hidden={samplesOpen ? 'false' : 'true'}>
+                <div className="eg-collapse-inner">
+                  <div className="eg-wk-samples">
+                    {phrase.weakSamples.map((s, idx) => (
+                      <div className="eg-wk-sample" key={idx}>
+                        <div className="eg-wk-sample-head">
+                          <span className="eg-wk-sample-zh">{s.zh}</span>
+                          <span className={'eg-wk-score' + (s.score < 65 ? ' is-low' : '')}>{s.score}分</span>
+                        </div>
+                        {s.answer ? <div className="eg-wk-sample-ans">你的作答：{s.answer}</div> : null}
+                        <div className="eg-wk-sample-ref">参考译文：{s.en}</div>
                       </div>
-                      {s.answer ? <div className="eg-wk-sample-ans">你的作答：{s.answer}</div> : null}
-                      <div className="eg-wk-sample-ref">参考译文：{s.en}</div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              ) : null}
+              </div>
             </div>
           ) : null}
           {ai && ai.phraseInsight ? <div className="eg-wk-insight">{ai.phraseInsight}</div> : null}

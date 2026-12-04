@@ -36,6 +36,9 @@ export function WeeklyView({ open, active }) {
   const phrase = stats.phrase || {}
   const coach = stats.coach || {}
   const ai = (selected && selected.ai) || null
+  const periodDays = Number(period.days) || 7
+  const activeDays = Number(ov.activeDays) || 0
+  const denomDays = Math.max(periodDays, activeDays)
 
   return (
     <div className="eg-wk">
@@ -98,8 +101,8 @@ export function WeeklyView({ open, active }) {
             <div className="eg-wk-kpi">
               <div className="eg-wk-kpi-label">活跃天数</div>
               <div className="eg-wk-kpi-val">
-                {ov.activeDays || 0}
-                <small>/{period.days || 7}天</small>
+                {activeDays}
+                <small>/{denomDays}天</small>
               </div>
               <DeltaPill value={ov.activeDaysDelta} unit="天" />
             </div>

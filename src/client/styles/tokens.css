@@ -12,11 +12,14 @@
   --eg-bg: var(--dsw-alias-bg-layer-1, #ffffff);
   --eg-bg-2: var(--dsw-alias-bg-layer-2, rgba(23, 26, 31, .045));
   --eg-bg-3: color-mix(in srgb, var(--eg-ink) 8%, transparent);
+  --eg-seg-bg: color-mix(in srgb, var(--eg-ink) 6.5%, var(--eg-bg));
+  --eg-seg-thumb-border: color-mix(in srgb, var(--eg-ink) 12%, transparent);
+  --eg-seg-thumb-shadow: 0 1px 3px rgba(17, 22, 31, .12), 0 1px 1px rgba(17, 22, 31, .05);
   --eg-line: var(--dsw-alias-border-l1, rgba(23, 26, 31, .12));
   --eg-line-2: var(--dsw-alias-border-l2, rgba(23, 26, 31, .24));
   --eg-accent: var(--dsw-alias-brand-primary, #2f6fed);
   --eg-accent-ink: var(--eg-accent);
-  --eg-on-accent: #ffffff;
+  --eg-on-accent: var(--dsw-alias-label-on-brand, var(--dsw-alias-label-inverse, var(--dsw-alias-bg-layer-1, #ffffff)));
   --eg-ok: var(--dsw-alias-state-success-primary, #1a7f37);
   --eg-bad: var(--dsw-alias-state-error-primary, #cf222e);
   --eg-warn: var(--dsw-alias-state-warn-primary, #bf8700);

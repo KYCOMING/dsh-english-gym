@@ -18,11 +18,12 @@ function GuideGroup({ title, items }) {
   )
 }
 
-export function WordRespellingGuide({ onClose }) {
+export function WordRespellingGuide({ hidden = false, onClose }) {
   const [query, setQuery] = useState('')
   const filteredGuide = useMemo(() => filterRespellingGuide(query), [query])
   const vowelGuide = useMemo(() => filteredGuide.filter((item) => item.group === 'vowel'), [filteredGuide])
   const consonantGuide = useMemo(() => filteredGuide.filter((item) => item.group === 'consonant'), [filteredGuide])
+  const tabIndex = hidden ? -1 : undefined
 
   return (
     <div className="eg-respell-guide" role="region" aria-label="通俗拼读速查">
@@ -34,6 +35,7 @@ export function WordRespellingGuide({ onClose }) {
           type="button"
           className="eg-respell-guide-close"
           aria-label="关闭速查"
+          tabIndex={tabIndex}
           onClick={onClose}
         >
           ×
@@ -44,6 +46,7 @@ export function WordRespellingGuide({ onClose }) {
           type="text"
           className="eg-respell-search"
           value={query}
+          tabIndex={tabIndex}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="搜索拼读符号（共 39 种），如 air / th / zh…"
           aria-label="搜索拼读符号"
@@ -53,6 +56,7 @@ export function WordRespellingGuide({ onClose }) {
             type="button"
             className="eg-respell-search-clear"
             aria-label="清空搜索"
+            tabIndex={tabIndex}
             onClick={() => setQuery('')}
           >
             ×

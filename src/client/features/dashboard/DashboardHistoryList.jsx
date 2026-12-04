@@ -17,11 +17,16 @@ export function DashboardHistoryList({
 }) {
   const [expanded, setExpanded] = useState({})
   const closeTimersRef = useRef({})
+  const openRafsRef = useRef({})
 
   useEffect(() => {
     return () => {
       const timers = closeTimersRef.current
       for (const k of Object.keys(timers)) clearTimeout(timers[k])
+      const rafs = openRafsRef.current
+      if (typeof cancelAnimationFrame === 'function') {
+        for (const k of Object.keys(rafs)) cancelAnimationFrame(rafs[k])
+      }
     }
   }, [])
 
@@ -31,7 +36,13 @@ export function DashboardHistoryList({
       clearTimeout(timers[key])
       delete timers[key]
     }
-    if (expanded[key] === 'open') {
+    const rafs = openRafsRef.current
+    if (rafs[key]) {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafs[key])
+      delete rafs[key]
+    }
+    const cur = expanded[key]
+    if (cur === 'open' || cur === 'opening') {
       if (prefersReducedMotion()) {
         setExpanded((prev) => {
           const next = { ...prev }
@@ -52,7 +63,17 @@ export function DashboardHistoryList({
         })
       }, delay)
     } else {
-      setExpanded((prev) => ({ ...prev, [key]: 'open' }))
+      if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+        setExpanded((prev) => ({ ...prev, [key]: 'open' }))
+        return
+      }
+      setExpanded((prev) => ({ ...prev, [key]: 'opening' }))
+      rafs[key] = requestAnimationFrame(() => {
+        rafs[key] = requestAnimationFrame(() => {
+          delete rafs[key]
+          setExpanded((prev) => (prev[key] === 'opening' ? { ...prev, [key]: 'open' } : prev))
+        })
+      })
     }
   }
 
@@ -78,10 +99,10 @@ export function DashboardHistoryList({
       <button
         className="eg-more"
         key="more"
-        aria-expanded={state === 'open' ? 'true' : 'false'}
+        aria-expanded={state === 'open' || state === 'opening' ? 'true' : 'false'}
         onClick={() => toggleGroup(key, total - limit)}
       >
-        {state === 'open' ? '收起' : '展开全部 · 共 ' + total + ' 条'}
+        {state === 'open' || state === 'opening' ? '收起' : '展开全部 · 共 ' + total + ' 条'}
       </button>
     ) : null
 
@@ -122,7 +143,7 @@ export function DashboardHistoryList({
                 <div>
                   <div className="eg-hist-sub">单词</div>
                   <div className="eg-wchips">{headWords.map((w, i) => renderWordChip(w, 'w' + i, '', undefined))}</div>
-                  {extraWords.length && (wState === 'open' || wState === 'closing') ? (
+                  {extraWords.length && (wState === 'opening' || wState === 'open' || wState === 'closing') ? (
                     <div
                       className={'eg-extra-collapse' + (wState === 'open' ? ' open' : '')}
                       aria-hidden={wState === 'open' ? 'false' : 'true'}
@@ -130,11 +151,11 @@ export function DashboardHistoryList({
                       <div className="eg-extra-inner">
                         <div className="eg-wchips eg-extra-wchips">
                           {extraWords.map((w, idx) => {
-                            const animCls = wState === 'open' ? ' is-enter' : ' is-leave'
+                            const animCls = wState === 'closing' ? ' is-leave' : ' is-enter'
                             const animStyle =
-                              wState === 'open'
-                                ? { '--i': Math.min(idx, 18) }
-                                : { '--ri': Math.min(extraWords.length - 1 - idx, 8) }
+                              wState === 'closing'
+                                ? { '--ri': Math.min(extraWords.length - 1 - idx, 8) }
+                                : { '--i': Math.min(idx, 18) }
                             return renderWordChip(w, 'we' + idx, animCls, animStyle)
                           })}
                         </div>
@@ -148,7 +169,7 @@ export function DashboardHistoryList({
                 <div>
                   <div className="eg-hist-sub">句子</div>
                   <div className="eg-sents">{headPhrases.map((p, i) => renderPhraseRow(p, 'p' + i, '', undefined))}</div>
-                  {extraPhrases.length && (pState === 'open' || pState === 'closing') ? (
+                  {extraPhrases.length && (pState === 'opening' || pState === 'open' || pState === 'closing') ? (
                     <div
                       className={'eg-extra-collapse' + (pState === 'open' ? ' open' : '')}
                       aria-hidden={pState === 'open' ? 'false' : 'true'}
@@ -156,11 +177,11 @@ export function DashboardHistoryList({
                       <div className="eg-extra-inner">
                         <div className="eg-sents eg-extra-sents">
                           {extraPhrases.map((p, idx) => {
-                            const animCls = pState === 'open' ? ' is-enter' : ' is-leave'
+                            const animCls = pState === 'closing' ? ' is-leave' : ' is-enter'
                             const animStyle =
-                              pState === 'open'
-                                ? { '--i': Math.min(idx, 12) }
-                                : { '--ri': Math.min(extraPhrases.length - 1 - idx, 8) }
+                              pState === 'closing'
+                                ? { '--ri': Math.min(extraPhrases.length - 1 - idx, 8) }
+                                : { '--i': Math.min(idx, 12) }
                             return renderPhraseRow(p, 'pe' + idx, animCls, animStyle)
                           })}
                         </div>

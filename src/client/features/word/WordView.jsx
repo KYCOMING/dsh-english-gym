@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useRef } from 'react'
+import { useScrollFade } from '#client/core/hooks.js'
 import { formatMeaning, formatPos } from '#client/core/text.js'
 import { bounceButton } from '#client/components/motion.js'
 import { WordExampleBlock } from './WordExampleBlock.jsx'
@@ -39,6 +40,9 @@ export function WordView({ bankRev = 0 } = {}) {
     setCell,
     onKey,
   } = useWordPractice({ bankRev })
+  const mainRef = useRef(null)
+  const answered = !!res
+  const mainFade = useScrollFade(mainRef, [item && item.id, answered, revealed, phoneticMode, error])
 
   const topBar = (
     <WordTopBar
@@ -97,7 +101,6 @@ export function WordView({ bankRev = 0 } = {}) {
     )
   }
 
-  const answered = !!res
   const ok = answered && !!res.correct
   const srsInfo = item.srs || null
   const activeSrs = (res && res.srs) || srsInfo
@@ -150,6 +153,9 @@ export function WordView({ bankRev = 0 } = {}) {
           </button>
         </>
       )}
+      <span className="eg-kbd" title={ok ? '按 Enter 进入下一个' : '按 Enter 重新拼写'}>
+        <kbd>↵</kbd> {ok ? '下一个' : '再试'}
+      </span>
     </div>
   ) : (
     <div className="eg-word-foot">
@@ -184,7 +190,14 @@ export function WordView({ bankRev = 0 } = {}) {
   return (
     <div className="eg-word">
       {topBar}
-      <div className="eg-word-main">
+      <div
+        ref={mainRef}
+        className={
+          'eg-word-main eg-scroll-fade' +
+          (mainFade.top ? ' has-fade-top' : '') +
+          (mainFade.bottom ? ' has-fade-bottom' : '')
+        }
+      >
         <div className="eg-word-stage" key={item.id}>
           <div className="eg-word-meta">
             {item.pos ? (
@@ -217,7 +230,13 @@ export function WordView({ bankRev = 0 } = {}) {
             </span>
           </div>
           <div className={meaningClass}>{cleanMeaning}</div>
-          {!answered ? <WordExampleBlock example={item.example} /> : null}
+          {item.example ? (
+            <div className={'eg-collapse eg-word-pre-eg' + (!answered ? ' open' : '')} aria-hidden={answered ? 'true' : 'false'}>
+              <div className="eg-collapse-inner">
+                <WordExampleBlock example={item.example} />
+              </div>
+            </div>
+          ) : null}
           <WordLetterGrid
             cells={cells}
             answered={answered}

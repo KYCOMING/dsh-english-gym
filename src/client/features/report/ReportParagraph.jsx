@@ -7,51 +7,58 @@ function hasSentenceHint(s) {
   )
 }
 
-function SentenceExplainBox({ exp, onRetry }) {
+function SentenceExplainBox({ exp, open, onRetry }) {
   const expLoading = !!(exp && exp.loading)
   const expData = exp && exp.data
   const expErr = exp && exp.error
+  const hasContent = Boolean(expLoading || expErr || expData)
 
   return (
-    <div className="eg-rexplain">
-      {expLoading ? (
-        <div className="eg-rexplain-loading">
-          <span className="eg-spin" />
-          正在解析句型与译法…
-        </div>
-      ) : expErr ? (
-        <div className="eg-rexplain-err">
-          <span>{expErr}</span>
-          <button type="button" className="eg-rslot-btn" onClick={onRetry}>
-            重试
-          </button>
-        </div>
-      ) : expData ? (
-        <>
-          {expData.structure ? (
-            <div className="eg-rexplain-sec">
-              <span className="eg-rexplain-label">句型</span>
-              <span className="eg-rexplain-text">{expData.structure}</span>
-            </div>
-          ) : null}
-          {expData.points && expData.points.length ? (
-            <ul className="eg-rexplain-pts">
-              {expData.points.map((pt, pi) => (
-                <li key={pi} className="eg-rexplain-pt">
-                  <span className="eg-rexplain-phrase">{pt.phrase}</span>
-                  <span className="eg-rexplain-note">{pt.note}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {expData.nuance ? (
-            <div className="eg-rexplain-sec">
-              <span className="eg-rexplain-label">译法</span>
-              <span className="eg-rexplain-text">{expData.nuance}</span>
-            </div>
-          ) : null}
-        </>
-      ) : null}
+    <div className={'eg-collapse eg-rexplain-collapse' + (open ? ' open' : '')} aria-hidden={open ? 'false' : 'true'}>
+      <div className="eg-collapse-inner">
+        {hasContent ? (
+          <div className="eg-rexplain">
+            {expLoading ? (
+              <div className="eg-rexplain-loading">
+                <span className="eg-spin" />
+                正在解析句型与译法…
+              </div>
+            ) : expErr ? (
+              <div className="eg-rexplain-err">
+                <span>{expErr}</span>
+                <button type="button" className="eg-rslot-btn" tabIndex={open ? undefined : -1} onClick={onRetry}>
+                  重试
+                </button>
+              </div>
+            ) : expData ? (
+              <>
+                {expData.structure ? (
+                  <div className="eg-rexplain-sec">
+                    <span className="eg-rexplain-label">句型</span>
+                    <span className="eg-rexplain-text">{expData.structure}</span>
+                  </div>
+                ) : null}
+                {expData.points && expData.points.length ? (
+                  <ul className="eg-rexplain-pts">
+                    {expData.points.map((pt, pi) => (
+                      <li key={pi} className="eg-rexplain-pt">
+                        <span className="eg-rexplain-phrase">{pt.phrase}</span>
+                        <span className="eg-rexplain-note">{pt.note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {expData.nuance ? (
+                  <div className="eg-rexplain-sec">
+                    <span className="eg-rexplain-label">译法</span>
+                    <span className="eg-rexplain-text">{expData.nuance}</span>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -168,9 +175,12 @@ export function ReportParagraph({
   const gistKey = 'g' + index
   const canShowGist = Boolean(info.gist || enriching)
   const gistOpen = !!(canShowGist && reveal[gistKey])
-  const openSentences = info.sentences
+  const sentenceRows = info.sentences
     .map((s, si) => ({ s, si, n: info.base + si }))
-    .filter(({ s, n }) => reveal['s' + n] && ((s && s.zh) || (enriching && s && s.en)))
+    .filter(({ s }) => Boolean((s && s.zh) || (enriching && s && s.en)))
+  const hasOpenSentence = sentenceRows.some(({ n }) => Boolean(reveal['s' + n]))
+  const hasSlotTargets = canShowGist || sentenceRows.length > 0
+  const slotOpen = gistOpen || hasOpenSentence
 
   return (
     <>
@@ -188,74 +198,97 @@ export function ReportParagraph({
           </button>
         ) : null}
       </p>
-      {gistOpen || openSentences.length ? (
-        <div className="eg-rslot" aria-live="polite">
-          {gistOpen ? (
-            <div key={gistKey} className="eg-rslot-row is-gist">
-              <span className="eg-rslot-tag">段意</span>
-              {info.gist ? (
-                <span className="eg-rslot-zh">{info.gist}</span>
-              ) : (
-                <span className="eg-rslot-zh is-pending">
-                  <span className="eg-spin" />
-                  正在加载本段大意…
-                </span>
-              )}
-              <button type="button" className="eg-rslot-x" aria-label="收起段意" onClick={() => onToggleGist(gistKey)}>
-                ×
-              </button>
-            </div>
-          ) : null}
-          {openSentences.map(({ s, si, n }) => {
-            const skey = 's' + n
-            const exp = explains[skey] || null
-            const expOpen = !!(exp && exp.open)
-            const expLoading = !!(exp && exp.loading)
-            const explainPayload = { key: skey, pIdx: index, sIdx: si, sentence: s, paragraphText }
+      {hasSlotTargets ? (
+        <div
+          className={'eg-collapse eg-rslot-collapse' + (slotOpen ? ' open' : '')}
+          aria-hidden={slotOpen ? 'false' : 'true'}
+        >
+          <div className="eg-collapse-inner">
+            <div className="eg-rslot" aria-live="polite">
+              {canShowGist ? (
+                <div className={'eg-collapse' + (gistOpen ? ' open' : '')} aria-hidden={gistOpen ? 'false' : 'true'}>
+                  <div className="eg-collapse-inner">
+                    <div key={gistKey} className="eg-rslot-row is-gist">
+                      <span className="eg-rslot-tag">段意</span>
+                      {info.gist ? (
+                        <span className="eg-rslot-zh">{info.gist}</span>
+                      ) : (
+                        <span className="eg-rslot-zh is-pending">
+                          <span className="eg-spin" />
+                          正在加载本段大意…
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className="eg-rslot-x"
+                        aria-label="收起段意"
+                        tabIndex={gistOpen ? undefined : -1}
+                        onClick={() => onToggleGist(gistKey)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+              {sentenceRows.map(({ s, si, n }) => {
+                const skey = 's' + n
+                const rowOpen = Boolean(reveal[skey])
+                const exp = explains[skey] || null
+                const expOpen = !!(rowOpen && exp && exp.open)
+                const expLoading = !!(exp && exp.loading)
+                const explainPayload = { key: skey, pIdx: index, sIdx: si, sentence: s, paragraphText }
 
-            return (
-              <div key={skey} className="eg-rslot-row">
-                <span className="eg-rslot-tag">{String(n + 1)}</span>
-                <div className="eg-rslot-body">
-                  {s.zh ? (
-                    <>
-                      <div className="eg-rslot-zh">{s.zh}</div>
-                      <div className="eg-rslot-tools">
+                return (
+                  <div key={skey} className={'eg-collapse' + (rowOpen ? ' open' : '')} aria-hidden={rowOpen ? 'false' : 'true'}>
+                    <div className="eg-collapse-inner">
+                      <div className="eg-rslot-row">
+                        <span className="eg-rslot-tag">{String(n + 1)}</span>
+                        <div className="eg-rslot-body">
+                          {s.zh ? (
+                            <>
+                              <div className="eg-rslot-zh">
+                                {s.zh}
+                                <button
+                                  type="button"
+                                  className={'eg-rslot-btn' + (expOpen ? ' is-active' : '')}
+                                  aria-expanded={expOpen ? 'true' : 'false'}
+                                  disabled={expLoading}
+                                  tabIndex={rowOpen ? undefined : -1}
+                                  onClick={() => onExplainToggle(explainPayload)}
+                                >
+                                  {expLoading ? '解析中…' : expOpen ? '收起讲解' : '为什么？'}
+                                </button>
+                              </div>
+                              <SentenceExplainBox
+                                exp={exp}
+                                open={expOpen}
+                                onRetry={() => onExplainToggle({ ...explainPayload, retry: true })}
+                              />
+                            </>
+                          ) : (
+                            <div className="eg-rslot-zh is-pending">
+                              <span className="eg-spin" />
+                              正在加载本句译文…
+                            </div>
+                          )}
+                        </div>
                         <button
                           type="button"
-                          className={'eg-rslot-btn' + (expOpen ? ' is-active' : '')}
-                          aria-expanded={expOpen ? 'true' : 'false'}
-                          disabled={expLoading}
-                          onClick={() => onExplainToggle(explainPayload)}
+                          className="eg-rslot-x"
+                          aria-label={'收起第 ' + (n + 1) + ' 句译文'}
+                          tabIndex={rowOpen ? undefined : -1}
+                          onClick={() => onToggleSentence(skey)}
                         >
-                          {expLoading ? '解析中…' : expOpen ? '收起讲解' : '为什么？'}
+                          ×
                         </button>
                       </div>
-                      {expOpen ? (
-                        <SentenceExplainBox
-                          exp={exp}
-                          onRetry={() => onExplainToggle({ ...explainPayload, retry: true })}
-                        />
-                      ) : null}
-                    </>
-                  ) : (
-                    <div className="eg-rslot-zh is-pending">
-                      <span className="eg-spin" />
-                      正在加载本句译文…
                     </div>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="eg-rslot-x"
-                  aria-label={'收起第 ' + (n + 1) + ' 句译文'}
-                  onClick={() => onToggleSentence(skey)}
-                >
-                  ×
-                </button>
-              </div>
-            )
-          })}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
         </div>
       ) : null}
     </>

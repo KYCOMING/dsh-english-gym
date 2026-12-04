@@ -1,4 +1,9 @@
 /* ===== drill ===== */
+@property --eg-rule-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(23, 26, 31, .24);
+}
 .eg-cap { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); font-weight: 600; letter-spacing: .02em; }
 .eg-zh {
   margin-top: 14px; font-family: var(--eg-font); font-size: 18px; line-height: 1.6; font-weight: 650;
@@ -48,7 +53,7 @@
   color: var(--eg-ink);
   font: 400 16px/var(--eg-line-h) var(--eg-font);
   outline: none;
-  transition: color var(--eg-dur) ease;
+  transition: color var(--eg-dur) ease, --eg-rule-color .18s var(--eg-ease), height .14s var(--eg-ease);
 }
 .eg-input::placeholder { color: var(--eg-ink-2); opacity: .68; }
 .eg-input:hover { --eg-rule-color: var(--eg-ink-2); }
@@ -83,12 +88,25 @@
 .eg-btn.primary { border-color: transparent; background: var(--eg-accent); color: var(--eg-on-accent); }
 .eg-btn.primary:hover { filter: brightness(1.08); }
 .eg-btn:disabled { opacity: .48; cursor: not-allowed; pointer-events: none; }
-.eg-btn.primary:disabled { background: var(--eg-accent); color: var(--eg-on-accent); border-color: transparent; }
+.eg-btn.primary:disabled {
+  opacity: 1;
+  background: var(--eg-bg-2);
+  color: var(--eg-ink-2);
+  border-color: var(--eg-line);
+}
+.eg-btn.primary.is-loading:disabled {
+  opacity: .88;
+  background: var(--eg-accent);
+  color: transparent;
+  border-color: transparent;
+}
 .eg-btn:not(.primary):disabled { background: var(--eg-bg-2); color: var(--eg-ink-2); border-color: var(--eg-line); }
 .eg-btn.primary.is-loading { color: transparent; position: relative; }
 .eg-btn.primary.is-loading::after {
   content: ""; position: absolute; width: 15px; height: 15px; border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: eg-spin .7s linear infinite;
+  border: 2px solid color-mix(in srgb, var(--eg-on-accent) 40%, transparent);
+  border-top-color: var(--eg-on-accent);
+  animation: eg-spin .7s linear infinite;
 }
 .eg-btn.ghost { border-color: transparent; background: transparent; color: var(--eg-ink-2); padding: 0 10px; }
 .eg-btn.ghost:hover { background: var(--eg-bg-2); color: var(--eg-ink); }
@@ -283,7 +301,6 @@
 }
 .eg-fb-analysis-body {
   padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;
-  animation: eg-view-in .18s var(--eg-ease) both;
 }
 .eg-analysis-sub {
   margin-bottom: 6px;

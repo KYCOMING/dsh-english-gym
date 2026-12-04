@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { formatDshStatusLabel, formatScheduleLabel } from '#client/core/format.js'
 import { shortDate } from './WeeklyCharts.jsx'
 
@@ -18,6 +18,28 @@ export function WeeklyHeader({
 }) {
   const enabled = Boolean(weekly && weekly.enabled)
   const generating = Boolean(weekly && weekly.generating)
+  const [confirmDelId, setConfirmDelId] = useState('')
+
+  useEffect(() => {
+    setConfirmDelId('')
+  }, [selectedId])
+
+  useEffect(() => {
+    if (!confirmDelId) return undefined
+    const timer = setTimeout(() => setConfirmDelId(''), 3500)
+    return () => clearTimeout(timer)
+  }, [confirmDelId])
+
+  const isConfirming = Boolean(selected && confirmDelId === selected.id)
+  const handleDeleteClick = () => {
+    if (!selected || busy) return
+    if (!isConfirming) {
+      setConfirmDelId(selected.id)
+      return
+    }
+    setConfirmDelId('')
+    onDeleteReport(selected.id)
+  }
 
   return (
     <>
@@ -81,12 +103,12 @@ export function WeeklyHeader({
           {selected ? (
             <button
               type="button"
-              className="eg-wk-del"
+              className={'eg-wk-del' + (isConfirming ? ' is-confirm' : '')}
               disabled={busy}
-              onClick={() => onDeleteReport(selected.id)}
-              title="删除本期周报"
+              onClick={handleDeleteClick}
+              title={isConfirming ? '再次点击确认删除本期周报' : '删除本期周报'}
             >
-              删除
+              {isConfirming ? '确认删除？' : '删除'}
             </button>
           ) : null}
         </div>

@@ -131,20 +131,19 @@
   color: var(--eg-accent-ink);
 }
 .eg-rgist-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }
+.eg-rslot-collapse {
+  transition: grid-template-rows .24s var(--eg-ease), opacity .2s ease, margin-top .24s var(--eg-ease);
+}
+.eg-rslot-collapse.open { margin-top: 8px; }
 .eg-rslot {
-  margin: 8px 0 0; padding: 8px 8px 8px 10px;
-  display: flex; flex-direction: column; gap: 6px;
+  margin: 0; padding: 5px 8px 5px 10px;
+  display: flex; flex-direction: column; gap: 0;
   border: 1px solid var(--eg-line); border-radius: 10px; background: var(--eg-bg-2);
-  animation: eg-rslot-in .18s var(--eg-ease) both;
 }
 .eg-rslot-row {
   display: flex; align-items: flex-start; gap: 8px;
+  padding: 3px 0;
   font: 500 var(--eg-fs-sm)/1.6 var(--eg-font); color: var(--eg-ink); text-align: left;
-  animation: eg-rslot-in .18s var(--eg-ease) both;
-}
-@keyframes eg-rslot-in {
-  from { opacity: 0; transform: translateY(-3px); }
-  to { opacity: 1; transform: none; }
 }
 .eg-rslot-tag {
   flex: 0 0 auto; min-width: 20px; height: 18px; margin-top: 2px; padding: 0 5px; box-sizing: border-box;
@@ -158,7 +157,7 @@
 .eg-rslot-zh { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .eg-rslot-zh.is-pending { display: inline-flex; align-items: center; gap: 7px; color: var(--eg-ink-2); }
 .eg-rslot-zh.is-pending .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }
-.eg-rslot-tools { margin-top: 5px; display: flex; align-items: center; gap: 6px; }
+.eg-rslot-zh .eg-rslot-btn { margin-left: 7px; vertical-align: 1px; height: 20px; }
 .eg-rslot-btn {
   appearance: none; -webkit-appearance: none;
   flex: 0 0 auto;
@@ -176,12 +175,15 @@
 }
 .eg-rslot-btn:disabled { opacity: .55; cursor: wait; }
 .eg-rslot-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }
+.eg-rexplain-collapse {
+  transition: grid-template-rows .22s var(--eg-ease), opacity .18s ease, margin-top .22s var(--eg-ease);
+}
+.eg-rexplain-collapse.open { margin-top: 7px; }
 .eg-rexplain {
-  margin-top: 7px; padding: 8px 10px; border-radius: 8px;
+  margin-top: 0; padding: 8px 10px; border-radius: 8px;
   border: 1px solid var(--eg-line); background: var(--eg-bg);
   display: flex; flex-direction: column; gap: 6px;
   font-size: var(--eg-fs-xs); line-height: 1.6;
-  animation: eg-rslot-in .18s var(--eg-ease) both;
 }
 .eg-rexplain-sec { display: flex; align-items: flex-start; gap: 7px; }
 .eg-rexplain-label {

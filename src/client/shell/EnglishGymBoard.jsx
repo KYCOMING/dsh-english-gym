@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
-import { useIsoLayoutEffect } from '#client/core/hooks.js'
+import { useIsoLayoutEffect, useScrollFade } from '#client/core/hooks.js'
 import { useStyle } from '#client/core/style.js'
 import { refreshStats, shallowEqual, store, useSharedSelector } from '#client/core/store.js'
 import { prefersReducedMotion } from '#client/components/motion.js'
@@ -26,24 +26,46 @@ const TABS = [
 
 export function EnglishGymBoard() {
   useStyle()
-  const { open, burst, wordModeRequest, openCoachRequest, openWeeklyRequest, sessionId, wordBankRev } =
-    useSharedSelector(
-      (s) => ({
-        open: s.open,
-        burst: s.burst || 0,
-        wordModeRequest: s.wordModeRequest,
-        openCoachRequest: s.openCoachRequest,
-        openWeeklyRequest: s.openWeeklyRequest,
-        sessionId: s.sessionId,
-        wordBankRev: s.wordBankRev,
-      }),
-      shallowEqual,
-    )
+  const {
+    open,
+    burst,
+    wordModeRequest,
+    openCoachRequest,
+    openWeeklyRequest,
+    sessionId,
+    wordBankRev,
+    reviewCount,
+    liveCoachOn,
+    coachUnread,
+    coachAnalyzing,
+    weeklyUnread,
+    weeklyGenerating,
+  } = useSharedSelector(
+    (s) => ({
+      open: s.open,
+      burst: s.burst || 0,
+      wordModeRequest: s.wordModeRequest,
+      openCoachRequest: s.openCoachRequest,
+      openWeeklyRequest: s.openWeeklyRequest,
+      sessionId: s.sessionId,
+      wordBankRev: s.wordBankRev,
+      reviewCount: Number(s.stats && s.stats.reviewCount) || 0,
+      liveCoachOn: Boolean(s.settings && s.settings.liveCoach),
+      coachUnread: Number(s.coach && s.coach.unread) || 0,
+      coachAnalyzing: Boolean(s.coach && s.coach.analyzing),
+      weeklyUnread: Number(s.weekly && s.weekly.unread) || 0,
+      weeklyGenerating: Boolean(s.weekly && s.weekly.generating),
+    }),
+    shallowEqual,
+  )
   const [tab, setTab] = useState('word')
   const [mounted, setMounted] = useState(open)
   const [closing, setClosing] = useState(false)
+  const tabsRef = useRef(null)
   const tabRefs = useRef({})
   const bodyRef = useRef(null)
+  const prevTabRef = useRef(tab)
+  const tabDirRef = useRef('none')
   const [slider, setSlider] = useState({ left: 0, width: 0, ready: false })
   const [confettiKey, setConfettiKey] = useState(0)
   const lastBurstRef = useRef(burst)
@@ -52,8 +74,19 @@ export function EnglishGymBoard() {
   const lastWeeklyReqTickRef = useRef(0)
   const settingsLoadedRef = useRef(false)
 
+  const selectTab = useCallback((nextId) => {
+    const prevIdx = TABS.findIndex((item) => item.id === prevTabRef.current)
+    const nextIdx = TABS.findIndex((item) => item.id === nextId)
+    tabDirRef.current =
+      prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx ? (nextIdx > prevIdx ? 'next' : 'prev') : 'none'
+    prevTabRef.current = nextId
+    setTab(nextId)
+  }, [])
+
   const {
     geom,
+    dragging,
+    resizing,
     onPanelDown,
     onPanelMove,
     onPanelUp,
@@ -61,6 +94,12 @@ export function EnglishGymBoard() {
     onResizeMove,
     onResizeUp,
   } = useBoardGeom(open)
+
+  const tabsFade = useScrollFade(
+    tabsRef,
+    [mounted, geom.w, reviewCount, liveCoachOn, coachUnread, coachAnalyzing, weeklyUnread, weeklyGenerating],
+    'x',
+  )
 
   const drill = usePhraseDrill({ open, active: tab === 'drill' })
   const dailyReport = useReport({ open, active: tab === 'report' })
@@ -96,9 +135,17 @@ export function EnglishGymBoard() {
       setSlider((prev) => (prev.ready && prev.left === left && prev.width === width ? prev : { left, width, ready: true }))
     }
     measure()
-    const raf = requestAnimationFrame(measure)
-    return () => cancelAnimationFrame(raf)
-  }, [tab, mounted, geom.w])
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(measure) : 0
+    let ro = null
+    if (typeof ResizeObserver === 'function' && tabsRef.current) {
+      ro = new ResizeObserver(measure)
+      ro.observe(tabsRef.current)
+    }
+    return () => {
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf)
+      if (ro) ro.disconnect()
+    }
+  }, [tab, mounted, geom.w, reviewCount, liveCoachOn, coachUnread, coachAnalyzing, weeklyUnread, weeklyGenerating])
 
   useIsoLayoutEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0
@@ -132,22 +179,22 @@ export function EnglishGymBoard() {
     const req = wordModeRequest
     if (!req || !req.tick || req.tick === lastWordReqTickRef.current) return
     lastWordReqTickRef.current = req.tick
-    setTab('word')
-  }, [wordModeRequest])
+    selectTab('word')
+  }, [wordModeRequest, selectTab])
 
   useEffect(() => {
     const req = openCoachRequest
     if (!req || !req.tick || req.tick === lastCoachReqTickRef.current) return
     lastCoachReqTickRef.current = req.tick
-    setTab('coach')
-  }, [openCoachRequest])
+    selectTab('coach')
+  }, [openCoachRequest, selectTab])
 
   useEffect(() => {
     const req = openWeeklyRequest
     if (!req || !req.tick || req.tick === lastWeeklyReqTickRef.current) return
     lastWeeklyReqTickRef.current = req.tick
-    setTab('dashboard')
-  }, [openWeeklyRequest])
+    selectTab('dashboard')
+  }, [openWeeklyRequest, selectTab])
 
   useEffect(() => {
     if (open || !store.stats) refreshStats()
@@ -166,7 +213,12 @@ export function EnglishGymBoard() {
 
   return (
     <div
-      className={'eg-panel' + (closing ? ' is-closing' : '')}
+      className={
+        'eg-panel' +
+        (closing ? ' is-closing' : '') +
+        (dragging ? ' is-dragging' : '') +
+        (resizing ? ' is-resizing' : '')
+      }
       role="dialog"
       aria-label="English Gym"
       style={{ left: geom.x, top: geom.y, width: geom.w, height: geom.h }}
@@ -179,7 +231,15 @@ export function EnglishGymBoard() {
         <span className="eg-grip" aria-hidden="true">
           ⠿
         </span>
-        <div className={'eg-tabs' + (slider.ready ? ' has-slider' : '')}>
+        <div
+          ref={tabsRef}
+          className={
+            'eg-tabs' +
+            (slider.ready ? ' has-slider' : '') +
+            (tabsFade.left ? ' has-fade-left' : '') +
+            (tabsFade.right ? ' has-fade-right' : '')
+          }
+        >
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -187,9 +247,20 @@ export function EnglishGymBoard() {
                 tabRefs.current[t.id] = el
               }}
               className={'eg-tab' + (tab === t.id ? ' active' : '')}
-              onClick={() => setTab(t.id)}
+              onClick={() => selectTab(t.id)}
             >
-              {t.label}
+              <span>{t.label}</span>
+              {t.id === 'word' && reviewCount > 0 ? (
+                <span className="eg-tab-badge" aria-label={'待复习 ' + reviewCount + ' 词'}>
+                  {reviewCount > 99 ? '99+' : reviewCount}
+                </span>
+              ) : null}
+              {t.id === 'coach' && liveCoachOn && (coachAnalyzing || coachUnread > 0) ? (
+                <i className={'eg-tab-dot' + (coachAnalyzing ? ' is-pulse' : '')} aria-hidden="true" />
+              ) : null}
+              {t.id === 'dashboard' && (weeklyGenerating || weeklyUnread > 0) ? (
+                <i className={'eg-tab-dot' + (weeklyGenerating ? ' is-pulse' : '')} aria-hidden="true" />
+              ) : null}
             </button>
           ))}
           {slider.ready ? (
@@ -207,7 +278,7 @@ export function EnglishGymBoard() {
         </div>
       </div>
       <div className="eg-body" ref={bodyRef}>
-        <div className="eg-view" key={tab}>
+        <div className="eg-view" key={tab} data-dir={tabDirRef.current}>
           {tab === 'drill' ? (
             <div className="eg-drill">
               <PhraseView

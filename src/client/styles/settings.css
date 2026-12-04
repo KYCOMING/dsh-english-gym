@@ -350,8 +350,12 @@
   background: color-mix(in srgb, var(--eg-bad) 15%, var(--eg-bg));
   border-color: color-mix(in srgb, var(--eg-bad) 55%, transparent);
 }
+.eg-clean-confirm-collapse {
+  transition: grid-template-rows .24s var(--eg-ease), opacity .2s ease, margin-top .24s var(--eg-ease);
+}
+.eg-clean-confirm-collapse.open { margin-top: 12px; }
 .eg-clean-confirm {
-  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  margin-top: 0; padding: 10px 12px; border-radius: 10px;
   background: color-mix(in srgb, var(--eg-bad) 6%, var(--eg-bg-2));
   border: 1px solid color-mix(in srgb, var(--eg-bad) 26%, transparent);
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;

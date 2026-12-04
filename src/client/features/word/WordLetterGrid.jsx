@@ -23,8 +23,19 @@ export function WordLetterGrid({
       {cells.map((ch, i) => {
         const hint = !answered && i === 0 && firstLetterHint ? firstLetterHint : ''
         let cls = 'eg-letter'
-        if (answered) cls += ok ? ' ok' : ' bad'
-        else if (hint) cls += ' has-hint'
+        if (answered) {
+          if (ok) {
+            cls += ' ok'
+          } else {
+            const typed = String(ch || '').toLowerCase()
+            const expected = target[i] || ''
+            if (typed && expected && typed === expected) cls += ' ok'
+            else if (!typed && expected) cls += ' miss'
+            else cls += ' bad'
+          }
+        } else if (hint) {
+          cls += ' has-hint'
+        }
         return (
           <input
             key={i}

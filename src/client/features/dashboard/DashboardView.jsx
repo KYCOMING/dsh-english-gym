@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
 import { useIsoLayoutEffect } from '#client/core/hooks.js'
 import { shallowEqual, useSharedSelector } from '#client/core/store.js'
+import { SlidingTabs } from '#client/components/SlidingTabs.jsx'
 import { buildContributionGrid, getPageItems } from './dashboardHeatmap.js'
 import { DashboardHeatmapCard } from './DashboardHeatmapCard.jsx'
 import { DashboardHistoryList } from './DashboardHistoryList.jsx'
@@ -178,61 +179,45 @@ export function DashboardView({ open = true, active = true }) {
   }
 
   const rangeLabel = range === 'last-year' ? '近一年' : range + ' 年'
+  const subtabItems = [
+    { id: 'heatmap', label: '学习看板' },
+    { id: 'weekly', label: '学习周报', dot: weeklyUnread > 0, dotLabel: '有未读周报' },
+  ]
+  const rangeItems = [
+    { id: 'last-year', label: '近一年' },
+    ...years.map((y) => ({ id: y, label: y })),
+  ]
 
   return (
     <div className="eg-dash">
       <div className="eg-dash-top">
-        <div className="eg-dash-subtabs" role="tablist" aria-label="看板视图">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'heatmap' ? 'true' : 'false'}
-            className={'eg-dash-subtab' + (view === 'heatmap' ? ' active' : '')}
-            onClick={() => setView('heatmap')}
-          >
-            学习看板
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'weekly' ? 'true' : 'false'}
-            className={'eg-dash-subtab' + (view === 'weekly' ? ' active' : '')}
-            onClick={() => setView('weekly')}
-          >
-            <span>学习周报</span>
-            {weeklyUnread > 0 ? <i className="eg-weekly-dot" aria-label="有未读周报" /> : null}
-          </button>
-        </div>
+        <SlidingTabs
+          items={subtabItems}
+          value={view}
+          onChange={setView}
+          ariaLabel="看板视图"
+          className="eg-dash-subtabs"
+          itemClassName="eg-dash-subtab"
+          measureDeps={[weeklyUnread]}
+        />
         {view === 'heatmap' ? (
-          <div className="eg-dash-ranges" role="tablist" aria-label="统计范围">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={range === 'last-year' ? 'true' : 'false'}
-              className={'eg-rangebtn' + (range === 'last-year' ? ' active' : '')}
-              onClick={() => setRange('last-year')}
-            >
-              近一年
-            </button>
-            {years.map((y) => (
-              <button
-                key={y}
-                type="button"
-                role="tab"
-                aria-selected={range === y ? 'true' : 'false'}
-                className={'eg-rangebtn' + (range === y ? ' active' : '')}
-                onClick={() => setRange(y)}
-              >
-                {y}
-              </button>
-            ))}
-          </div>
+          <SlidingTabs
+            items={rangeItems}
+            value={range}
+            onChange={setRange}
+            ariaLabel="统计范围"
+            className="eg-dash-ranges"
+            itemClassName="eg-rangebtn"
+            measureDeps={[years.length]}
+          />
         ) : null}
       </div>
       {view === 'weekly' ? (
-        <WeeklyView open={open} active={active && view === 'weekly'} />
+        <div className="eg-dash-panel" key="weekly">
+          <WeeklyView open={open} active={active && view === 'weekly'} />
+        </div>
       ) : (
-        <>
+        <div className="eg-dash-panel" key="heatmap">
           <div className="eg-dash-sum">
             <div className="eg-stat">
               <b>{streak}</b>
@@ -269,7 +254,7 @@ export function DashboardView({ open = true, active = true }) {
               {loading ? '正在加载…' : records.length ? rangeLabel + '还没有详细学习记录。' : '还没有学习记录，去练几题吧。'}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   )

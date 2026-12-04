@@ -1,9 +1,27 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
+import { popElement } from '#client/components/motion.js'
 import { WordExampleBlock } from './WordExampleBlock.jsx'
 import { WordPhoneticRow } from './WordPhoneticRow.jsx'
 import { FSRS_RATINGS } from './wordSrsFormat.js'
 
 export function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCyclePhoneticMode, onRate }) {
+  const nextBadgeRef = useRef(null)
+  const prevScheduleRef = useRef(null)
+  const nextReviewText = res && res.srs ? res.srs.nextReviewText || '' : ''
+  const rating = res && res.srs ? res.srs.rating : null
+
+  useEffect(() => {
+    if (!res || !res.correct || !nextReviewText) {
+      prevScheduleRef.current = null
+      return
+    }
+    const key = `${rating ?? ''}|${nextReviewText}`
+    if (prevScheduleRef.current && prevScheduleRef.current !== key) {
+      popElement(nextBadgeRef.current, 'is-pulse', 340)
+    }
+    prevScheduleRef.current = key
+  }, [res, nextReviewText, rating])
+
   if (!res) return null
 
   if (res.correct) {
@@ -11,7 +29,11 @@ export function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCy
       <div className="eg-fb ok">
         <div className="eg-fb-top">
           <span className="eg-fb-status">拼对了</span>
-          {res.srs && res.srs.nextReviewText ? <span className="eg-srs-next">{res.srs.nextReviewText}</span> : null}
+          {nextReviewText ? (
+            <span ref={nextBadgeRef} className="eg-srs-next">
+              {nextReviewText}
+            </span>
+          ) : null}
         </div>
         {res.srs && res.srs.canRate && res.srs.ratingPreviews ? (
           <div className="eg-fsrs-rate" role="group" aria-label="记忆体感评分（快捷键 1 / 2 / 3）">

@@ -39,6 +39,8 @@ export function useBoardGeom(open) {
 
   const dragRef = useRef(null)
   const resizeRef = useRef(null)
+  const [dragging, setDragging] = useState(false)
+  const [resizing, setResizing] = useState(false)
 
   // Drag via pointer capture: the browser routes all subsequent pointer
   // events to the element that captured the pointer, even outside it.
@@ -54,6 +56,7 @@ export function useBoardGeom(open) {
       return
     e.preventDefault()
     dragRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current }
+    setDragging(true)
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
@@ -74,6 +77,7 @@ export function useBoardGeom(open) {
       const d = dragRef.current
       if (!d || d.id !== e.pointerId) return
       dragRef.current = null
+      setDragging(false)
       try {
         if (e.currentTarget.hasPointerCapture(d.id)) e.currentTarget.releasePointerCapture(d.id)
       } catch {
@@ -89,6 +93,7 @@ export function useBoardGeom(open) {
     e.preventDefault()
     e.stopPropagation()
     resizeRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current }
+    setResizing(true)
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
@@ -111,6 +116,7 @@ export function useBoardGeom(open) {
       const d = resizeRef.current
       if (!d || d.id !== e.pointerId) return
       resizeRef.current = null
+      setResizing(false)
       try {
         if (e.currentTarget.hasPointerCapture(d.id)) e.currentTarget.releasePointerCapture(d.id)
       } catch {
@@ -123,6 +129,8 @@ export function useBoardGeom(open) {
 
   return {
     geom,
+    dragging,
+    resizing,
     onPanelDown,
     onPanelMove,
     onPanelUp,

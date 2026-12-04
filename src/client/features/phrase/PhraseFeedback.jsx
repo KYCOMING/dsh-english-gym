@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
 import { useCopyFeedback } from '#client/core/clipboard.js'
+import { useScrollFade } from '#client/core/hooks.js'
 import { normalizeEnglish, splitByTerms } from '#client/core/text.js'
 import { bounceButton, clamp, useCountUp } from '#client/components/motion.js'
 import { ScoreRing } from '#client/components/ScoreRing.jsx'
@@ -28,6 +29,7 @@ export function PhraseFeedback({
 }) {
   const { copied, copy, reset: resetCopy } = useCopyFeedback(1600)
   const explainAbortRef = useRef(null)
+  const bodyRef = useRef(null)
   const initialAnalysis = feedback && feedback.analysis ? feedback.analysis : null
   const [analysis, setAnalysis] = useState(initialAnalysis)
   const [analysisOpen, setAnalysisOpen] = useState(() =>
@@ -36,6 +38,7 @@ export function PhraseFeedback({
   const [analysisLoading, setAnalysisLoading] = useState(false)
   const [analysisError, setAnalysisError] = useState('')
   const displayScore = useCountUp(feedback ? feedback.score : 0, !!feedback)
+  const bodyFade = useScrollFade(bodyRef, [feedback, analysisOpen, analysisLoading, analysis, analysisError])
 
   useEffect(() => {
     resetCopy()
@@ -170,7 +173,14 @@ export function PhraseFeedback({
           <div className="eg-fb-sub">{verdict.sub}</div>
         </div>
       </div>
-      <div className="eg-fb-body">
+      <div
+        ref={bodyRef}
+        className={
+          'eg-fb-body eg-scroll-fade' +
+          (bodyFade.top ? ' has-fade-top' : '') +
+          (bodyFade.bottom ? ' has-fade-bottom' : '')
+        }
+      >
         {promptZh ? (
           <div className="eg-fb-prompt">
             <span className="eg-fb-tag">原句</span>
@@ -252,63 +262,70 @@ export function PhraseFeedback({
                       : '拆解语序与译法'}
               </span>
             </button>
-            {analysisOpen ? (
-              <div className="eg-fb-analysis-body">
-                {analysisLoading ? (
-                  <div className="eg-analysis-loading">
-                    <span className="eg-spin" />
-                    正在拆解英文语序与译法…
-                  </div>
-                ) : analysisError ? (
-                  <div className="eg-analysis-err">
-                    <span>{analysisError}</span>
-                    <button type="button" className="eg-fb-analysis-retry" onClick={requestAnalysis}>
-                      重试
-                    </button>
-                  </div>
-                ) : hasAnalysisContent(analysis) ? (
-                  <>
-                    {Array.isArray(analysis.blocks) && analysis.blocks.length ? (
-                      <div className="eg-order-sec">
-                        <div className="eg-analysis-sub">英文组装顺序</div>
-                        <ol className="eg-order-list">
-                          {analysis.blocks.map((blk, bi) => (
-                            <li className="eg-order-step" key={bi}>
-                              <span className="eg-order-num" aria-hidden="true">
-                                {bi + 1}
-                              </span>
-                              <div className="eg-order-main">
-                                <div className="eg-order-top">
-                                  <span className="eg-order-role">{blk.role}</span>
-                                  <span className="eg-order-en">{blk.en}</span>
+            <div className={'eg-collapse' + (analysisOpen ? ' open' : '')} aria-hidden={analysisOpen ? 'false' : 'true'}>
+              <div className="eg-collapse-inner">
+                <div className="eg-fb-analysis-body">
+                  {analysisLoading ? (
+                    <div className="eg-analysis-loading">
+                      <span className="eg-spin" />
+                      正在拆解英文语序与译法…
+                    </div>
+                  ) : analysisError ? (
+                    <div className="eg-analysis-err">
+                      <span>{analysisError}</span>
+                      <button
+                        type="button"
+                        className="eg-fb-analysis-retry"
+                        tabIndex={analysisOpen ? undefined : -1}
+                        onClick={requestAnalysis}
+                      >
+                        重试
+                      </button>
+                    </div>
+                  ) : hasAnalysisContent(analysis) ? (
+                    <>
+                      {Array.isArray(analysis.blocks) && analysis.blocks.length ? (
+                        <div className="eg-order-sec">
+                          <div className="eg-analysis-sub">英文组装顺序</div>
+                          <ol className="eg-order-list">
+                            {analysis.blocks.map((blk, bi) => (
+                              <li className="eg-order-step" key={bi}>
+                                <span className="eg-order-num" aria-hidden="true">
+                                  {bi + 1}
+                                </span>
+                                <div className="eg-order-main">
+                                  <div className="eg-order-top">
+                                    <span className="eg-order-role">{blk.role}</span>
+                                    <span className="eg-order-en">{blk.en}</span>
+                                  </div>
+                                  <div className="eg-order-zh">{blk.zh}</div>
                                 </div>
-                                <div className="eg-order-zh">{blk.zh}</div>
-                              </div>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      ) : null}
+                      {analysis.orderNote ? (
+                        <div className="eg-analysis-note">
+                          <span className="b">语序思路</span>
+                          <span className="txt">{analysis.orderNote}</span>
+                        </div>
+                      ) : null}
+                      {Array.isArray(analysis.points) && analysis.points.length ? (
+                        <ul className="eg-analysis-pts">
+                          {analysis.points.map((pt, pi) => (
+                            <li className="eg-analysis-pt" key={pi}>
+                              <span className="focus">{pt.focus}</span>
+                              <span className="note">{pt.note}</span>
                             </li>
                           ))}
-                        </ol>
-                      </div>
-                    ) : null}
-                    {analysis.orderNote ? (
-                      <div className="eg-analysis-note">
-                        <span className="b">语序思路</span>
-                        <span className="txt">{analysis.orderNote}</span>
-                      </div>
-                    ) : null}
-                    {Array.isArray(analysis.points) && analysis.points.length ? (
-                      <ul className="eg-analysis-pts">
-                        {analysis.points.map((pt, pi) => (
-                          <li className="eg-analysis-pt" key={pi}>
-                            <span className="focus">{pt.focus}</span>
-                            <span className="note">{pt.note}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </>
-                ) : null}
+                        </ul>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
               </div>
-            ) : null}
+            </div>
           </div>
         ) : null}
         {feedback.tip ? (

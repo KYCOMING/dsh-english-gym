@@ -1,14 +1,33 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { CLEANUP_RANGES } from '#shared/constants.js'
 import { api } from '#client/core/api.js'
 import { store } from '#client/core/store.js'
+import { prefersReducedMotion } from '#client/components/motion.js'
 
 export function SettingsCleanupSection({ onDataCleared, onError }) {
   const [cleanRange, setCleanRange] = useState('30d')
   const [clearMemory, setClearMemory] = useState(false)
   const [cleanPreview, setCleanPreview] = useState(null)
+  const [displayPreview, setDisplayPreview] = useState(null)
   const [cleanBusy, setCleanBusy] = useState(false)
   const [cleanNotice, setCleanNotice] = useState('')
+  const previewClearTimerRef = useRef(null)
+
+  useEffect(() => {
+    clearTimeout(previewClearTimerRef.current)
+    if (cleanPreview) {
+      setDisplayPreview(cleanPreview)
+      return undefined
+    }
+    if (prefersReducedMotion()) {
+      setDisplayPreview(null)
+      return undefined
+    }
+    previewClearTimerRef.current = setTimeout(() => setDisplayPreview(null), 240)
+    return () => clearTimeout(previewClearTimerRef.current)
+  }, [cleanPreview])
+
+  useEffect(() => () => clearTimeout(previewClearTimerRef.current), [])
 
   const startCleanupPreview = async () => {
     if (cleanBusy) return
@@ -55,21 +74,22 @@ export function SettingsCleanupSection({ onDataCleared, onError }) {
     }
   }
 
-  const totalItems = cleanPreview
-    ? (cleanPreview.recordDays || 0) +
-      (cleanPreview.reports || 0) +
-      (cleanPreview.coachEntries || 0) +
-      (cleanPreview.weeklyReports || 0) +
-      (cleanPreview.memoryWords || 0)
+  const activePreview = cleanPreview || displayPreview
+  const totalItems = activePreview
+    ? (activePreview.recordDays || 0) +
+      (activePreview.reports || 0) +
+      (activePreview.coachEntries || 0) +
+      (activePreview.weeklyReports || 0) +
+      (activePreview.memoryWords || 0)
     : 0
-  const rangeObj = cleanPreview ? CLEANUP_RANGES.find((r) => r.id === cleanPreview.range) : null
+  const rangeObj = activePreview ? CLEANUP_RANGES.find((r) => r.id === activePreview.range) : null
   const summaryParts = []
-  if (cleanPreview) {
-    if (cleanPreview.recordDays) summaryParts.push(cleanPreview.recordDays + ' 天学习记录')
-    if (cleanPreview.reports) summaryParts.push(cleanPreview.reports + ' 篇缓存文章')
-    if (cleanPreview.coachEntries) summaryParts.push(cleanPreview.coachEntries + ' 条口语实战记录')
-    if (cleanPreview.weeklyReports) summaryParts.push(cleanPreview.weeklyReports + ' 份学习周报')
-    if (cleanPreview.memoryWords) summaryParts.push(cleanPreview.memoryWords + ' 个单词记忆进度')
+  if (activePreview) {
+    if (activePreview.recordDays) summaryParts.push(activePreview.recordDays + ' 天学习记录')
+    if (activePreview.reports) summaryParts.push(activePreview.reports + ' 篇缓存文章')
+    if (activePreview.coachEntries) summaryParts.push(activePreview.coachEntries + ' 条口语实战记录')
+    if (activePreview.weeklyReports) summaryParts.push(activePreview.weeklyReports + ' 份学习周报')
+    if (activePreview.memoryWords) summaryParts.push(activePreview.memoryWords + ' 个单词记忆进度')
   }
 
   return (
@@ -122,29 +142,48 @@ export function SettingsCleanupSection({ onDataCleared, onError }) {
               </button>
             ) : null}
           </div>
-          {cleanPreview ? (
-            <div className="eg-clean-confirm">
-              <div className="eg-clean-confirm-text">
-                {totalItems > 0
-                  ? '将清除「' +
-                    (rangeObj ? rangeObj.label : cleanPreview.range) +
-                    '」范围内：' +
-                    summaryParts.join('、') +
-                    '，操作不可恢复。'
-                  : '所选范围内暂无可清理的学习记录或缓存文章。'}
-              </div>
-              <div className="eg-clean-confirm-actions">
-                <button type="button" className="eg-btn" disabled={cleanBusy} onClick={() => setCleanPreview(null)}>
-                  取消
-                </button>
-                {totalItems > 0 ? (
-                  <button type="button" className="eg-btn danger" disabled={cleanBusy} onClick={confirmCleanup}>
-                    {cleanBusy ? '清理中…' : '确认清理'}
-                  </button>
-                ) : null}
-              </div>
+          <div
+            className={'eg-collapse eg-clean-confirm-collapse' + (cleanPreview ? ' open' : '')}
+            aria-hidden={cleanPreview ? 'false' : 'true'}
+          >
+            <div className="eg-collapse-inner">
+              {activePreview ? (
+                <div className="eg-clean-confirm">
+                  <div className="eg-clean-confirm-text">
+                    {totalItems > 0
+                      ? '将清除「' +
+                        (rangeObj ? rangeObj.label : activePreview.range) +
+                        '」范围内：' +
+                        summaryParts.join('、') +
+                        '，操作不可恢复。'
+                      : '所选范围内暂无可清理的学习记录或缓存文章。'}
+                  </div>
+                  <div className="eg-clean-confirm-actions">
+                    <button
+                      type="button"
+                      className="eg-btn"
+                      tabIndex={cleanPreview ? undefined : -1}
+                      disabled={cleanBusy}
+                      onClick={() => setCleanPreview(null)}
+                    >
+                      取消
+                    </button>
+                    {totalItems > 0 ? (
+                      <button
+                        type="button"
+                        className="eg-btn danger"
+                        tabIndex={cleanPreview ? undefined : -1}
+                        disabled={cleanBusy}
+                        onClick={confirmCleanup}
+                      >
+                        {cleanBusy ? '清理中…' : '确认清理'}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </div>
-          ) : null}
+          </div>
           {cleanNotice ? <div className="eg-notice eg-clean-notice">{cleanNotice}</div> : null}
         </div>
       </div>

@@ -1,18 +1,24 @@
 /* ===== weekly report ===== */
 .eg-dash-subtabs {
+  position: relative;
   display: inline-flex; align-items: center; gap: 2px; padding: 2px;
-  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);
+  border-radius: 999px; background: var(--eg-seg-bg); border: 1px solid var(--eg-line);
 }
 .eg-dash-subtab {
-  position: relative; display: inline-flex; align-items: center; gap: 5px;
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px;
   appearance: none; -webkit-appearance: none;
   height: 26px; padding: 0 11px; border: none; border-radius: 999px;
   background: transparent; color: var(--eg-ink-2); cursor: pointer;
-  font: 650 12px/1 var(--eg-font);
+  font: 550 12px/1 var(--eg-font);
   transition: background var(--eg-dur) ease, color var(--eg-dur) ease;
 }
 .eg-dash-subtab:hover:not(.active) { color: var(--eg-ink); }
-.eg-dash-subtab.active { background: var(--eg-bg); color: var(--eg-ink); box-shadow: 0 1px 2px rgba(17, 22, 31, .08); }
+.eg-dash-subtab.active { color: var(--eg-ink); font-weight: 650; }
+.eg-dash-subtabs:not(.has-slider) .eg-dash-subtab.active {
+  background: var(--eg-bg);
+  border: 1px solid var(--eg-seg-thumb-border);
+  box-shadow: var(--eg-seg-thumb-shadow);
+}
 .eg-dash-subtab:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }
 .eg-weekly-dot {
   width: 6px; height: 6px; border-radius: 50%; background: var(--eg-accent); flex: 0 0 auto;
@@ -63,8 +69,14 @@
   appearance: none; -webkit-appearance: none; flex: 0 0 auto;
   border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);
   height: 26px; padding: 0 9px; border-radius: 7px; font: 600 11px/1 var(--eg-font); cursor: pointer;
+  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;
 }
 .eg-wk-del:hover:not(:disabled) { border-color: var(--eg-bad); color: var(--eg-bad); }
+.eg-wk-del.is-confirm {
+  border-color: color-mix(in srgb, var(--eg-bad) 45%, transparent);
+  background: color-mix(in srgb, var(--eg-bad) 10%, var(--eg-bg));
+  color: var(--eg-bad);
+}
 .eg-wk-del:disabled { opacity: .45; cursor: not-allowed; }
 
 .eg-wk-empty {
@@ -158,10 +170,19 @@
   font-size: 11.5px; color: var(--eg-ink-2); margin-bottom: 5px; font-variant-numeric: tabular-nums;
 }
 .eg-wk-progbar {
-  height: 7px; border-radius: 999px; background: var(--eg-bg-2); overflow: hidden; display: flex;
+  height: 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--eg-ink) 7%, var(--eg-bg-2));
+  box-shadow: inset 0 0 0 1px var(--eg-line);
+  overflow: hidden; display: flex; gap: 1px;
 }
-.eg-wk-prog-mastered { height: 100%; background: var(--eg-ok); }
-.eg-wk-prog-learning { height: 100%; background: var(--eg-accent); opacity: .75; }
+.eg-wk-prog-mastered {
+  height: 100%; min-width: 4px; border-radius: 999px; background: var(--eg-ok);
+  transition: width .28s var(--eg-ease);
+}
+.eg-wk-prog-learning {
+  height: 100%; min-width: 4px; border-radius: 999px; background: var(--eg-accent); opacity: .75;
+  transition: width .28s var(--eg-ease);
+}
 
 .eg-wk-subsec { margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--eg-line); }
 .eg-wk-subhead {
@@ -211,6 +232,8 @@
   font: 600 11.5px/1.3 var(--eg-font); color: var(--eg-ink-2);
 }
 .eg-wk-toggle-samples:hover { color: var(--eg-ink); }
+.eg-wk-caret { display: inline-block; transition: transform .22s var(--eg-ease); }
+.eg-wk-caret.open { transform: rotate(90deg); }
 .eg-wk-samples { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
 .eg-wk-sample {
   padding: 8px 10px; border-radius: 8px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);

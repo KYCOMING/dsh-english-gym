@@ -146,7 +146,16 @@ export function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = 'ipa', 
         </div>
       ) : null}
 
-      {guideOpen && showRespelling ? <WordRespellingGuide onClose={() => setGuideOpen(false)} /> : null}
+      {showRespelling ? (
+        <div
+          className={'eg-collapse eg-respell-collapse' + (guideOpen ? ' open' : '')}
+          aria-hidden={guideOpen ? 'false' : 'true'}
+        >
+          <div className="eg-collapse-inner">
+            <WordRespellingGuide hidden={!guideOpen} onClose={() => setGuideOpen(false)} />
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

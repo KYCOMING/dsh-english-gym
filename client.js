@@ -47,22 +47,483 @@ var import_react6 = __toESM(require("react"), 1);
 var import_react = require("react");
 
 // src/client/styles/tokens.css
-var tokens_default = '/* Hallmark · component: english-gym panel · genre: editorial · theme: in-place (dsh tokens) · states: 8 · contrast: pass · v3.0.0\n * critique: the drill is a study desk — crisp sans for Chinese & UI, Charter/Georgia for English reading, tactile micro-motion throughout.\n * waive: none\n */\n.eg-root, .eg-panel {\n  --eg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;\n  --eg-en: "Charter", "Iowan Old Style", "Georgia", "Times New Roman", "PingFang SC", serif;\n  --eg-ipa: "Lucida Sans Unicode", "Segoe UI", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;\n  --eg-serif: var(--eg-en);\n  --eg-ink: var(--dsw-alias-label-primary, #1f2328);\n  --eg-ink-2: var(--dsw-alias-label-secondary, #5a6069);\n  --eg-bg: var(--dsw-alias-bg-layer-1, #ffffff);\n  --eg-bg-2: var(--dsw-alias-bg-layer-2, rgba(23, 26, 31, .045));\n  --eg-bg-3: color-mix(in srgb, var(--eg-ink) 8%, transparent);\n  --eg-line: var(--dsw-alias-border-l1, rgba(23, 26, 31, .12));\n  --eg-line-2: var(--dsw-alias-border-l2, rgba(23, 26, 31, .24));\n  --eg-accent: var(--dsw-alias-brand-primary, #2f6fed);\n  --eg-accent-ink: var(--eg-accent);\n  --eg-on-accent: #ffffff;\n  --eg-ok: var(--dsw-alias-state-success-primary, #1a7f37);\n  --eg-bad: var(--dsw-alias-state-error-primary, #cf222e);\n  --eg-warn: var(--dsw-alias-state-warn-primary, #bf8700);\n  --eg-warn-strong: var(--eg-warn);\n  --eg-hl-bg: color-mix(in srgb, #f5c518 28%, transparent);\n  --eg-hl-bg-active: color-mix(in srgb, #f5c518 46%, transparent);\n  --eg-hl-line: color-mix(in srgb, var(--eg-warn) 58%, transparent);\n  --eg-r: 16px;\n  --eg-r-sm: 10px;\n  --eg-shadow: 0 20px 56px rgba(17, 22, 31, .22), 0 2px 8px rgba(17, 22, 31, .08);\n  --eg-dur: .16s;\n  --eg-ease: cubic-bezier(.22, 1, .36, 1);\n  --eg-spring: cubic-bezier(.34, 1.45, .64, 1);\n  --eg-fs-xs: 12px; --eg-fs-sm: 13px; --eg-fs-md: 15px; --eg-fs-lg: 19px; --eg-fs-xl: 32px;\n  --eg-confetti-1: var(--eg-accent); --eg-confetti-2: var(--eg-bad); --eg-confetti-3: var(--eg-ok);\n  --eg-confetti-4: var(--eg-warn); --eg-confetti-5: #c9407e; --eg-confetti-6: #1b7c83;\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n}\n.eg-root { font: var(--eg-fs-sm)/1.5 var(--eg-font); color: var(--eg-ink); }\n/* place the composer-strip pill at the far right of the dock row (after the context meter) */\n.eg-root.eg-entry { order: 999; flex: 0 0 auto; }\n.eg-root *, .eg-panel * { box-sizing: border-box; }\n\n';
+var tokens_default = '/* Hallmark · component: english-gym panel · genre: editorial · theme: in-place (dsh tokens) · states: 8 · contrast: pass · v3.0.0\n * critique: the drill is a study desk — crisp sans for Chinese & UI, Charter/Georgia for English reading, tactile micro-motion throughout.\n * waive: none\n */\n.eg-root, .eg-panel {\n  --eg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;\n  --eg-en: "Charter", "Iowan Old Style", "Georgia", "Times New Roman", "PingFang SC", serif;\n  --eg-ipa: "Lucida Sans Unicode", "Segoe UI", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;\n  --eg-serif: var(--eg-en);\n  --eg-ink: var(--dsw-alias-label-primary, #1f2328);\n  --eg-ink-2: var(--dsw-alias-label-secondary, #5a6069);\n  --eg-bg: var(--dsw-alias-bg-layer-1, #ffffff);\n  --eg-bg-2: var(--dsw-alias-bg-layer-2, rgba(23, 26, 31, .045));\n  --eg-bg-3: color-mix(in srgb, var(--eg-ink) 8%, transparent);\n  --eg-seg-bg: color-mix(in srgb, var(--eg-ink) 6.5%, var(--eg-bg));\n  --eg-seg-thumb-border: color-mix(in srgb, var(--eg-ink) 12%, transparent);\n  --eg-seg-thumb-shadow: 0 1px 3px rgba(17, 22, 31, .12), 0 1px 1px rgba(17, 22, 31, .05);\n  --eg-line: var(--dsw-alias-border-l1, rgba(23, 26, 31, .12));\n  --eg-line-2: var(--dsw-alias-border-l2, rgba(23, 26, 31, .24));\n  --eg-accent: var(--dsw-alias-brand-primary, #2f6fed);\n  --eg-accent-ink: var(--eg-accent);\n  --eg-on-accent: var(--dsw-alias-label-on-brand, var(--dsw-alias-label-inverse, var(--dsw-alias-bg-layer-1, #ffffff)));\n  --eg-ok: var(--dsw-alias-state-success-primary, #1a7f37);\n  --eg-bad: var(--dsw-alias-state-error-primary, #cf222e);\n  --eg-warn: var(--dsw-alias-state-warn-primary, #bf8700);\n  --eg-warn-strong: var(--eg-warn);\n  --eg-hl-bg: color-mix(in srgb, #f5c518 28%, transparent);\n  --eg-hl-bg-active: color-mix(in srgb, #f5c518 46%, transparent);\n  --eg-hl-line: color-mix(in srgb, var(--eg-warn) 58%, transparent);\n  --eg-r: 16px;\n  --eg-r-sm: 10px;\n  --eg-shadow: 0 20px 56px rgba(17, 22, 31, .22), 0 2px 8px rgba(17, 22, 31, .08);\n  --eg-dur: .16s;\n  --eg-ease: cubic-bezier(.22, 1, .36, 1);\n  --eg-spring: cubic-bezier(.34, 1.45, .64, 1);\n  --eg-fs-xs: 12px; --eg-fs-sm: 13px; --eg-fs-md: 15px; --eg-fs-lg: 19px; --eg-fs-xl: 32px;\n  --eg-confetti-1: var(--eg-accent); --eg-confetti-2: var(--eg-bad); --eg-confetti-3: var(--eg-ok);\n  --eg-confetti-4: var(--eg-warn); --eg-confetti-5: #c9407e; --eg-confetti-6: #1b7c83;\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n}\n.eg-root { font: var(--eg-fs-sm)/1.5 var(--eg-font); color: var(--eg-ink); }\n/* place the composer-strip pill at the far right of the dock row (after the context meter) */\n.eg-root.eg-entry { order: 999; flex: 0 0 auto; }\n.eg-root *, .eg-panel * { box-sizing: border-box; }\n\n';
 
 // src/client/styles/shell.css
-var shell_default = '/* ===== pill (composer strip) ===== */\n.eg-pill {\n  display: inline-flex; align-items: center; gap: 0; height: 26px; padding: 2px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); border-radius: 999px;\n  box-shadow: 0 1px 2px rgba(17, 22, 31, .04);\n  color: var(--eg-ink-2); font-family: var(--eg-font); font-size: var(--eg-fs-sm); text-align: left; white-space: nowrap;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, box-shadow var(--eg-dur) ease, transform .12s ease;\n}\n.eg-pill:has(.eg-pill-item) { padding-right: 4px; }\n.eg-pill:hover {\n  background: var(--eg-bg);\n  border-color: var(--eg-line-2);\n  box-shadow: 0 1px 3px rgba(17, 22, 31, .07);\n}\n.eg-pill[data-expanded="true"] {\n  background: var(--eg-bg);\n  border-color: var(--eg-line-2);\n  box-shadow: 0 1px 4px rgba(17, 22, 31, .09);\n}\n.eg-pill:active { transform: scale(.985); }\n.eg-pill:has(.eg-pill-main:focus-visible) { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-pill-main {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 0;\n  border: 0; background: transparent; padding: 0; margin: 0;\n  color: inherit; font: inherit; cursor: pointer;\n}\n.eg-pill-main:focus-visible { outline: none; }\n.eg-mono {\n  width: 20px; height: 20px; border-radius: 999px; flex: 0 0 auto;\n  background: var(--eg-accent); color: var(--eg-on-accent);\n  display: flex; align-items: center; justify-content: center;\n  font: 700 10px/1 var(--eg-font); letter-spacing: .02em;\n}\n.eg-pill-item {\n  appearance: none; -webkit-appearance: none; border: 0; background: transparent;\n  position: relative; display: inline-flex; align-items: center; gap: 4px;\n  height: 20px; padding: 0 6px; border-radius: 999px;\n  font-family: inherit; font-size: 11.5px; line-height: 1; font-variant-numeric: tabular-nums;\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-pill-item:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-mono + .eg-pill-item,\n.eg-pill-main + .eg-pill-item { margin-left: 2px; }\n.eg-pill-main:has(.eg-pill-item) + .eg-pill-item,\n.eg-pill-item + .eg-pill-item { margin-left: 5px; }\n.eg-pill-main:has(.eg-pill-item) + .eg-pill-item::before,\n.eg-pill-item + .eg-pill-item::before {\n  content: ""; position: absolute; left: -3px; top: 50%;\n  width: 1px; height: 10px; transform: translateY(-50%);\n  background: var(--eg-line); pointer-events: none;\n}\n.eg-pill-item.eg-streak { color: var(--eg-ink-2); font-weight: 500; }\n.eg-pill-item.is-review { color: var(--eg-warn); font-weight: 600; }\n.eg-pill-item.is-review:hover { background: color-mix(in srgb, var(--eg-warn) 10%, transparent); }\n.eg-pill-item.is-coach { gap: 5px; font-weight: 600; }\n.eg-pill-item.is-coach.is-idle { color: var(--eg-ink-2); font-weight: 500; }\n.eg-pill-item.is-coach.is-idle:hover { background: color-mix(in srgb, var(--eg-ink) 5%, transparent); color: var(--eg-ink); }\n.eg-pill-item.is-coach.is-analyzing { color: var(--eg-accent-ink); }\n.eg-pill-item.is-coach.is-analyzing:hover { background: color-mix(in srgb, var(--eg-accent) 12%, transparent); }\n.eg-pill-item.is-coach.info {\n  color: var(--eg-accent-ink);\n  background: color-mix(in srgb, var(--eg-accent) 10%, transparent);\n}\n.eg-pill-item.is-coach.info:hover { background: color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-pill-item.is-coach.ok {\n  color: var(--eg-ok);\n  background: color-mix(in srgb, var(--eg-ok) 10%, transparent);\n}\n.eg-pill-item.is-coach.ok:hover { background: color-mix(in srgb, var(--eg-ok) 16%, transparent); }\n.eg-pill-item.is-coach.warn {\n  color: var(--eg-warn);\n  background: color-mix(in srgb, var(--eg-warn) 12%, transparent);\n}\n.eg-pill-item.is-coach.warn:hover { background: color-mix(in srgb, var(--eg-warn) 18%, transparent); }\n.eg-coach-dot {\n  display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;\n  background: currentColor;\n}\n.eg-pill-item.is-coach.is-analyzing .eg-coach-dot,\n.eg-coach-listen-pill .eg-coach-dot,\n.eg-pill-item.is-weekly.is-generating .eg-weekly-pill-dot {\n  animation: eg-coach-pulse 1.3s ease-in-out infinite;\n}\n.eg-pill-item.is-weekly {\n  gap: 5px; font-weight: 600;\n  color: var(--eg-accent-ink);\n  background: color-mix(in srgb, var(--eg-accent) 11%, transparent);\n}\n.eg-pill-item.is-weekly:hover {\n  background: color-mix(in srgb, var(--eg-accent) 17%, transparent);\n}\n.eg-weekly-pill-dot {\n  display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;\n  background: currentColor;\n}\n@keyframes eg-coach-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: .4; transform: scale(.78); }\n}\n\n/* ===== panel ===== */\n.eg-panel {\n  position: fixed; z-index: 2147483000; pointer-events: auto;\n  -webkit-app-region: no-drag; app-region: no-drag;\n  display: flex; flex-direction: column;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); border-radius: var(--eg-r);\n  box-shadow: var(--eg-shadow); overflow: hidden;\n  font: var(--eg-fs-sm)/1.5 var(--eg-font); color: var(--eg-ink);\n  transform-origin: bottom center; animation: eg-pop .2s var(--eg-ease) both;\n}\n.eg-panel.is-closing {\n  animation: eg-pop-out .14s cubic-bezier(.4, 0, 1, 1) forwards;\n  pointer-events: none;\n}\n@keyframes eg-pop { from { opacity: 0; transform: scale(.95) translateY(8px); } to { opacity: 1; transform: none; } }\n@keyframes eg-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.96) translateY(6px); } }\n.eg-head {\n  display: flex; align-items: center; gap: 5px; padding: 9px 8px 9px 10px;\n  border-bottom: 1px solid var(--eg-line); flex: 0 0 auto; cursor: move; user-select: none; touch-action: none;\n  background: var(--eg-bg); position: relative;\n}\n.eg-grip { color: var(--eg-ink-2); opacity: .7; font-size: var(--eg-fs-xs); letter-spacing: -2px; cursor: grab; width: 10px; flex: 0 0 auto; transition: opacity var(--eg-dur) ease; }\n.eg-head:hover .eg-grip { opacity: 1; }\n.eg-tabs { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0; margin-left: 0; min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; }\n.eg-tabs::-webkit-scrollbar { display: none; }\n.eg-tab {\n  position: relative; padding: 5px 5px; border: none; background: transparent; cursor: pointer; white-space: nowrap;\n  color: var(--eg-ink-2); font: 600 var(--eg-fs-xs)/1.2 var(--eg-font); border-radius: 7px;\n  transition: color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-tab:hover { color: var(--eg-ink); background: var(--eg-bg-2); }\n.eg-tab:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-tab.active { color: var(--eg-ink); }\n.eg-tabs:not(.has-slider) .eg-tab.active::after {\n  content: ""; position: absolute; left: 5px; right: 5px; bottom: -10px; height: 2px; border-radius: 2px; background: var(--eg-accent);\n}\n.eg-tab-indicator {\n  position: absolute; left: 0; bottom: -10px; height: 2px; border-radius: 2px;\n  background: var(--eg-accent); pointer-events: none;\n  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;\n  will-change: transform, width;\n}\n.eg-head-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }\n.eg-close { appearance: none; -webkit-appearance: none;\n  border: none; background: transparent; color: var(--eg-ink-2); cursor: pointer;\n  width: 26px; height: 26px; border-radius: 7px; font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease, transform .14s ease;\n}\n.eg-close:hover { background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-close:active { transform: scale(.9); }\n.eg-close:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-body { padding: 20px 22px 0; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; }\n.eg-body:has(> .eg-view > .eg-word),\n.eg-body:has(.eg-fb.is-phrase) {\n  overflow-y: hidden;\n}\n.eg-body > * { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }\n\n/* ===== shared motion primitives ===== */\n.eg-view {\n  width: 100%; max-width: 640px; margin-left: auto; margin-right: auto;\n  display: flex; flex-direction: column; flex: 1 0 auto; padding-bottom: 24px;\n}\n.eg-view > * {\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n.eg-view:has(> .eg-word),\n.eg-view:has(.eg-fb.is-phrase) {\n  flex: 1 1 0; min-height: 0;\n}\n.eg-stage-in { animation: eg-stage-in .22s var(--eg-ease) both; }\n@keyframes eg-view-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }\n@keyframes eg-stage-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }\n.eg-collapse {\n  display: grid; grid-template-rows: 0fr; opacity: 0;\n  transition: grid-template-rows .24s var(--eg-ease), opacity .2s ease;\n}\n.eg-collapse.open { grid-template-rows: 1fr; opacity: 1; }\n.eg-collapse-inner { overflow: hidden; min-height: 0; }\n\n/* ===== misc ===== */\n.eg-loading { display: flex; align-items: center; gap: 9px; color: var(--eg-ink-2); padding: 10px 0; font-size: var(--eg-fs-sm); }\n.eg-loading.is-stage {\n  flex: 1 1 auto; width: 100%; min-height: 180px;\n  flex-direction: column; justify-content: center; gap: 14px;\n  padding: 0 0 14px; text-align: center;\n  font-size: 14px; font-weight: 500; color: var(--eg-ink-2);\n}\n.eg-spin { display: inline-block; width: 15px; height: 15px; border: 2px solid var(--eg-line-2); border-top-color: var(--eg-accent); border-radius: 50%; animation: eg-spin .7s linear infinite; }\n.eg-loading.is-stage .eg-spin { width: 28px; height: 28px; border-width: 2.5px; }\n@keyframes eg-spin { to { transform: rotate(360deg); } }\n.eg-resize { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; }\n.eg-resize::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 9px; height: 9px; border-right: 2px solid var(--eg-line-2); border-bottom: 2px solid var(--eg-line-2); border-bottom-right-radius: 3px; opacity: .7; transition: opacity var(--eg-dur) ease; }\n.eg-resize:hover::after { opacity: 1; }\n\n';
+var shell_default = '/* ===== pill (composer strip) ===== */\n.eg-pill {\n  display: inline-flex; align-items: center; gap: 0; height: 26px; padding: 2px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); border-radius: 999px;\n  box-shadow: 0 1px 2px rgba(17, 22, 31, .04);\n  color: var(--eg-ink-2); font-family: var(--eg-font); font-size: var(--eg-fs-sm); text-align: left; white-space: nowrap;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, box-shadow var(--eg-dur) ease, transform .12s ease;\n}\n.eg-pill:has(.eg-pill-item) { padding-right: 4px; }\n.eg-pill:hover {\n  background: var(--eg-bg);\n  border-color: var(--eg-line-2);\n  box-shadow: 0 1px 3px rgba(17, 22, 31, .07);\n}\n.eg-pill[data-expanded="true"] {\n  background: var(--eg-bg);\n  border-color: var(--eg-line-2);\n  box-shadow: 0 1px 4px rgba(17, 22, 31, .09);\n}\n.eg-pill:active { transform: scale(.985); }\n.eg-pill:has(.eg-pill-main:focus-visible) { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-pill-main {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 0;\n  border: 0; background: transparent; padding: 0; margin: 0;\n  color: inherit; font: inherit; cursor: pointer;\n}\n.eg-pill-main:focus-visible { outline: none; }\n.eg-mono {\n  width: 20px; height: 20px; border-radius: 999px; flex: 0 0 auto;\n  background: var(--eg-accent); color: var(--eg-on-accent);\n  display: flex; align-items: center; justify-content: center;\n  font: 700 10px/1 var(--eg-font); letter-spacing: .02em;\n}\n.eg-pill-item {\n  appearance: none; -webkit-appearance: none; border: 0; background: transparent;\n  position: relative; display: inline-flex; align-items: center; gap: 4px;\n  height: 20px; padding: 0 6px; border-radius: 999px;\n  font-family: inherit; font-size: 11.5px; line-height: 1; font-variant-numeric: tabular-nums;\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-pill-item:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-mono + .eg-pill-item,\n.eg-pill-main + .eg-pill-item { margin-left: 2px; }\n.eg-pill-main:has(.eg-pill-item) + .eg-pill-item,\n.eg-pill-item + .eg-pill-item { margin-left: 5px; }\n.eg-pill-main:has(.eg-pill-item) + .eg-pill-item::before,\n.eg-pill-item + .eg-pill-item::before {\n  content: ""; position: absolute; left: -3px; top: 50%;\n  width: 1px; height: 10px; transform: translateY(-50%);\n  background: var(--eg-line); pointer-events: none;\n}\n.eg-pill-item.eg-streak { color: var(--eg-ink-2); font-weight: 500; }\n.eg-pill-item.is-review { color: var(--eg-warn); font-weight: 600; }\n.eg-pill-item.is-review:hover { background: color-mix(in srgb, var(--eg-warn) 10%, transparent); }\n.eg-pill-item.is-coach { gap: 5px; font-weight: 600; }\n.eg-pill-item.is-coach.is-idle { color: var(--eg-ink-2); font-weight: 500; }\n.eg-pill-item.is-coach.is-idle:hover { background: color-mix(in srgb, var(--eg-ink) 5%, transparent); color: var(--eg-ink); }\n.eg-pill-item.is-coach.is-analyzing { color: var(--eg-accent-ink); }\n.eg-pill-item.is-coach.is-analyzing:hover { background: color-mix(in srgb, var(--eg-accent) 12%, transparent); }\n.eg-pill-item.is-coach.info {\n  color: var(--eg-accent-ink);\n  background: color-mix(in srgb, var(--eg-accent) 10%, transparent);\n}\n.eg-pill-item.is-coach.info:hover { background: color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-pill-item.is-coach.ok {\n  color: var(--eg-ok);\n  background: color-mix(in srgb, var(--eg-ok) 10%, transparent);\n}\n.eg-pill-item.is-coach.ok:hover { background: color-mix(in srgb, var(--eg-ok) 16%, transparent); }\n.eg-pill-item.is-coach.warn {\n  color: var(--eg-warn);\n  background: color-mix(in srgb, var(--eg-warn) 12%, transparent);\n}\n.eg-pill-item.is-coach.warn:hover { background: color-mix(in srgb, var(--eg-warn) 18%, transparent); }\n.eg-coach-dot {\n  display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;\n  background: currentColor;\n}\n.eg-pill-item.is-coach.is-analyzing .eg-coach-dot,\n.eg-coach-listen-pill .eg-coach-dot,\n.eg-pill-item.is-weekly.is-generating .eg-weekly-pill-dot {\n  animation: eg-coach-pulse 1.3s ease-in-out infinite;\n}\n.eg-pill-item.is-weekly {\n  gap: 5px; font-weight: 600;\n  color: var(--eg-accent-ink);\n  background: color-mix(in srgb, var(--eg-accent) 11%, transparent);\n}\n.eg-pill-item.is-weekly:hover {\n  background: color-mix(in srgb, var(--eg-accent) 17%, transparent);\n}\n.eg-weekly-pill-dot {\n  display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;\n  background: currentColor;\n}\n@keyframes eg-coach-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: .4; transform: scale(.78); }\n}\n\n/* ===== panel ===== */\n.eg-panel {\n  position: fixed; z-index: 2147483000; pointer-events: auto;\n  -webkit-app-region: no-drag; app-region: no-drag;\n  display: flex; flex-direction: column;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); border-radius: var(--eg-r);\n  box-shadow: var(--eg-shadow); overflow: hidden;\n  font: var(--eg-fs-sm)/1.5 var(--eg-font); color: var(--eg-ink);\n  transform-origin: bottom center; animation: eg-pop .2s var(--eg-ease) both;\n  transition: box-shadow .18s ease, border-color .18s ease;\n}\n.eg-panel.is-dragging {\n  cursor: grabbing;\n  border-color: var(--eg-line-2);\n  box-shadow: 0 28px 68px rgba(17, 22, 31, .28), 0 4px 12px rgba(17, 22, 31, .12);\n}\n.eg-panel.is-dragging .eg-head,\n.eg-panel.is-dragging .eg-grip { cursor: grabbing; }\n.eg-panel.is-resizing {\n  border-color: color-mix(in srgb, var(--eg-accent) 42%, var(--eg-line-2));\n}\n.eg-panel.is-closing {\n  animation: eg-pop-out .14s cubic-bezier(.4, 0, 1, 1) forwards;\n  pointer-events: none;\n}\n@keyframes eg-pop { from { opacity: 0; transform: scale(.95) translateY(8px); } to { opacity: 1; transform: none; } }\n@keyframes eg-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.96) translateY(6px); } }\n.eg-head {\n  display: flex; align-items: stretch; gap: 5px; padding: 0 8px 0 10px; min-height: 44px;\n  border-bottom: 1px solid var(--eg-line); flex: 0 0 auto; cursor: move; user-select: none; touch-action: none;\n  background: var(--eg-bg); position: relative;\n}\n.eg-grip { align-self: center; color: var(--eg-ink-2); opacity: .7; font-size: var(--eg-fs-xs); letter-spacing: -2px; cursor: grab; width: 10px; flex: 0 0 auto; transition: opacity var(--eg-dur) ease; }\n.eg-head:hover .eg-grip { opacity: 1; }\n.eg-tabs {\n  position: relative; display: flex; flex-wrap: nowrap; align-items: center; align-self: stretch;\n  gap: 2px; margin-left: 0; padding: 8px 0; min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none;\n}\n.eg-tabs::-webkit-scrollbar { display: none; }\n.eg-tabs.has-fade-right {\n  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);\n  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);\n}\n.eg-tabs.has-fade-left {\n  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);\n  mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);\n}\n.eg-tabs.has-fade-left.has-fade-right {\n  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);\n  mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);\n}\n.eg-tab {\n  position: relative; display: inline-flex; align-items: center; gap: 4px;\n  padding: 5px 7px; border: none; background: transparent; cursor: pointer; white-space: nowrap;\n  color: var(--eg-ink-2); font: 600 var(--eg-fs-xs)/1.2 var(--eg-font); border-radius: 7px;\n  transition: color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-tab:hover { color: var(--eg-ink); background: var(--eg-bg-2); }\n.eg-tab:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-tab.active { color: var(--eg-ink); }\n.eg-tab-badge {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-warn) 18%, transparent);\n  color: var(--eg-warn); font: 700 10px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-tab-dot {\n  width: 5px; height: 5px; border-radius: 50%; flex: 0 0 auto;\n  background: var(--eg-accent);\n}\n.eg-tab-dot.is-pulse { animation: eg-coach-pulse 1.3s ease-in-out infinite; }\n.eg-tabs:not(.has-slider) .eg-tab.active::after {\n  content: ""; position: absolute; left: 5px; right: 5px; bottom: -8px; height: 2px; border-radius: 2px; background: var(--eg-accent);\n}\n.eg-tab-indicator {\n  position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px;\n  background: var(--eg-accent); pointer-events: none;\n  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;\n  will-change: transform, width;\n}\n.eg-head-right { align-self: center; margin-left: auto; display: flex; align-items: center; gap: 6px; }\n.eg-close { appearance: none; -webkit-appearance: none;\n  border: none; background: transparent; color: var(--eg-ink-2); cursor: pointer;\n  width: 26px; height: 26px; border-radius: 7px; font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease, transform .14s ease;\n}\n.eg-close:hover { background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-close:active { transform: scale(.9); }\n.eg-close:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-body { padding: 20px 22px 0; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; }\n.eg-body:has(> .eg-view > .eg-word),\n.eg-body:has(.eg-fb.is-phrase) {\n  overflow-y: hidden;\n}\n.eg-body > * { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }\n\n/* ===== shared motion primitives ===== */\n.eg-view {\n  width: 100%; max-width: 640px; margin-left: auto; margin-right: auto;\n  display: flex; flex-direction: column; flex: 1 0 auto; padding-bottom: 24px;\n}\n.eg-view > * {\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n.eg-view[data-dir="next"] > * {\n  animation: eg-view-next .2s var(--eg-ease) both;\n}\n.eg-view[data-dir="prev"] > * {\n  animation: eg-view-prev .2s var(--eg-ease) both;\n}\n.eg-view:has(> .eg-word),\n.eg-view:has(.eg-fb.is-phrase) {\n  flex: 1 1 0; min-height: 0;\n}\n.eg-stage-in { animation: eg-stage-in .22s var(--eg-ease) both; }\n@keyframes eg-view-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }\n@keyframes eg-view-next { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }\n@keyframes eg-view-prev { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }\n@keyframes eg-stage-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }\n.eg-collapse {\n  display: grid; grid-template-rows: 0fr; opacity: 0;\n  transition: grid-template-rows .24s var(--eg-ease), opacity .2s ease;\n}\n.eg-collapse.open { grid-template-rows: 1fr; opacity: 1; }\n.eg-collapse-inner { overflow: hidden; min-height: 0; }\n.eg-seg-indicator {\n  position: absolute; top: 2px; bottom: 2px; left: 0; z-index: 0;\n  border-radius: 999px; background: var(--eg-bg);\n  border: 1px solid var(--eg-seg-thumb-border);\n  box-shadow: var(--eg-seg-thumb-shadow); pointer-events: none;\n  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;\n  will-change: transform, width;\n}\n.eg-scroll-fade.has-fade-bottom {\n  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);\n  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);\n}\n.eg-scroll-fade.has-fade-top {\n  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 100%);\n  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 100%);\n}\n.eg-scroll-fade.has-fade-top.has-fade-bottom {\n  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 22px), transparent 100%);\n  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 22px), transparent 100%);\n}\n\n/* ===== misc ===== */\n.eg-loading { display: flex; align-items: center; gap: 9px; color: var(--eg-ink-2); padding: 10px 0; font-size: var(--eg-fs-sm); }\n.eg-loading.is-stage {\n  flex: 1 1 auto; width: 100%; min-height: 180px;\n  flex-direction: column; justify-content: center; gap: 14px;\n  padding: 0 0 14px; text-align: center;\n  font-size: 14px; font-weight: 500; color: var(--eg-ink-2);\n}\n.eg-spin { display: inline-block; width: 15px; height: 15px; border: 2px solid var(--eg-line-2); border-top-color: var(--eg-accent); border-radius: 50%; animation: eg-spin .7s linear infinite; }\n.eg-loading.is-stage .eg-spin { width: 28px; height: 28px; border-width: 2.5px; }\n@keyframes eg-spin { to { transform: rotate(360deg); } }\n.eg-resize { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; }\n.eg-resize::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 9px; height: 9px; border-right: 2px solid var(--eg-line-2); border-bottom: 2px solid var(--eg-line-2); border-bottom-right-radius: 3px; opacity: .7; transition: opacity var(--eg-dur) ease, border-color var(--eg-dur) ease; }\n.eg-resize:hover::after,\n.eg-panel.is-resizing .eg-resize::after { opacity: 1; border-color: var(--eg-accent); }\n\n';
 
 // src/client/styles/phrase.css
-var phrase_default = '/* ===== drill ===== */\n.eg-cap { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); font-weight: 600; letter-spacing: .02em; }\n.eg-zh {\n  margin-top: 14px; font-family: var(--eg-font); font-size: 18px; line-height: 1.6; font-weight: 650;\n  letter-spacing: -.005em; color: var(--eg-ink); overflow-wrap: break-word;\n}\n.eg-zh.is-pending { color: var(--eg-ink-2); font-weight: 500; }\n.eg-hintbtn { appearance: none; -webkit-appearance: none;\n  margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 5px 11px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); border-radius: 999px;\n  color: var(--eg-ink-2); font: 600 var(--eg-fs-xs)/1 var(--eg-font); cursor: pointer;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-hintbtn:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-hintbtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-hintbtn .caret { display: inline-block; transition: transform .22s var(--eg-ease); }\n.eg-hintbtn[aria-expanded="true"] .caret { transform: rotate(90deg); }\n.eg-hint-collapse { width: 100%; }\n.eg-hintbox {\n  max-width: 520px; margin: 10px auto 0; padding: 2px 8px;\n  color: var(--eg-ink-2); font-family: var(--eg-en); font-size: var(--eg-fs-sm); line-height: 1.6;\n  text-align: center; overflow-wrap: break-word;\n}\n.eg-inputwrap { position: relative; margin-top: 22px; }\n.eg-input {\n  --eg-line-h: 40px;\n  --eg-rule-color: var(--eg-line-2);\n  display: block;\n  width: 100%;\n  height: var(--eg-line-h);\n  min-height: var(--eg-line-h);\n  resize: none;\n  overflow: hidden;\n  padding: 0 4px;\n  border: none;\n  border-radius: 0;\n  background-color: transparent;\n  background-image: repeating-linear-gradient(\n    to bottom,\n    transparent 0,\n    transparent calc(var(--eg-line-h) - 1.5px),\n    var(--eg-rule-color) calc(var(--eg-line-h) - 1.5px),\n    var(--eg-rule-color) var(--eg-line-h)\n  );\n  background-size: 100% var(--eg-line-h);\n  background-position: 0 0;\n  background-attachment: local;\n  color: var(--eg-ink);\n  font: 400 16px/var(--eg-line-h) var(--eg-font);\n  outline: none;\n  transition: color var(--eg-dur) ease;\n}\n.eg-input::placeholder { color: var(--eg-ink-2); opacity: .68; }\n.eg-input:hover { --eg-rule-color: var(--eg-ink-2); }\n.eg-input:focus { --eg-rule-color: var(--eg-accent); background-color: transparent; box-shadow: none; }\n.eg-input.error { --eg-rule-color: var(--eg-bad); box-shadow: none; }\n.eg-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; }\n.eg-foot .eg-kbd { margin-left: auto; }\n.eg-err { color: var(--eg-bad); font-size: var(--eg-fs-xs); margin-top: 8px; }\n.eg-kbd { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); white-space: nowrap; }\n.eg-kbd kbd {\n  font: 600 11.5px/1 var(--eg-font); padding: 2px 5px; border: 1px solid var(--eg-line); border-bottom-width: 2px;\n  border-radius: 4px; background: var(--eg-bg); color: var(--eg-ink-2);\n}\n.eg-actions { display: flex; gap: 8px; margin-top: 16px; }\n.eg-btn {\n  display: inline-flex; align-items: center; justify-content: center; gap: 6px;\n  min-height: 36px; min-width: 76px; padding: 0 15px; border-radius: var(--eg-r-sm); cursor: pointer;\n  appearance: none; -webkit-appearance: none;\n  font: 600 var(--eg-fs-sm)/1 var(--eg-font);\n  transition: background var(--eg-dur) ease, filter var(--eg-dur) ease, border-color var(--eg-dur) ease, transform .26s var(--eg-spring);\n  border: 1px solid var(--eg-line-2); background: var(--eg-bg); color: var(--eg-ink);\n}\n.eg-btn:hover { background: var(--eg-bg-2); }\n.eg-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-btn:active { transform: scale(.94); transition-duration: .06s; }\n.eg-btn.is-bouncing { animation: eg-btn-bounce .34s var(--eg-spring); }\n@keyframes eg-btn-bounce {\n  0% { transform: scale(.93); }\n  55% { transform: scale(1.04); }\n  100% { transform: scale(1); }\n}\n.eg-btn.primary { border-color: transparent; background: var(--eg-accent); color: var(--eg-on-accent); }\n.eg-btn.primary:hover { filter: brightness(1.08); }\n.eg-btn:disabled { opacity: .48; cursor: not-allowed; pointer-events: none; }\n.eg-btn.primary:disabled { background: var(--eg-accent); color: var(--eg-on-accent); border-color: transparent; }\n.eg-btn:not(.primary):disabled { background: var(--eg-bg-2); color: var(--eg-ink-2); border-color: var(--eg-line); }\n.eg-btn.primary.is-loading { color: transparent; position: relative; }\n.eg-btn.primary.is-loading::after {\n  content: ""; position: absolute; width: 15px; height: 15px; border-radius: 50%;\n  border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: eg-spin .7s linear infinite;\n}\n.eg-btn.ghost { border-color: transparent; background: transparent; color: var(--eg-ink-2); padding: 0 10px; }\n.eg-btn.ghost:hover { background: var(--eg-bg-2); color: var(--eg-ink); }\n\n/* ===== confetti ===== */\n.eg-confetti { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; border-radius: inherit; }\n.eg-confetti-piece {\n  position: absolute; display: block; border-radius: 1.5px; opacity: 0;\n  transform: translate(-50%, -50%) rotate(var(--r0, 0deg));\n  animation: eg-confetti-fly var(--dur, 900ms) cubic-bezier(.15, .7, .3, 1) var(--delay, 0ms) forwards;\n  will-change: transform, opacity;\n}\n@keyframes eg-confetti-fly {\n  0%   { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r0, 0deg)) scale(.65); }\n  18%  { opacity: 1; }\n  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(calc(var(--r0, 0deg) + var(--rot, 360deg))) scale(1); }\n}\n\n/* ===== feedback ===== */\n.eg-fb {\n  --eg-tone: var(--eg-line-2);\n  margin-top: 8px; padding: 18px 20px; border: 1px solid var(--eg-line);\n  border-top: 3px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);\n  text-align: left; animation: eg-stage-in .24s var(--eg-ease) both;\n}\n.eg-fb.ok { --eg-tone: var(--eg-ok); border-top-color: var(--eg-ok); }\n.eg-fb.warn { --eg-tone: var(--eg-warn); border-top-color: var(--eg-warn); }\n.eg-fb.bad { --eg-tone: var(--eg-bad); border-top-color: var(--eg-bad); }\n.eg-fb-top { display: flex; align-items: baseline; gap: 10px; }\n.eg-score { font: 700 var(--eg-fs-xl)/1 var(--eg-font); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--eg-tone); }\n.eg-score small { font-size: var(--eg-fs-xs); font-weight: 700; opacity: .9; color: inherit; margin-left: 2px; }\n.eg-fb-status { font-weight: 700; font-size: 16px; color: var(--eg-tone); line-height: 1.25; }\n.eg-fb-ref {\n  margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--eg-bg-2);\n  font-family: var(--eg-en); font-size: 17px; line-height: 1.65; color: var(--eg-ink); overflow-wrap: break-word;\n  animation: eg-view-in .24s var(--eg-ease) .05s both;\n}\n.eg-fb-ref .lbl { display: block; font: 600 11.5px/1 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em; margin-bottom: 6px; }\n.eg-fb-tip {\n  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font-size: var(--eg-fs-sm); line-height: 1.65;\n  display: flex; gap: 8px; align-items: flex-start;\n  animation: eg-view-in .24s var(--eg-ease) .1s both;\n}\n.eg-fb-tip .b {\n  padding: 2px 7px; border-radius: 6px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink); font-size: 11px; font-weight: 650; line-height: 1.3;\n  white-space: nowrap; flex: 0 0 auto; margin-top: 2px;\n}\n.eg-fb-actions { margin-top: 16px; display: flex; gap: 10px; animation: eg-view-in .24s var(--eg-ease) .14s both; }\n\n/* phrase feedback: frameless editorial canvas matching word practice & daily report */\n.eg-fb.is-phrase {\n  container-type: inline-size;\n  display: flex; flex-direction: column;\n  flex: 1 1 auto; height: 100%; min-height: 0; max-height: 100%;\n  margin-top: 0; padding: 0; border: none; border-radius: 0;\n  background: transparent; box-shadow: none; overflow: hidden;\n}\n.eg-fb-hero {\n  flex: 0 0 auto;\n  display: flex; align-items: center; gap: 14px; padding: 2px 0 14px;\n  background: transparent;\n  border-bottom: 1px solid var(--eg-line);\n}\n.eg-ring {\n  position: relative; width: 46px; height: 46px; flex: 0 0 auto;\n  display: flex; align-items: center; justify-content: center;\n}\n.eg-ring svg { width: 46px; height: 46px; display: block; }\n.eg-ring-track { fill: transparent; stroke: color-mix(in srgb, var(--eg-tone) 15%, var(--eg-line)); stroke-width: 3.5; }\n.eg-ring-arc {\n  fill: none; stroke: var(--eg-tone); stroke-width: 3.5; stroke-linecap: round;\n  transform: rotate(-90deg); transform-origin: 50% 50%;\n  transition: stroke-dashoffset .55s var(--eg-ease);\n}\n.eg-ring-val {\n  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;\n  color: var(--eg-tone); font-variant-numeric: tabular-nums; pointer-events: none;\n}\n.eg-ring-val strong { font: 750 15px/1 var(--eg-font); letter-spacing: -.03em; }\n.eg-ring-val small { font: 650 9px/1 var(--eg-font); opacity: .78; margin-top: 2px; }\n.eg-fb-verdict { min-width: 0; flex: 1 1 auto; }\n.eg-fb-headline { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }\n.eg-fb-pill {\n  display: inline-flex; align-items: center; gap: 3px;\n  padding: 2px 8px; border-radius: 999px;\n  background: var(--eg-bg-2); border: none;\n  color: var(--eg-ink-2); font: 600 11px/1.35 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-fb-pill.tone {\n  background: color-mix(in srgb, var(--eg-tone) 12%, transparent);\n  color: var(--eg-tone);\n}\n.eg-fb-pill.up {\n  background: color-mix(in srgb, var(--eg-ok) 12%, transparent);\n  color: var(--eg-ok);\n}\n.eg-fb-sub { margin-top: 3px; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.45; }\n.eg-fb-body {\n  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;\n  padding: 16px 0 18px; display: flex; flex-direction: column; gap: 15px;\n  scrollbar-width: none; -ms-overflow-style: none;\n}\n.eg-fb-body::-webkit-scrollbar { display: none; width: 0; height: 0; }\n.eg-fb-body > * { flex: 0 0 auto; }\n.eg-fb-prompt {\n  display: flex; align-items: baseline; gap: 9px;\n  padding-bottom: 0; border-bottom: none;\n}\n.eg-fb-tag {\n  flex: 0 0 auto; padding: 2px 7px; border-radius: 5px;\n  background: var(--eg-bg-2); border: none;\n  color: var(--eg-ink-2); font: 650 11px/1.35 var(--eg-font); letter-spacing: .02em;\n}\n.eg-fb-zh { font-size: 15.5px; font-weight: 650; color: var(--eg-ink); line-height: 1.55; overflow-wrap: break-word; min-width: 0; }\n.eg-fb-boxhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }\n.eg-fb-boxhead-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }\n.eg-fb.is-phrase .lbl {\n  display: inline-flex; align-items: center; gap: 5px; margin-bottom: 0;\n  font: 650 11.5px/1.2 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em;\n}\n.eg-fb-mine {\n  padding: 9px 14px; border: none;\n  border-left: 2.5px solid color-mix(in srgb, var(--eg-tone) 75%, transparent);\n  border-radius: 0 9px 9px 0;\n  background: color-mix(in srgb, var(--eg-tone) 4.5%, transparent);\n  animation: eg-view-in .22s var(--eg-ease) .03s both;\n}\n.eg-fb-mine .lbl { color: var(--eg-tone); }\n.eg-fb-mine-text { font-family: var(--eg-en); font-size: 14.5px; line-height: 1.55; color: var(--eg-ink); overflow-wrap: break-word; }\n.eg-fb-mine-text.empty { font-family: var(--eg-font); font-size: var(--eg-fs-sm); color: var(--eg-ink-2); font-style: italic; }\n.eg-fb.is-phrase .eg-fb-ref {\n  margin-top: 0; padding: 12px 15px; border: none; border-radius: 10px;\n  background: var(--eg-bg-2);\n  font-family: var(--eg-font); font-size: var(--eg-fs-sm); line-height: 1.5;\n  animation: eg-view-in .24s var(--eg-ease) .06s both;\n}\n.eg-fb-ref-text { font-family: var(--eg-en); font-size: 17px; line-height: 1.62; color: var(--eg-ink); overflow-wrap: break-word; }\n.eg-fb-banktag {\n  display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: none;\n  color: var(--eg-ink-2); font: 600 10.5px/1.4 var(--eg-font);\n}\n.eg-copybtn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 4px;\n  height: 22px; padding: 0 9px; border-radius: 999px;\n  border: none; background: color-mix(in srgb, var(--eg-ink) 6%, transparent); color: var(--eg-ink-2);\n  font: 600 11px/1 var(--eg-font); cursor: pointer;\n  transition: color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-copybtn:hover { background: color-mix(in srgb, var(--eg-ink) 11%, transparent); color: var(--eg-ink); }\n.eg-copybtn.copied { background: color-mix(in srgb, var(--eg-ok) 12%, transparent); color: var(--eg-ok); }\n.eg-copybtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-fb-corr {\n  padding: 9px 14px; border: none;\n  border-left: 2.5px solid var(--eg-accent);\n  border-radius: 0 9px 9px 0;\n  background: color-mix(in srgb, var(--eg-accent) 4.5%, transparent);\n  animation: eg-view-in .24s var(--eg-ease) .08s both;\n}\n.eg-fb-corr-text { font-family: var(--eg-en); font-size: 15px; line-height: 1.55; color: var(--eg-ink); overflow-wrap: break-word; }\n.eg-fb-analysis {\n  flex: 0 0 auto;\n  border: 1px solid var(--eg-line); border-radius: 10px;\n  background: var(--eg-bg);\n  animation: eg-view-in .24s var(--eg-ease) .09s both;\n  overflow: hidden;\n}\n.eg-fb-analysis-toggle {\n  appearance: none; -webkit-appearance: none;\n  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;\n  padding: 9px 12px; border: none; background: transparent;\n  color: var(--eg-ink); font: 650 var(--eg-fs-xs)/1.3 var(--eg-font); cursor: pointer;\n  text-align: left;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-fb-analysis-toggle:hover:not(:disabled) { background: var(--eg-bg-2); }\n.eg-fb-analysis-toggle:disabled { cursor: wait; opacity: .78; }\n.eg-fb-analysis-toggle:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: -2px; }\n.eg-fb-analysis-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }\n.eg-fb-analysis-toggle .caret {\n  display: inline-block; color: var(--eg-ink-2);\n  transition: transform .2s var(--eg-ease), color var(--eg-dur) ease;\n}\n.eg-fb-analysis.is-open .eg-fb-analysis-toggle { border-bottom: 1px solid var(--eg-line); background: var(--eg-bg-2); }\n.eg-fb-analysis.is-open .eg-fb-analysis-toggle .caret { transform: rotate(90deg); color: var(--eg-accent-ink); }\n.eg-fb-analysis-toggle .meta {\n  flex: 0 0 auto; color: var(--eg-ink-2); font-weight: 600; font-size: 11px; white-space: nowrap;\n}\n.eg-fb-analysis-body {\n  padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n.eg-analysis-sub {\n  margin-bottom: 6px;\n  font: 650 11px/1.2 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em;\n}\n.eg-order-sec { display: flex; flex-direction: column; }\n.eg-order-list {\n  margin: 0; padding: 0; list-style: none;\n  display: flex; flex-direction: column; gap: 6px;\n}\n.eg-order-step {\n  display: flex; align-items: flex-start; gap: 8px;\n  padding: 7px 9px; border-radius: 8px;\n  background: var(--eg-bg-2);\n}\n.eg-order-num {\n  flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%;\n  display: inline-flex; align-items: center; justify-content: center;\n  background: color-mix(in srgb, var(--eg-accent) 14%, var(--eg-bg));\n  color: var(--eg-accent-ink); font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-order-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }\n.eg-order-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }\n.eg-order-role {\n  flex: 0 0 auto; padding: 1px 6px; border-radius: 4px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.35 var(--eg-font);\n}\n.eg-order-en {\n  font-family: var(--eg-en); font-size: 14px; font-weight: 700; line-height: 1.45;\n  color: var(--eg-ink); overflow-wrap: anywhere;\n}\n.eg-order-zh { font-size: var(--eg-fs-xs); line-height: 1.45; color: var(--eg-ink-2); overflow-wrap: anywhere; }\n.eg-analysis-note {\n  display: flex; align-items: flex-start; gap: 8px;\n  font-size: var(--eg-fs-xs); line-height: 1.62; color: var(--eg-ink);\n}\n.eg-analysis-note .b {\n  flex: 0 0 auto; margin-top: 2px; padding: 1px 6px; border-radius: 5px;\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg-2));\n  color: var(--eg-accent-ink); font: 650 10.5px/1.35 var(--eg-font); white-space: nowrap;\n}\n.eg-analysis-note .txt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }\n.eg-analysis-pts {\n  margin: 0; padding: 8px 0 0; border-top: 1px solid var(--eg-line); list-style: none;\n  display: flex; flex-direction: column; gap: 5px;\n  font-size: var(--eg-fs-xs); line-height: 1.55;\n}\n.eg-analysis-pt { overflow-wrap: anywhere; }\n.eg-analysis-pt .focus { font-family: var(--eg-en); font-weight: 700; color: var(--eg-ink); margin-right: 6px; }\n.eg-analysis-pt .note { color: var(--eg-ink-2); }\n.eg-analysis-loading {\n  display: flex; align-items: center; gap: 7px;\n  color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5;\n}\n.eg-analysis-loading .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-analysis-err {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n  color: var(--eg-bad); font-size: var(--eg-fs-xs); line-height: 1.5;\n}\n.eg-fb-analysis-retry {\n  appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; height: 22px; padding: 0 9px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink);\n  font: 600 11px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease;\n}\n.eg-fb-analysis-retry:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); }\n.eg-fb-analysis-retry:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-fb.is-phrase .eg-fb-tip {\n  margin-top: 0; padding: 2px 0 0; border: none; border-radius: 0;\n  background: transparent;\n  color: var(--eg-ink-2); font-size: var(--eg-fs-sm); line-height: 1.68;\n  display: flex; gap: 9px; align-items: flex-start;\n  animation: eg-view-in .24s var(--eg-ease) .1s both;\n}\n.eg-fb.is-phrase .eg-fb-tip .b {\n  background: color-mix(in srgb, var(--eg-tone) 10%, transparent);\n  border: none;\n  color: var(--eg-tone); margin-top: 2px;\n}\n.eg-fb-hl { display: flex; flex-direction: column; gap: 7px; animation: eg-view-in .24s var(--eg-ease) .12s both; }\n.eg-fb-hl-lbl { font: 650 11.5px/1.2 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em; }\n.eg-fb-hl-list { display: flex; flex-wrap: wrap; gap: 6px; }\n.eg-hl-chip {\n  display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 8px;\n  background: var(--eg-bg-2); border: none;\n  font-size: var(--eg-fs-xs); line-height: 1.4; max-width: 100%;\n}\n.eg-hl-chip .en { font-family: var(--eg-en); font-weight: 700; font-size: 13px; color: var(--eg-ink); }\n.eg-hl-chip .zh { color: var(--eg-ink-2); }\n.eg-fb.is-phrase .eg-fb-actions {\n  flex: 0 0 auto;\n  margin-top: 6px; padding: 10px 0 0;\n  border-top: 1px solid var(--eg-line); background: transparent;\n  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;\n}\n.eg-fb.is-phrase .eg-fb-actions .eg-btn { padding: 0 14px; }\n.eg-fb.is-phrase .eg-fb-actions .eg-kbd { margin-left: 4px; }\n@container (max-width: 340px) {\n  .eg-fb-hero { padding: 0 0 11px; gap: 10px; }\n  .eg-fb-body { padding: 12px 0 14px; gap: 12px; }\n  .eg-fb-analysis-toggle { padding: 8px 10px; }\n  .eg-fb-analysis-body { padding: 9px 10px; gap: 8px; }\n  .eg-order-step { padding: 6px 8px; gap: 7px; }\n  .eg-fb.is-phrase .eg-fb-actions { padding: 9px 0 0; }\n  .eg-fb.is-phrase .eg-fb-actions .eg-kbd { display: none; }\n}\n.eg-cap-row { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }\n.eg-attempt-pill, .eg-source-pill {\n  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 22%, transparent);\n  color: var(--eg-ink-2); font: 600 11px/1.3 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-source-pill { color: var(--eg-ink); }\n.eg-source-pill::before {\n  content: ""; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;\n  background: var(--eg-accent);\n}\n.eg-stream-pill {\n  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 22%, transparent);\n  color: var(--eg-accent); font: 600 11px/1.3 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-stream-pill::before {\n  content: ""; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;\n  background: var(--eg-accent);\n  animation: eg-stream-pulse 1.1s ease-in-out infinite;\n}\n@keyframes eg-stream-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: .35; transform: scale(.75); }\n}\n.eg-stream-caret {\n  display: inline-block; width: 2px; height: 1.05em; margin-left: 3px;\n  vertical-align: -0.14em; border-radius: 1px; background: var(--eg-accent);\n  animation: eg-caret-blink .85s steps(1, end) infinite;\n}\n@keyframes eg-caret-blink {\n  0%, 49% { opacity: 1; }\n  50%, 100% { opacity: .15; }\n}\n\n/* phrase drill: centred prompt, left-aligned reading feedback */\n.eg-drill { flex: 1 0 auto; width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding-top: 0; }\n.eg-view:has(.eg-fb.is-phrase) .eg-drill { flex: 1 1 0; height: 100%; min-height: 0; }\n.eg-drill > div { width: 100%; }\n.eg-drill-stage { width: 100%; margin: auto 0; padding: 12px 0 22px; }\n.eg-drill .eg-zh { max-width: 540px; margin-left: auto; margin-right: auto; text-wrap: balance; }\n.eg-drill .eg-cap { justify-content: center; }\n.eg-drill .eg-foot { justify-content: center; width: 100%; margin-top: 22px; }\n.eg-drill .eg-foot .eg-kbd { margin-left: 0; }\n.eg-drill .eg-inputwrap { width: 100%; max-width: 520px; margin: 22px auto 0; }\n.eg-drill .eg-input { text-align: left; }\n.eg-drill .eg-err { text-align: center; }\n\n';
+var phrase_default = `/* ===== drill ===== */
+@property --eg-rule-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(23, 26, 31, .24);
+}
+.eg-cap { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); font-weight: 600; letter-spacing: .02em; }
+.eg-zh {
+  margin-top: 14px; font-family: var(--eg-font); font-size: 18px; line-height: 1.6; font-weight: 650;
+  letter-spacing: -.005em; color: var(--eg-ink); overflow-wrap: break-word;
+}
+.eg-zh.is-pending { color: var(--eg-ink-2); font-weight: 500; }
+.eg-hintbtn { appearance: none; -webkit-appearance: none;
+  margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 5px 11px;
+  border: 1px solid var(--eg-line); background: var(--eg-bg); border-radius: 999px;
+  color: var(--eg-ink-2); font: 600 var(--eg-fs-xs)/1 var(--eg-font); cursor: pointer;
+  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease;
+}
+.eg-hintbtn:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }
+.eg-hintbtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }
+.eg-hintbtn .caret { display: inline-block; transition: transform .22s var(--eg-ease); }
+.eg-hintbtn[aria-expanded="true"] .caret { transform: rotate(90deg); }
+.eg-hint-collapse { width: 100%; }
+.eg-hintbox {
+  max-width: 520px; margin: 10px auto 0; padding: 2px 8px;
+  color: var(--eg-ink-2); font-family: var(--eg-en); font-size: var(--eg-fs-sm); line-height: 1.6;
+  text-align: center; overflow-wrap: break-word;
+}
+.eg-inputwrap { position: relative; margin-top: 22px; }
+.eg-input {
+  --eg-line-h: 40px;
+  --eg-rule-color: var(--eg-line-2);
+  display: block;
+  width: 100%;
+  height: var(--eg-line-h);
+  min-height: var(--eg-line-h);
+  resize: none;
+  overflow: hidden;
+  padding: 0 4px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--eg-line-h) - 1.5px),
+    var(--eg-rule-color) calc(var(--eg-line-h) - 1.5px),
+    var(--eg-rule-color) var(--eg-line-h)
+  );
+  background-size: 100% var(--eg-line-h);
+  background-position: 0 0;
+  background-attachment: local;
+  color: var(--eg-ink);
+  font: 400 16px/var(--eg-line-h) var(--eg-font);
+  outline: none;
+  transition: color var(--eg-dur) ease, --eg-rule-color .18s var(--eg-ease), height .14s var(--eg-ease);
+}
+.eg-input::placeholder { color: var(--eg-ink-2); opacity: .68; }
+.eg-input:hover { --eg-rule-color: var(--eg-ink-2); }
+.eg-input:focus { --eg-rule-color: var(--eg-accent); background-color: transparent; box-shadow: none; }
+.eg-input.error { --eg-rule-color: var(--eg-bad); box-shadow: none; }
+.eg-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.eg-foot .eg-kbd { margin-left: auto; }
+.eg-err { color: var(--eg-bad); font-size: var(--eg-fs-xs); margin-top: 8px; }
+.eg-kbd { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); white-space: nowrap; }
+.eg-kbd kbd {
+  font: 600 11.5px/1 var(--eg-font); padding: 2px 5px; border: 1px solid var(--eg-line); border-bottom-width: 2px;
+  border-radius: 4px; background: var(--eg-bg); color: var(--eg-ink-2);
+}
+.eg-actions { display: flex; gap: 8px; margin-top: 16px; }
+.eg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; min-width: 76px; padding: 0 15px; border-radius: var(--eg-r-sm); cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  font: 600 var(--eg-fs-sm)/1 var(--eg-font);
+  transition: background var(--eg-dur) ease, filter var(--eg-dur) ease, border-color var(--eg-dur) ease, transform .26s var(--eg-spring);
+  border: 1px solid var(--eg-line-2); background: var(--eg-bg); color: var(--eg-ink);
+}
+.eg-btn:hover { background: var(--eg-bg-2); }
+.eg-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }
+.eg-btn:active { transform: scale(.94); transition-duration: .06s; }
+.eg-btn.is-bouncing { animation: eg-btn-bounce .34s var(--eg-spring); }
+@keyframes eg-btn-bounce {
+  0% { transform: scale(.93); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.eg-btn.primary { border-color: transparent; background: var(--eg-accent); color: var(--eg-on-accent); }
+.eg-btn.primary:hover { filter: brightness(1.08); }
+.eg-btn:disabled { opacity: .48; cursor: not-allowed; pointer-events: none; }
+.eg-btn.primary:disabled {
+  opacity: 1;
+  background: var(--eg-bg-2);
+  color: var(--eg-ink-2);
+  border-color: var(--eg-line);
+}
+.eg-btn.primary.is-loading:disabled {
+  opacity: .88;
+  background: var(--eg-accent);
+  color: transparent;
+  border-color: transparent;
+}
+.eg-btn:not(.primary):disabled { background: var(--eg-bg-2); color: var(--eg-ink-2); border-color: var(--eg-line); }
+.eg-btn.primary.is-loading { color: transparent; position: relative; }
+.eg-btn.primary.is-loading::after {
+  content: ""; position: absolute; width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--eg-on-accent) 40%, transparent);
+  border-top-color: var(--eg-on-accent);
+  animation: eg-spin .7s linear infinite;
+}
+.eg-btn.ghost { border-color: transparent; background: transparent; color: var(--eg-ink-2); padding: 0 10px; }
+.eg-btn.ghost:hover { background: var(--eg-bg-2); color: var(--eg-ink); }
+
+/* ===== confetti ===== */
+.eg-confetti { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.eg-confetti-piece {
+  position: absolute; display: block; border-radius: 1.5px; opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--r0, 0deg));
+  animation: eg-confetti-fly var(--dur, 900ms) cubic-bezier(.15, .7, .3, 1) var(--delay, 0ms) forwards;
+  will-change: transform, opacity;
+}
+@keyframes eg-confetti-fly {
+  0%   { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r0, 0deg)) scale(.65); }
+  18%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(calc(var(--r0, 0deg) + var(--rot, 360deg))) scale(1); }
+}
+
+/* ===== feedback ===== */
+.eg-fb {
+  --eg-tone: var(--eg-line-2);
+  margin-top: 8px; padding: 18px 20px; border: 1px solid var(--eg-line);
+  border-top: 3px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);
+  text-align: left; animation: eg-stage-in .24s var(--eg-ease) both;
+}
+.eg-fb.ok { --eg-tone: var(--eg-ok); border-top-color: var(--eg-ok); }
+.eg-fb.warn { --eg-tone: var(--eg-warn); border-top-color: var(--eg-warn); }
+.eg-fb.bad { --eg-tone: var(--eg-bad); border-top-color: var(--eg-bad); }
+.eg-fb-top { display: flex; align-items: baseline; gap: 10px; }
+.eg-score { font: 700 var(--eg-fs-xl)/1 var(--eg-font); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--eg-tone); }
+.eg-score small { font-size: var(--eg-fs-xs); font-weight: 700; opacity: .9; color: inherit; margin-left: 2px; }
+.eg-fb-status { font-weight: 700; font-size: 16px; color: var(--eg-tone); line-height: 1.25; }
+.eg-fb-ref {
+  margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--eg-bg-2);
+  font-family: var(--eg-en); font-size: 17px; line-height: 1.65; color: var(--eg-ink); overflow-wrap: break-word;
+  animation: eg-view-in .24s var(--eg-ease) .05s both;
+}
+.eg-fb-ref .lbl { display: block; font: 600 11.5px/1 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em; margin-bottom: 6px; }
+.eg-fb-tip {
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--eg-line);
+  color: var(--eg-ink-2); font-size: var(--eg-fs-sm); line-height: 1.65;
+  display: flex; gap: 8px; align-items: flex-start;
+  animation: eg-view-in .24s var(--eg-ease) .1s both;
+}
+.eg-fb-tip .b {
+  padding: 2px 7px; border-radius: 6px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);
+  color: var(--eg-ink); font-size: 11px; font-weight: 650; line-height: 1.3;
+  white-space: nowrap; flex: 0 0 auto; margin-top: 2px;
+}
+.eg-fb-actions { margin-top: 16px; display: flex; gap: 10px; animation: eg-view-in .24s var(--eg-ease) .14s both; }
+
+/* phrase feedback: frameless editorial canvas matching word practice & daily report */
+.eg-fb.is-phrase {
+  container-type: inline-size;
+  display: flex; flex-direction: column;
+  flex: 1 1 auto; height: 100%; min-height: 0; max-height: 100%;
+  margin-top: 0; padding: 0; border: none; border-radius: 0;
+  background: transparent; box-shadow: none; overflow: hidden;
+}
+.eg-fb-hero {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 14px; padding: 2px 0 14px;
+  background: transparent;
+  border-bottom: 1px solid var(--eg-line);
+}
+.eg-ring {
+  position: relative; width: 46px; height: 46px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.eg-ring svg { width: 46px; height: 46px; display: block; }
+.eg-ring-track { fill: transparent; stroke: color-mix(in srgb, var(--eg-tone) 15%, var(--eg-line)); stroke-width: 3.5; }
+.eg-ring-arc {
+  fill: none; stroke: var(--eg-tone); stroke-width: 3.5; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 50% 50%;
+  transition: stroke-dashoffset .55s var(--eg-ease);
+}
+.eg-ring-val {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--eg-tone); font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.eg-ring-val strong { font: 750 15px/1 var(--eg-font); letter-spacing: -.03em; }
+.eg-ring-val small { font: 650 9px/1 var(--eg-font); opacity: .78; margin-top: 2px; }
+.eg-fb-verdict { min-width: 0; flex: 1 1 auto; }
+.eg-fb-headline { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.eg-fb-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--eg-bg-2); border: none;
+  color: var(--eg-ink-2); font: 600 11px/1.35 var(--eg-font); font-variant-numeric: tabular-nums;
+}
+.eg-fb-pill.tone {
+  background: color-mix(in srgb, var(--eg-tone) 12%, transparent);
+  color: var(--eg-tone);
+}
+.eg-fb-pill.up {
+  background: color-mix(in srgb, var(--eg-ok) 12%, transparent);
+  color: var(--eg-ok);
+}
+.eg-fb-sub { margin-top: 3px; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.45; }
+.eg-fb-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 0 18px; display: flex; flex-direction: column; gap: 15px;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.eg-fb-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.eg-fb-body > * { flex: 0 0 auto; }
+.eg-fb-prompt {
+  display: flex; align-items: baseline; gap: 9px;
+  padding-bottom: 0; border-bottom: none;
+}
+.eg-fb-tag {
+  flex: 0 0 auto; padding: 2px 7px; border-radius: 5px;
+  background: var(--eg-bg-2); border: none;
+  color: var(--eg-ink-2); font: 650 11px/1.35 var(--eg-font); letter-spacing: .02em;
+}
+.eg-fb-zh { font-size: 15.5px; font-weight: 650; color: var(--eg-ink); line-height: 1.55; overflow-wrap: break-word; min-width: 0; }
+.eg-fb-boxhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+.eg-fb-boxhead-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.eg-fb.is-phrase .lbl {
+  display: inline-flex; align-items: center; gap: 5px; margin-bottom: 0;
+  font: 650 11.5px/1.2 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em;
+}
+.eg-fb-mine {
+  padding: 9px 14px; border: none;
+  border-left: 2.5px solid color-mix(in srgb, var(--eg-tone) 75%, transparent);
+  border-radius: 0 9px 9px 0;
+  background: color-mix(in srgb, var(--eg-tone) 4.5%, transparent);
+  animation: eg-view-in .22s var(--eg-ease) .03s both;
+}
+.eg-fb-mine .lbl { color: var(--eg-tone); }
+.eg-fb-mine-text { font-family: var(--eg-en); font-size: 14.5px; line-height: 1.55; color: var(--eg-ink); overflow-wrap: break-word; }
+.eg-fb-mine-text.empty { font-family: var(--eg-font); font-size: var(--eg-fs-sm); color: var(--eg-ink-2); font-style: italic; }
+.eg-fb.is-phrase .eg-fb-ref {
+  margin-top: 0; padding: 12px 15px; border: none; border-radius: 10px;
+  background: var(--eg-bg-2);
+  font-family: var(--eg-font); font-size: var(--eg-fs-sm); line-height: 1.5;
+  animation: eg-view-in .24s var(--eg-ease) .06s both;
+}
+.eg-fb-ref-text { font-family: var(--eg-en); font-size: 17px; line-height: 1.62; color: var(--eg-ink); overflow-wrap: break-word; }
+.eg-fb-banktag {
+  display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));
+  border: none;
+  color: var(--eg-ink-2); font: 600 10.5px/1.4 var(--eg-font);
+}
+.eg-copybtn {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  border: none; background: color-mix(in srgb, var(--eg-ink) 6%, transparent); color: var(--eg-ink-2);
+  font: 600 11px/1 var(--eg-font); cursor: pointer;
+  transition: color var(--eg-dur) ease, background var(--eg-dur) ease;
+}
+.eg-copybtn:hover { background: color-mix(in srgb, var(--eg-ink) 11%, transparent); color: var(--eg-ink); }
+.eg-copybtn.copied { background: color-mix(in srgb, var(--eg-ok) 12%, transparent); color: var(--eg-ok); }
+.eg-copybtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }
+.eg-fb-corr {
+  padding: 9px 14px; border: none;
+  border-left: 2.5px solid var(--eg-accent);
+  border-radius: 0 9px 9px 0;
+  background: color-mix(in srgb, var(--eg-accent) 4.5%, transparent);
+  animation: eg-view-in .24s var(--eg-ease) .08s both;
+}
+.eg-fb-corr-text { font-family: var(--eg-en); font-size: 15px; line-height: 1.55; color: var(--eg-ink); overflow-wrap: break-word; }
+.eg-fb-analysis {
+  flex: 0 0 auto;
+  border: 1px solid var(--eg-line); border-radius: 10px;
+  background: var(--eg-bg);
+  animation: eg-view-in .24s var(--eg-ease) .09s both;
+  overflow: hidden;
+}
+.eg-fb-analysis-toggle {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border: none; background: transparent;
+  color: var(--eg-ink); font: 650 var(--eg-fs-xs)/1.3 var(--eg-font); cursor: pointer;
+  text-align: left;
+  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;
+}
+.eg-fb-analysis-toggle:hover:not(:disabled) { background: var(--eg-bg-2); }
+.eg-fb-analysis-toggle:disabled { cursor: wait; opacity: .78; }
+.eg-fb-analysis-toggle:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: -2px; }
+.eg-fb-analysis-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.eg-fb-analysis-toggle .caret {
+  display: inline-block; color: var(--eg-ink-2);
+  transition: transform .2s var(--eg-ease), color var(--eg-dur) ease;
+}
+.eg-fb-analysis.is-open .eg-fb-analysis-toggle { border-bottom: 1px solid var(--eg-line); background: var(--eg-bg-2); }
+.eg-fb-analysis.is-open .eg-fb-analysis-toggle .caret { transform: rotate(90deg); color: var(--eg-accent-ink); }
+.eg-fb-analysis-toggle .meta {
+  flex: 0 0 auto; color: var(--eg-ink-2); font-weight: 600; font-size: 11px; white-space: nowrap;
+}
+.eg-fb-analysis-body {
+  padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.eg-analysis-sub {
+  margin-bottom: 6px;
+  font: 650 11px/1.2 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em;
+}
+.eg-order-sec { display: flex; flex-direction: column; }
+.eg-order-list {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.eg-order-step {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 7px 9px; border-radius: 8px;
+  background: var(--eg-bg-2);
+}
+.eg-order-num {
+  flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--eg-accent) 14%, var(--eg-bg));
+  color: var(--eg-accent-ink); font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;
+}
+.eg-order-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.eg-order-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.eg-order-role {
+  flex: 0 0 auto; padding: 1px 6px; border-radius: 4px;
+  background: var(--eg-bg); border: 1px solid var(--eg-line);
+  color: var(--eg-ink-2); font: 600 10.5px/1.35 var(--eg-font);
+}
+.eg-order-en {
+  font-family: var(--eg-en); font-size: 14px; font-weight: 700; line-height: 1.45;
+  color: var(--eg-ink); overflow-wrap: anywhere;
+}
+.eg-order-zh { font-size: var(--eg-fs-xs); line-height: 1.45; color: var(--eg-ink-2); overflow-wrap: anywhere; }
+.eg-analysis-note {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: var(--eg-fs-xs); line-height: 1.62; color: var(--eg-ink);
+}
+.eg-analysis-note .b {
+  flex: 0 0 auto; margin-top: 2px; padding: 1px 6px; border-radius: 5px;
+  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg-2));
+  color: var(--eg-accent-ink); font: 650 10.5px/1.35 var(--eg-font); white-space: nowrap;
+}
+.eg-analysis-note .txt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.eg-analysis-pts {
+  margin: 0; padding: 8px 0 0; border-top: 1px solid var(--eg-line); list-style: none;
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: var(--eg-fs-xs); line-height: 1.55;
+}
+.eg-analysis-pt { overflow-wrap: anywhere; }
+.eg-analysis-pt .focus { font-family: var(--eg-en); font-weight: 700; color: var(--eg-ink); margin-right: 6px; }
+.eg-analysis-pt .note { color: var(--eg-ink-2); }
+.eg-analysis-loading {
+  display: flex; align-items: center; gap: 7px;
+  color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5;
+}
+.eg-analysis-loading .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }
+.eg-analysis-err {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  color: var(--eg-bad); font-size: var(--eg-fs-xs); line-height: 1.5;
+}
+.eg-fb-analysis-retry {
+  appearance: none; -webkit-appearance: none;
+  flex: 0 0 auto; height: 22px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink);
+  font: 600 11px/1 var(--eg-font); cursor: pointer;
+  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease;
+}
+.eg-fb-analysis-retry:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); }
+.eg-fb-analysis-retry:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }
+.eg-fb.is-phrase .eg-fb-tip {
+  margin-top: 0; padding: 2px 0 0; border: none; border-radius: 0;
+  background: transparent;
+  color: var(--eg-ink-2); font-size: var(--eg-fs-sm); line-height: 1.68;
+  display: flex; gap: 9px; align-items: flex-start;
+  animation: eg-view-in .24s var(--eg-ease) .1s both;
+}
+.eg-fb.is-phrase .eg-fb-tip .b {
+  background: color-mix(in srgb, var(--eg-tone) 10%, transparent);
+  border: none;
+  color: var(--eg-tone); margin-top: 2px;
+}
+.eg-fb-hl { display: flex; flex-direction: column; gap: 7px; animation: eg-view-in .24s var(--eg-ease) .12s both; }
+.eg-fb-hl-lbl { font: 650 11.5px/1.2 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em; }
+.eg-fb-hl-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.eg-hl-chip {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 8px;
+  background: var(--eg-bg-2); border: none;
+  font-size: var(--eg-fs-xs); line-height: 1.4; max-width: 100%;
+}
+.eg-hl-chip .en { font-family: var(--eg-en); font-weight: 700; font-size: 13px; color: var(--eg-ink); }
+.eg-hl-chip .zh { color: var(--eg-ink-2); }
+.eg-fb.is-phrase .eg-fb-actions {
+  flex: 0 0 auto;
+  margin-top: 6px; padding: 10px 0 0;
+  border-top: 1px solid var(--eg-line); background: transparent;
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+}
+.eg-fb.is-phrase .eg-fb-actions .eg-btn { padding: 0 14px; }
+.eg-fb.is-phrase .eg-fb-actions .eg-kbd { margin-left: 4px; }
+@container (max-width: 340px) {
+  .eg-fb-hero { padding: 0 0 11px; gap: 10px; }
+  .eg-fb-body { padding: 12px 0 14px; gap: 12px; }
+  .eg-fb-analysis-toggle { padding: 8px 10px; }
+  .eg-fb-analysis-body { padding: 9px 10px; gap: 8px; }
+  .eg-order-step { padding: 6px 8px; gap: 7px; }
+  .eg-fb.is-phrase .eg-fb-actions { padding: 9px 0 0; }
+  .eg-fb.is-phrase .eg-fb-actions .eg-kbd { display: none; }
+}
+.eg-cap-row { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
+.eg-attempt-pill, .eg-source-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));
+  border: 1px solid color-mix(in srgb, var(--eg-accent) 22%, transparent);
+  color: var(--eg-ink-2); font: 600 11px/1.3 var(--eg-font); font-variant-numeric: tabular-nums;
+}
+.eg-source-pill { color: var(--eg-ink); }
+.eg-source-pill::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+  background: var(--eg-accent);
+}
+.eg-stream-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));
+  border: 1px solid color-mix(in srgb, var(--eg-accent) 22%, transparent);
+  color: var(--eg-accent); font: 600 11px/1.3 var(--eg-font); font-variant-numeric: tabular-nums;
+}
+.eg-stream-pill::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+  background: var(--eg-accent);
+  animation: eg-stream-pulse 1.1s ease-in-out infinite;
+}
+@keyframes eg-stream-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .35; transform: scale(.75); }
+}
+.eg-stream-caret {
+  display: inline-block; width: 2px; height: 1.05em; margin-left: 3px;
+  vertical-align: -0.14em; border-radius: 1px; background: var(--eg-accent);
+  animation: eg-caret-blink .85s steps(1, end) infinite;
+}
+@keyframes eg-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: .15; }
+}
+
+/* phrase drill: centred prompt, left-aligned reading feedback */
+.eg-drill { flex: 1 0 auto; width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding-top: 0; }
+.eg-view:has(.eg-fb.is-phrase) .eg-drill { flex: 1 1 0; height: 100%; min-height: 0; }
+.eg-drill > div { width: 100%; }
+.eg-drill-stage { width: 100%; margin: auto 0; padding: 12px 0 22px; }
+.eg-drill .eg-zh { max-width: 540px; margin-left: auto; margin-right: auto; text-wrap: balance; }
+.eg-drill .eg-cap { justify-content: center; }
+.eg-drill .eg-foot { justify-content: center; width: 100%; margin-top: 22px; }
+.eg-drill .eg-foot .eg-kbd { margin-left: 0; }
+.eg-drill .eg-inputwrap { width: 100%; max-width: 520px; margin: 22px auto 0; }
+.eg-drill .eg-input { text-align: left; }
+.eg-drill .eg-err { text-align: center; }
+
+`;
 
 // src/client/styles/report.css
-var report_default = '/* ===== report ===== */\n.eg-report { position: relative; text-align: left; width: 100%; }\n.eg-report .r-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.eg-rtitle {\n  font-family: var(--eg-en); font-size: 22px; line-height: 1.32; font-weight: 700;\n  letter-spacing: -.01em; margin: 0; overflow-wrap: break-word; min-width: 0; text-align: left; color: var(--eg-ink);\n}\n.eg-rmeta-row {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;\n  margin-top: 9px;\n}\n.eg-rmeta-left {\n  display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0;\n}\n.eg-rmeta {\n  display: inline-flex; align-items: center; gap: 6px;\n  padding: 3px 10px; border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;\n}\n.eg-renrich-pill {\n  display: inline-flex; align-items: center; gap: 5px;\n  padding: 3px 9px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 24%, transparent);\n  color: var(--eg-accent-ink); font-size: 11.5px; font-weight: 600; line-height: 1.3;\n}\n.eg-renrich-pill .eg-spin { width: 10px; height: 10px; border-width: 1.5px; }\n.eg-rrefresh {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px;\n  height: 26px; padding: 0 10px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .14s ease;\n}\n.eg-rrefresh:hover:not(:disabled) { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-rrefresh:active:not(:disabled) { transform: scale(.96); }\n.eg-rrefresh:disabled { opacity: .48; cursor: not-allowed; }\n.eg-rrefresh:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rnotice {\n  margin: 12px 0 0; padding: 8px 12px;\n  display: flex; align-items: center; justify-content: space-between; gap: 10px;\n  border: 1px solid color-mix(in srgb, var(--eg-warn) 35%, var(--eg-line)); border-radius: 9px;\n  background: color-mix(in srgb, var(--eg-warn) 8%, var(--eg-bg-2));\n  color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5;\n}\n.eg-rnotice-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }\n.eg-rnotice.is-err {\n  border-color: color-mix(in srgb, var(--eg-bad) 32%, var(--eg-line));\n  background: color-mix(in srgb, var(--eg-bad) 7%, var(--eg-bg-2));\n  color: var(--eg-bad);\n}\n.eg-rsum {\n  margin: 14px 0 0; padding: 11px 14px;\n  border: 1px solid var(--eg-line); border-left: 3px solid var(--eg-accent); border-radius: 10px;\n  background: var(--eg-bg-2); color: var(--eg-ink-2);\n  font-family: var(--eg-font); font-size: var(--eg-fs-sm); line-height: 1.65; text-align: left;\n}\n.eg-rp {\n  margin: 15px 0 0; width: 100%;\n  font-family: var(--eg-en); font-size: 15.5px; line-height: 1.78; color: var(--eg-ink); text-align: left;\n}\n.eg-rword {\n  display: inline;\n  padding: 0 3px;\n  border-radius: 4px;\n  background: var(--eg-hl-bg);\n  color: inherit;\n  border-bottom: 1.5px dotted var(--eg-hl-line);\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease;\n}\n.eg-rword:hover,\n.eg-rword.is-active {\n  background: var(--eg-hl-bg-active);\n  border-bottom-style: solid;\n  border-bottom-color: var(--eg-warn);\n}\n.eg-rword:focus-visible {\n  outline: 2px solid var(--eg-accent);\n  outline-offset: 1px;\n}\n/* ----- progressive translation: sentence → slot under the paragraph ----- */\n.eg-rsent {\n  border-radius: 4px;\n  -webkit-box-decoration-break: clone;\n  box-decoration-break: clone;\n  transition: background var(--eg-dur) ease;\n}\n.eg-rsent.can-reveal { cursor: pointer; }\n.eg-rsent.can-reveal:hover:not(:has(.eg-rword:hover)) { background: var(--eg-bg-2); }\n.eg-rsent.is-open { background: color-mix(in srgb, var(--eg-accent) 7%, transparent); }\n.eg-rsent.is-open:hover:not(:has(.eg-rword:hover)) { background: color-mix(in srgb, var(--eg-accent) 12%, transparent); }\n.eg-rsent:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rslash {\n  margin: 0 1px 0 4px;\n  color: var(--eg-accent-ink);\n  font-family: var(--eg-font);\n  font-weight: 600;\n  font-size: .86em;\n  opacity: .62;\n  user-select: none;\n  pointer-events: none;\n}\n.eg-rcore {\n  font-weight: 650;\n  text-decoration: underline;\n  text-decoration-color: color-mix(in srgb, var(--eg-accent) 44%, transparent);\n  text-decoration-thickness: 1.5px;\n  text-underline-offset: 3px;\n}\n.eg-rword.is-core { font-weight: 650; }\n.eg-rsent-n {\n  margin-left: 2px;\n  font: 700 9.5px/1 var(--eg-font);\n  color: var(--eg-accent-ink);\n  font-variant-numeric: tabular-nums;\n}\n.eg-rgist-btn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center;\n  height: 19px; margin-left: 7px; padding: 0 7px; vertical-align: 2px;\n  border-radius: 999px; border: 1px solid var(--eg-line); background: transparent;\n  color: var(--eg-ink-2); font: 600 10.5px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rgist-btn:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-rgist-btn[aria-expanded="true"] {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rgist-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rslot {\n  margin: 8px 0 0; padding: 8px 8px 8px 10px;\n  display: flex; flex-direction: column; gap: 6px;\n  border: 1px solid var(--eg-line); border-radius: 10px; background: var(--eg-bg-2);\n  animation: eg-rslot-in .18s var(--eg-ease) both;\n}\n.eg-rslot-row {\n  display: flex; align-items: flex-start; gap: 8px;\n  font: 500 var(--eg-fs-sm)/1.6 var(--eg-font); color: var(--eg-ink); text-align: left;\n  animation: eg-rslot-in .18s var(--eg-ease) both;\n}\n@keyframes eg-rslot-in {\n  from { opacity: 0; transform: translateY(-3px); }\n  to { opacity: 1; transform: none; }\n}\n.eg-rslot-tag {\n  flex: 0 0 auto; min-width: 20px; height: 18px; margin-top: 2px; padding: 0 5px; box-sizing: border-box;\n  display: inline-flex; align-items: center; justify-content: center;\n  border-radius: 5px; font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  background: color-mix(in srgb, var(--eg-accent) 12%, var(--eg-bg)); color: var(--eg-accent-ink);\n}\n.eg-rslot-row.is-gist .eg-rslot-tag { background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2); }\n.eg-rslot-row.is-gist .eg-rslot-zh { color: var(--eg-ink-2); }\n.eg-rslot-body { flex: 1 1 auto; min-width: 0; }\n.eg-rslot-zh { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }\n.eg-rslot-zh.is-pending { display: inline-flex; align-items: center; gap: 7px; color: var(--eg-ink-2); }\n.eg-rslot-zh.is-pending .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-rslot-tools { margin-top: 5px; display: flex; align-items: center; gap: 6px; }\n.eg-rslot-btn {\n  appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 21px; padding: 0 8px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rslot-btn:hover:not(:disabled) { border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-rslot-btn.is-active {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rslot-btn:disabled { opacity: .55; cursor: wait; }\n.eg-rslot-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rexplain {\n  margin-top: 7px; padding: 8px 10px; border-radius: 8px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg);\n  display: flex; flex-direction: column; gap: 6px;\n  font-size: var(--eg-fs-xs); line-height: 1.6;\n  animation: eg-rslot-in .18s var(--eg-ease) both;\n}\n.eg-rexplain-sec { display: flex; align-items: flex-start; gap: 7px; }\n.eg-rexplain-label {\n  flex: 0 0 auto; margin-top: 2px; padding: 1px 6px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.3 var(--eg-font);\n}\n.eg-rexplain-text { flex: 1 1 auto; min-width: 0; color: var(--eg-ink); overflow-wrap: anywhere; }\n.eg-rexplain-pts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }\n.eg-rexplain-pt { overflow-wrap: anywhere; }\n.eg-rexplain-phrase {\n  font-family: var(--eg-en); font-weight: 700; color: var(--eg-ink); margin-right: 6px;\n}\n.eg-rexplain-note { color: var(--eg-ink-2); }\n.eg-rexplain-loading { display: flex; align-items: center; gap: 7px; color: var(--eg-ink-2); }\n.eg-rexplain-loading .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-rexplain-err { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--eg-bad); }\n.eg-rslot-x {\n  appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; padding: 0;\n  display: inline-flex; align-items: center; justify-content: center;\n  border: none; border-radius: 5px; background: transparent; color: var(--eg-ink-2);\n  font: 600 13px/1 var(--eg-font); cursor: pointer; opacity: 0;\n  transition: opacity var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rslot-row:hover .eg-rslot-x, .eg-rslot-x:focus-visible { opacity: 1; }\n.eg-rslot-x:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-rslot-x:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n@media (hover: none) { .eg-rslot-x { opacity: 1; } }\n.eg-rpop {\n  position: absolute;\n  z-index: 20;\n  width: max-content;\n  min-width: 152px;\n  max-width: min(244px, 100%);\n  padding: 10px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--eg-line-2);\n  background: var(--eg-bg);\n  box-shadow: 0 10px 28px rgba(17, 22, 31, .16), 0 2px 6px rgba(17, 22, 31, .08);\n  color: var(--eg-ink);\n  text-align: center;\n  visibility: hidden;\n  pointer-events: auto;\n}\n.eg-rpop.is-pinned {\n  padding-left: 24px;\n  padding-right: 24px;\n}\n.eg-rpop.is-ready {\n  visibility: visible;\n  animation: eg-rpop-in .14s var(--eg-ease) both;\n}\n@keyframes eg-rpop-in {\n  from { opacity: 0; transform: translateY(4px) scale(.97); }\n  to { opacity: 1; transform: none; }\n}\n.eg-rpop::after {\n  content: "";\n  position: absolute;\n  left: var(--eg-arrow-x, 20px);\n  bottom: -5px;\n  width: 8px;\n  height: 8px;\n  background: var(--eg-bg);\n  border-right: 1px solid var(--eg-line-2);\n  border-bottom: 1px solid var(--eg-line-2);\n  transform: translateX(-50%) rotate(45deg);\n}\n.eg-rpop.is-below::after {\n  bottom: auto;\n  top: -5px;\n  border-right: none;\n  border-bottom: none;\n  border-left: 1px solid var(--eg-line-2);\n  border-top: 1px solid var(--eg-line-2);\n}\n.eg-rpop-head {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n}\n.eg-rpop-title {\n  display: flex;\n  align-items: baseline;\n  justify-content: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  min-width: 0;\n}\n.eg-rpop-word {\n  font-family: var(--eg-en);\n  font-size: 14.5px;\n  font-weight: 700;\n  line-height: 1.3;\n  color: var(--eg-ink);\n  overflow-wrap: anywhere;\n}\n.eg-rpop-lemma {\n  font-family: var(--eg-en);\n  font-size: 11.5px;\n  color: var(--eg-ink-2);\n}\n.eg-rpop-close {\n  appearance: none; -webkit-appearance: none;\n  position: absolute;\n  top: 6px;\n  right: 6px;\n  width: 18px;\n  height: 18px;\n  margin: 0;\n  padding: 0;\n  border: none;\n  border-radius: 5px;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 13px/1 var(--eg-font);\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rpop-close:hover { background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-rpop-close:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-rpop-tags {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin-top: 4px;\n}\n.eg-rpop-pos,\n.eg-rpop-bank {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 6px;\n  border-radius: 999px;\n  font: 600 10.5px/1.35 var(--eg-font);\n}\n.eg-rpop-pos {\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2);\n}\n.eg-rpop-bank {\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 24%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rpop-zh {\n  margin-top: 5px;\n  font: 500 var(--eg-fs-xs)/1.5 var(--eg-font);\n  color: var(--eg-ink);\n  text-align: center;\n  overflow-wrap: anywhere;\n}\n.eg-practice { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--eg-line); }\n.eg-ptitle {\n  display: flex; align-items: center; justify-content: flex-start; gap: 7px;\n  font-size: var(--eg-fs-xs); font-weight: 650; letter-spacing: .03em; color: var(--eg-ink-2);\n  margin-bottom: 10px;\n}\n.eg-q {\n  margin: 0; padding: 13px 15px; border: 1px solid var(--eg-line); border-radius: 11px;\n  background: var(--eg-bg); transition: border-color var(--eg-dur) ease;\n}\n.eg-q + .eg-q { margin-top: 10px; }\n.eg-q.reveal { border-color: var(--eg-line-2); }\n.eg-q-head { display: flex; gap: 9px; align-items: flex-start; justify-content: flex-start; text-align: left; }\n.eg-q-n {\n  flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; border-radius: 6px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line); color: var(--eg-ink);\n  display: inline-flex; align-items: center; justify-content: center;\n  font: 700 11px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-q-zh { font-size: var(--eg-fs-sm); font-weight: 500; line-height: 1.6; color: var(--eg-ink); text-align: left; }\n.eg-q-toggle {\n  appearance: none; -webkit-appearance: none;\n  margin-top: 10px; display: inline-flex; align-items: center; gap: 5px;\n  min-height: 27px; padding: 4px 10px; border-radius: 7px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2);\n  cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease, border-color var(--eg-dur) ease;\n}\n.eg-q-toggle:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-q-toggle:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-q-toggle .caret { display: inline-block; transition: transform .22s var(--eg-ease); }\n.eg-q.reveal .eg-q-toggle .caret { transform: rotate(90deg); }\n.eg-q-en {\n  margin-top: 10px; padding: 10px 13px; border-radius: 8px;\n  border: 1px solid var(--eg-line); border-left: 2.5px solid var(--eg-accent);\n  background: var(--eg-bg-2); font-family: var(--eg-en); font-size: 14.5px; line-height: 1.6;\n  color: var(--eg-ink); text-align: left;\n}\n.eg-practice-pending {\n  display: flex; align-items: center; gap: 8px; padding: 12px 14px;\n  border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg-2);\n  color: var(--eg-ink-2); font-size: var(--eg-fs-xs);\n}\n.eg-practice-pending .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-practice-err {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px;\n  border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg-2);\n  color: var(--eg-bad); font-size: var(--eg-fs-xs);\n}\n.eg-report-foot {\n  margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--eg-line);\n  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;\n}\n.eg-report-foot-hint { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.4; }\n.eg-report-foot-err { display: inline-flex; align-items: center; gap: 8px; color: var(--eg-bad); font-size: var(--eg-fs-xs); line-height: 1.4; }\n.eg-report .eg-actions { justify-content: flex-start; margin-top: 18px; }\n\n';
+var report_default = '/* ===== report ===== */\n.eg-report { position: relative; text-align: left; width: 100%; }\n.eg-report .r-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.eg-rtitle {\n  font-family: var(--eg-en); font-size: 22px; line-height: 1.32; font-weight: 700;\n  letter-spacing: -.01em; margin: 0; overflow-wrap: break-word; min-width: 0; text-align: left; color: var(--eg-ink);\n}\n.eg-rmeta-row {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;\n  margin-top: 9px;\n}\n.eg-rmeta-left {\n  display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0;\n}\n.eg-rmeta {\n  display: inline-flex; align-items: center; gap: 6px;\n  padding: 3px 10px; border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;\n}\n.eg-renrich-pill {\n  display: inline-flex; align-items: center; gap: 5px;\n  padding: 3px 9px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 24%, transparent);\n  color: var(--eg-accent-ink); font-size: 11.5px; font-weight: 600; line-height: 1.3;\n}\n.eg-renrich-pill .eg-spin { width: 10px; height: 10px; border-width: 1.5px; }\n.eg-rrefresh {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px;\n  height: 26px; padding: 0 10px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .14s ease;\n}\n.eg-rrefresh:hover:not(:disabled) { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-rrefresh:active:not(:disabled) { transform: scale(.96); }\n.eg-rrefresh:disabled { opacity: .48; cursor: not-allowed; }\n.eg-rrefresh:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rnotice {\n  margin: 12px 0 0; padding: 8px 12px;\n  display: flex; align-items: center; justify-content: space-between; gap: 10px;\n  border: 1px solid color-mix(in srgb, var(--eg-warn) 35%, var(--eg-line)); border-radius: 9px;\n  background: color-mix(in srgb, var(--eg-warn) 8%, var(--eg-bg-2));\n  color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5;\n}\n.eg-rnotice-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }\n.eg-rnotice.is-err {\n  border-color: color-mix(in srgb, var(--eg-bad) 32%, var(--eg-line));\n  background: color-mix(in srgb, var(--eg-bad) 7%, var(--eg-bg-2));\n  color: var(--eg-bad);\n}\n.eg-rsum {\n  margin: 14px 0 0; padding: 11px 14px;\n  border: 1px solid var(--eg-line); border-left: 3px solid var(--eg-accent); border-radius: 10px;\n  background: var(--eg-bg-2); color: var(--eg-ink-2);\n  font-family: var(--eg-font); font-size: var(--eg-fs-sm); line-height: 1.65; text-align: left;\n}\n.eg-rp {\n  margin: 15px 0 0; width: 100%;\n  font-family: var(--eg-en); font-size: 15.5px; line-height: 1.78; color: var(--eg-ink); text-align: left;\n}\n.eg-rword {\n  display: inline;\n  padding: 0 3px;\n  border-radius: 4px;\n  background: var(--eg-hl-bg);\n  color: inherit;\n  border-bottom: 1.5px dotted var(--eg-hl-line);\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease;\n}\n.eg-rword:hover,\n.eg-rword.is-active {\n  background: var(--eg-hl-bg-active);\n  border-bottom-style: solid;\n  border-bottom-color: var(--eg-warn);\n}\n.eg-rword:focus-visible {\n  outline: 2px solid var(--eg-accent);\n  outline-offset: 1px;\n}\n/* ----- progressive translation: sentence → slot under the paragraph ----- */\n.eg-rsent {\n  border-radius: 4px;\n  -webkit-box-decoration-break: clone;\n  box-decoration-break: clone;\n  transition: background var(--eg-dur) ease;\n}\n.eg-rsent.can-reveal { cursor: pointer; }\n.eg-rsent.can-reveal:hover:not(:has(.eg-rword:hover)) { background: var(--eg-bg-2); }\n.eg-rsent.is-open { background: color-mix(in srgb, var(--eg-accent) 7%, transparent); }\n.eg-rsent.is-open:hover:not(:has(.eg-rword:hover)) { background: color-mix(in srgb, var(--eg-accent) 12%, transparent); }\n.eg-rsent:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rslash {\n  margin: 0 1px 0 4px;\n  color: var(--eg-accent-ink);\n  font-family: var(--eg-font);\n  font-weight: 600;\n  font-size: .86em;\n  opacity: .62;\n  user-select: none;\n  pointer-events: none;\n}\n.eg-rcore {\n  font-weight: 650;\n  text-decoration: underline;\n  text-decoration-color: color-mix(in srgb, var(--eg-accent) 44%, transparent);\n  text-decoration-thickness: 1.5px;\n  text-underline-offset: 3px;\n}\n.eg-rword.is-core { font-weight: 650; }\n.eg-rsent-n {\n  margin-left: 2px;\n  font: 700 9.5px/1 var(--eg-font);\n  color: var(--eg-accent-ink);\n  font-variant-numeric: tabular-nums;\n}\n.eg-rgist-btn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center;\n  height: 19px; margin-left: 7px; padding: 0 7px; vertical-align: 2px;\n  border-radius: 999px; border: 1px solid var(--eg-line); background: transparent;\n  color: var(--eg-ink-2); font: 600 10.5px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rgist-btn:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-rgist-btn[aria-expanded="true"] {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rgist-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rslot-collapse {\n  transition: grid-template-rows .24s var(--eg-ease), opacity .2s ease, margin-top .24s var(--eg-ease);\n}\n.eg-rslot-collapse.open { margin-top: 8px; }\n.eg-rslot {\n  margin: 0; padding: 5px 8px 5px 10px;\n  display: flex; flex-direction: column; gap: 0;\n  border: 1px solid var(--eg-line); border-radius: 10px; background: var(--eg-bg-2);\n}\n.eg-rslot-row {\n  display: flex; align-items: flex-start; gap: 8px;\n  padding: 3px 0;\n  font: 500 var(--eg-fs-sm)/1.6 var(--eg-font); color: var(--eg-ink); text-align: left;\n}\n.eg-rslot-tag {\n  flex: 0 0 auto; min-width: 20px; height: 18px; margin-top: 2px; padding: 0 5px; box-sizing: border-box;\n  display: inline-flex; align-items: center; justify-content: center;\n  border-radius: 5px; font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  background: color-mix(in srgb, var(--eg-accent) 12%, var(--eg-bg)); color: var(--eg-accent-ink);\n}\n.eg-rslot-row.is-gist .eg-rslot-tag { background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2); }\n.eg-rslot-row.is-gist .eg-rslot-zh { color: var(--eg-ink-2); }\n.eg-rslot-body { flex: 1 1 auto; min-width: 0; }\n.eg-rslot-zh { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }\n.eg-rslot-zh.is-pending { display: inline-flex; align-items: center; gap: 7px; color: var(--eg-ink-2); }\n.eg-rslot-zh.is-pending .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-rslot-zh .eg-rslot-btn { margin-left: 7px; vertical-align: 1px; height: 20px; }\n.eg-rslot-btn {\n  appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 21px; padding: 0 8px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rslot-btn:hover:not(:disabled) { border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-rslot-btn.is-active {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rslot-btn:disabled { opacity: .55; cursor: wait; }\n.eg-rslot-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-rexplain-collapse {\n  transition: grid-template-rows .22s var(--eg-ease), opacity .18s ease, margin-top .22s var(--eg-ease);\n}\n.eg-rexplain-collapse.open { margin-top: 7px; }\n.eg-rexplain {\n  margin-top: 0; padding: 8px 10px; border-radius: 8px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg);\n  display: flex; flex-direction: column; gap: 6px;\n  font-size: var(--eg-fs-xs); line-height: 1.6;\n}\n.eg-rexplain-sec { display: flex; align-items: flex-start; gap: 7px; }\n.eg-rexplain-label {\n  flex: 0 0 auto; margin-top: 2px; padding: 1px 6px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.3 var(--eg-font);\n}\n.eg-rexplain-text { flex: 1 1 auto; min-width: 0; color: var(--eg-ink); overflow-wrap: anywhere; }\n.eg-rexplain-pts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }\n.eg-rexplain-pt { overflow-wrap: anywhere; }\n.eg-rexplain-phrase {\n  font-family: var(--eg-en); font-weight: 700; color: var(--eg-ink); margin-right: 6px;\n}\n.eg-rexplain-note { color: var(--eg-ink-2); }\n.eg-rexplain-loading { display: flex; align-items: center; gap: 7px; color: var(--eg-ink-2); }\n.eg-rexplain-loading .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-rexplain-err { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--eg-bad); }\n.eg-rslot-x {\n  appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; padding: 0;\n  display: inline-flex; align-items: center; justify-content: center;\n  border: none; border-radius: 5px; background: transparent; color: var(--eg-ink-2);\n  font: 600 13px/1 var(--eg-font); cursor: pointer; opacity: 0;\n  transition: opacity var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rslot-row:hover .eg-rslot-x, .eg-rslot-x:focus-visible { opacity: 1; }\n.eg-rslot-x:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-rslot-x:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n@media (hover: none) { .eg-rslot-x { opacity: 1; } }\n.eg-rpop {\n  position: absolute;\n  z-index: 20;\n  width: max-content;\n  min-width: 152px;\n  max-width: min(244px, 100%);\n  padding: 10px 16px;\n  border-radius: 10px;\n  border: 1px solid var(--eg-line-2);\n  background: var(--eg-bg);\n  box-shadow: 0 10px 28px rgba(17, 22, 31, .16), 0 2px 6px rgba(17, 22, 31, .08);\n  color: var(--eg-ink);\n  text-align: center;\n  visibility: hidden;\n  pointer-events: auto;\n}\n.eg-rpop.is-pinned {\n  padding-left: 24px;\n  padding-right: 24px;\n}\n.eg-rpop.is-ready {\n  visibility: visible;\n  animation: eg-rpop-in .14s var(--eg-ease) both;\n}\n@keyframes eg-rpop-in {\n  from { opacity: 0; transform: translateY(4px) scale(.97); }\n  to { opacity: 1; transform: none; }\n}\n.eg-rpop::after {\n  content: "";\n  position: absolute;\n  left: var(--eg-arrow-x, 20px);\n  bottom: -5px;\n  width: 8px;\n  height: 8px;\n  background: var(--eg-bg);\n  border-right: 1px solid var(--eg-line-2);\n  border-bottom: 1px solid var(--eg-line-2);\n  transform: translateX(-50%) rotate(45deg);\n}\n.eg-rpop.is-below::after {\n  bottom: auto;\n  top: -5px;\n  border-right: none;\n  border-bottom: none;\n  border-left: 1px solid var(--eg-line-2);\n  border-top: 1px solid var(--eg-line-2);\n}\n.eg-rpop-head {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n}\n.eg-rpop-title {\n  display: flex;\n  align-items: baseline;\n  justify-content: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  min-width: 0;\n}\n.eg-rpop-word {\n  font-family: var(--eg-en);\n  font-size: 14.5px;\n  font-weight: 700;\n  line-height: 1.3;\n  color: var(--eg-ink);\n  overflow-wrap: anywhere;\n}\n.eg-rpop-lemma {\n  font-family: var(--eg-en);\n  font-size: 11.5px;\n  color: var(--eg-ink-2);\n}\n.eg-rpop-close {\n  appearance: none; -webkit-appearance: none;\n  position: absolute;\n  top: 6px;\n  right: 6px;\n  width: 18px;\n  height: 18px;\n  margin: 0;\n  padding: 0;\n  border: none;\n  border-radius: 5px;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 13px/1 var(--eg-font);\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rpop-close:hover { background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-rpop-close:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-rpop-tags {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin-top: 4px;\n}\n.eg-rpop-pos,\n.eg-rpop-bank {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 6px;\n  border-radius: 999px;\n  font: 600 10.5px/1.35 var(--eg-font);\n}\n.eg-rpop-pos {\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2);\n}\n.eg-rpop-bank {\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 24%, transparent);\n  color: var(--eg-accent-ink);\n}\n.eg-rpop-zh {\n  margin-top: 5px;\n  font: 500 var(--eg-fs-xs)/1.5 var(--eg-font);\n  color: var(--eg-ink);\n  text-align: center;\n  overflow-wrap: anywhere;\n}\n.eg-practice { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--eg-line); }\n.eg-ptitle {\n  display: flex; align-items: center; justify-content: flex-start; gap: 7px;\n  font-size: var(--eg-fs-xs); font-weight: 650; letter-spacing: .03em; color: var(--eg-ink-2);\n  margin-bottom: 10px;\n}\n.eg-q {\n  margin: 0; padding: 13px 15px; border: 1px solid var(--eg-line); border-radius: 11px;\n  background: var(--eg-bg); transition: border-color var(--eg-dur) ease;\n}\n.eg-q + .eg-q { margin-top: 10px; }\n.eg-q.reveal { border-color: var(--eg-line-2); }\n.eg-q-head { display: flex; gap: 9px; align-items: flex-start; justify-content: flex-start; text-align: left; }\n.eg-q-n {\n  flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; border-radius: 6px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line); color: var(--eg-ink);\n  display: inline-flex; align-items: center; justify-content: center;\n  font: 700 11px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-q-zh { font-size: var(--eg-fs-sm); font-weight: 500; line-height: 1.6; color: var(--eg-ink); text-align: left; }\n.eg-q-toggle {\n  appearance: none; -webkit-appearance: none;\n  margin-top: 10px; display: inline-flex; align-items: center; gap: 5px;\n  min-height: 27px; padding: 4px 10px; border-radius: 7px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2);\n  cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease, border-color var(--eg-dur) ease;\n}\n.eg-q-toggle:hover { background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-q-toggle:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }\n.eg-q-toggle .caret { display: inline-block; transition: transform .22s var(--eg-ease); }\n.eg-q.reveal .eg-q-toggle .caret { transform: rotate(90deg); }\n.eg-q-en {\n  margin-top: 10px; padding: 10px 13px; border-radius: 8px;\n  border: 1px solid var(--eg-line); border-left: 2.5px solid var(--eg-accent);\n  background: var(--eg-bg-2); font-family: var(--eg-en); font-size: 14.5px; line-height: 1.6;\n  color: var(--eg-ink); text-align: left;\n}\n.eg-practice-pending {\n  display: flex; align-items: center; gap: 8px; padding: 12px 14px;\n  border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg-2);\n  color: var(--eg-ink-2); font-size: var(--eg-fs-xs);\n}\n.eg-practice-pending .eg-spin { width: 12px; height: 12px; border-width: 1.5px; }\n.eg-practice-err {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px;\n  border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg-2);\n  color: var(--eg-bad); font-size: var(--eg-fs-xs);\n}\n.eg-report-foot {\n  margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--eg-line);\n  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;\n}\n.eg-report-foot-hint { color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.4; }\n.eg-report-foot-err { display: inline-flex; align-items: center; gap: 8px; color: var(--eg-bad); font-size: var(--eg-fs-xs); line-height: 1.4; }\n.eg-report .eg-actions { justify-content: flex-start; margin-top: 18px; }\n\n';
 
 // src/client/styles/word.css
-var word_default = "/* ===== word training ===== */\n.eg-letters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }\n.eg-letters.is-bad { animation: eg-shake .32s cubic-bezier(.36, .07, .19, .97) both; }\n@keyframes eg-shake {\n  0%, 100% { transform: translateX(0); }\n  20% { transform: translateX(-5px); }\n  42% { transform: translateX(5px); }\n  64% { transform: translateX(-3px); }\n  84% { transform: translateX(2px); }\n}\n.eg-letter {\n  flex: 1 1 0; min-width: 8px; max-width: 38px; width: auto; height: 48px; padding: 0; text-align: center;\n  border: none; border-bottom: 2px solid var(--eg-line-2); border-radius: 6px 6px 0 0;\n  background: transparent; color: var(--eg-ink);\n  font: 600 22px/1 var(--eg-font); text-transform: lowercase; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease, box-shadow var(--eg-dur) ease, transform .14s var(--eg-spring);\n}\n.eg-letter:hover { border-bottom-color: var(--eg-ink-2); background: var(--eg-bg-2); }\n.eg-letter:focus { border-bottom-color: var(--eg-accent); background: var(--eg-bg-2); box-shadow: 0 3px 0 -1px color-mix(in srgb, var(--eg-accent) 26%, transparent); }\n.eg-letter.is-pop { animation: eg-letter-pop .16s var(--eg-spring); }\n@keyframes eg-letter-pop {\n  0% { transform: scale(.9); }\n  55% { transform: scale(1.1); }\n  100% { transform: scale(1); }\n}\n.eg-letter.ok { border-bottom-color: var(--eg-ok); color: var(--eg-ok); }\n.eg-letters.is-ok .eg-letter.ok {\n  animation: eg-letter-ok .34s var(--eg-spring) calc(var(--i, 0) * 34ms) both;\n}\n@keyframes eg-letter-ok {\n  0% { transform: translateY(0) scale(1); }\n  45% { transform: translateY(-5px) scale(1.08); }\n  100% { transform: translateY(0) scale(1); }\n}\n.eg-letter.bad { border-bottom-color: var(--eg-bad); color: var(--eg-bad); }\n.eg-letter.has-hint::placeholder {\n  color: color-mix(in srgb, var(--eg-accent) 55%, var(--eg-ink-2));\n  opacity: .68;\n  font-weight: 500;\n}\n.eg-letters.answered .eg-letter { cursor: default; }\n/* word training: centred column */\n.eg-word {\n  container-type: inline-size;\n  width: 100%; max-width: 640px; margin-left: auto; margin-right: auto;\n  height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; text-align: center;\n}\n.eg-word-main {\n  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;\n  min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 0 14px;\n  scrollbar-width: none; -ms-overflow-style: none;\n}\n.eg-word-main::-webkit-scrollbar { display: none; width: 0; height: 0; }\n.eg-word-stage { width: 100%; margin: auto 0; display: flex; flex-direction: column; align-items: center; animation: eg-view-in .18s var(--eg-ease) both; }\n.eg-word .eg-pos {\n  display: inline-flex; align-items: center; margin: 0 0 4px; padding: 3px 10px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 11.5px/1.2 var(--eg-font);\n}\n.eg-word .eg-zh {\n  max-width: 500px;\n  font-family: var(--eg-font); font-size: 23px; font-weight: 700; letter-spacing: -.01em; line-height: 1.42;\n  margin-top: 6px; color: var(--eg-ink); text-wrap: balance; overflow-wrap: break-word;\n}\n.eg-word .eg-zh.is-long { font-size: 20px; }\n.eg-word .eg-zh.is-xlong { font-size: 18px; line-height: 1.48; }\n.eg-word .eg-letters { justify-content: center; margin-top: 18px; width: 100%; }\n.eg-word .eg-foot { justify-content: center; width: 100%; margin-top: 24px; }\n.eg-word .eg-foot .eg-kbd { margin-left: 0; }\n.eg-word .eg-fb {\n  width: 100%; text-align: center; margin-top: 14px; padding: 0; border: none; border-radius: 0; background: transparent;\n}\n.eg-word .eg-fb-top { justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }\n.eg-word .eg-fb-actions { justify-content: center; }\n.eg-word .eg-fb > .eg-fb-actions:first-child { margin-top: 0; gap: 8px; flex-wrap: wrap; justify-content: center; }\n.eg-word .eg-fb-actions .eg-btn { padding: 0 10px; }\n.eg-word-miss-wrap {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .13s var(--eg-ease) .08s, opacity .08s ease;\n}\n.eg-word-miss-wrap.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease) .1s, opacity .14s ease .16s;\n}\n.eg-word-miss { padding-top: 12px; font-size: var(--eg-fs-xs); font-weight: 550; color: var(--eg-bad); }\n.eg-word-miss.is-reveal { padding-top: 2px; margin-bottom: 4px; }\n.eg-word-reveal {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .14s var(--eg-ease) .095s, opacity .09s ease;\n}\n.eg-word-reveal .eg-collapse-inner {\n  transform: translateY(-4px);\n  transition: transform .09s ease;\n}\n.eg-word-reveal.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease), opacity .14s ease .12s;\n}\n.eg-word-reveal.open .eg-collapse-inner {\n  transform: none;\n  transition: transform .15s var(--eg-ease) .12s;\n}\n.eg-word-foot { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--eg-line); }\n.eg-word-foot .eg-btn { padding: 0 12px; }\n.eg-word .eg-fb-ref {\n  margin-top: 8px; padding: 0; background: transparent; font-family: var(--eg-en); font-size: 24px; font-weight: 600; text-align: center;\n}\n.eg-phonetics-wrap {\n  display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px;\n}\n.eg-fb-ref + .eg-phonetics-wrap {\n  margin-top: 4px;\n}\n.eg-phonetics {\n  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;\n}\n.eg-phonetic {\n  display: inline-flex; align-items: center; gap: 5px; color: var(--eg-ink-2);\n}\n.eg-phonetic-tag {\n  display: inline-flex; align-items: center; justify-content: center; padding: 1px 5px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-phonetic-tag.is-respell {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg-2));\n  border-color: color-mix(in srgb, var(--eg-accent) 24%, var(--eg-line));\n  color: var(--eg-ink);\n}\n.eg-phonetic-ipa {\n  font-family: var(--eg-ipa); font-size: 13.5px; line-height: 1.4; letter-spacing: .01em;\n  color: var(--eg-ink-2); user-select: text;\n}\n.eg-respell-word {\n  font-family: var(--eg-font); font-size: 13.5px; line-height: 1.4; letter-spacing: .015em;\n  color: var(--eg-ink-2); user-select: text;\n}\n.eg-respell-syl.is-stress {\n  color: var(--eg-ink); font-weight: 700;\n}\n.eg-respell-sep {\n  opacity: .45; margin: 0 .5px;\n}\n.eg-phonetic-tools {\n  display: inline-flex; align-items: center; gap: 4px;\n}\n.eg-phonetic-toggle,\n.eg-phonetic-help {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 20px; padding: 0 7px; border-radius: 999px;\n  background: transparent; border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 500 11px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-phonetic-help {\n  width: 20px; padding: 0; font-weight: 650;\n}\n.eg-phonetic-toggle:hover,\n.eg-phonetic-help:hover,\n.eg-phonetic-help.active {\n  background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink);\n}\n.eg-phonetic-toggle:focus-visible,\n.eg-phonetic-help:focus-visible {\n  outline: 2px solid var(--eg-accent); outline-offset: 1px;\n}\n.eg-respell-guide {\n  width: 100%; max-width: 440px; margin: 6px auto 0; padding: 10px 14px;\n  border-radius: 10px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  text-align: left; animation: eg-view-in .16s var(--eg-ease) both;\n}\n.eg-respell-guide-head {\n  position: relative; display: flex; align-items: center; justify-content: center;\n  padding: 0 24px 7px; margin-bottom: 8px; border-bottom: 1px solid var(--eg-line);\n  font-size: 11.5px; color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-head strong { color: var(--eg-ink); font-weight: 700; }\n.eg-respell-guide-head code {\n  padding: 0 4px; border-radius: 4px; background: var(--eg-bg); border: 1px solid var(--eg-line);\n  font: 600 11px/1.3 var(--eg-font); color: var(--eg-ink);\n}\n.eg-respell-guide-close {\n  appearance: none; -webkit-appearance: none; position: absolute; right: 0; top: -1px;\n  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;\n  color: var(--eg-ink-2); font-size: 14px; line-height: 1; cursor: pointer;\n  display: inline-flex; align-items: center; justify-content: center;\n}\n.eg-respell-guide-close:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-respell-search-wrap {\n  position: relative; margin-bottom: 8px;\n}\n.eg-respell-search {\n  width: 100%; height: 28px; padding: 0 26px 0 9px;\n  border: 1px solid var(--eg-line); border-radius: 7px;\n  background: var(--eg-bg); color: var(--eg-ink);\n  font: 400 11.5px/1 var(--eg-font); outline: none;\n  transition: border-color var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-respell-search::placeholder { color: var(--eg-ink-2); opacity: .75; }\n.eg-respell-search:focus {\n  border-color: var(--eg-accent);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--eg-accent) 16%, transparent);\n}\n.eg-respell-search-clear {\n  appearance: none; -webkit-appearance: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);\n  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;\n  color: var(--eg-ink-2); font-size: 13px; line-height: 1; cursor: pointer;\n  display: inline-flex; align-items: center; justify-content: center;\n}\n.eg-respell-search-clear:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-respell-guide-body {\n  max-height: 208px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;\n}\n.eg-respell-guide-group + .eg-respell-guide-group {\n  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--eg-line);\n}\n.eg-respell-guide-group-title {\n  margin-bottom: 6px; font: 600 11px/1.2 var(--eg-font); color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-empty {\n  padding: 12px 0; font-size: 11.5px; color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-grid {\n  width: fit-content; max-width: 100%; margin: 0 auto;\n  display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 5px 22px;\n}\n@container (max-width: 310px) {\n  .eg-respell-guide-grid { grid-template-columns: minmax(0, auto); }\n}\n.eg-respell-guide-item {\n  display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 1.45;\n}\n.eg-respell-guide-code {\n  flex: 0 0 auto; min-width: 44px; font-weight: 700; color: var(--eg-ink); font-family: var(--eg-font);\n}\n.eg-respell-guide-note {\n  min-width: 0; color: var(--eg-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.eg-word .eg-eg {\n  width: 100%; max-width: 480px; margin: 12px auto 0; padding: 10px 15px;\n  border: none; border-radius: 10px; background: var(--eg-bg-2); text-align: center;\n  transition: background var(--eg-dur) ease;\n}\n.eg-word .eg-eg.done { animation: eg-view-in .22s var(--eg-ease) both; }\n.eg-word .eg-word-reveal .eg-fb-ref,\n.eg-word .eg-word-reveal .eg-eg.done {\n  animation: none;\n}\n.eg-word .eg-eg-en { font: 15px/1.65 var(--eg-en); color: var(--eg-ink); overflow-wrap: anywhere; }\n.eg-word .eg-eg-zh { margin-top: 5px; font: var(--eg-fs-xs)/1.6 var(--eg-font); color: var(--eg-ink-2); }\n.eg-eg-hit {\n  padding: 1px 4px; border-radius: 4px;\n  background: color-mix(in srgb, var(--eg-accent) 13%, transparent);\n  color: var(--eg-ink); font-weight: 700;\n}\n/* ===== word bank bar ===== */\n.eg-bankbar { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 0 10px; margin: 0; border-bottom: 1px solid var(--eg-line); }\n.eg-srs-bar {\n  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px;\n  padding: 2px 2px 10px; margin: 0 0 6px; border-bottom: 1px solid var(--eg-line);\n}\n.eg-srs-hint {\n  font: 400 11px/1.4 var(--eg-font); color: var(--eg-ink-2); text-align: center;\n}\n.eg-srs-meta {\n  font: 500 11px/1.3 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n  opacity: .82; text-align: center;\n}\n.eg-srs-modes {\n  position: relative; display: inline-flex; align-items: center; gap: 3px; padding: 2px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-srs-indicator {\n  position: absolute; top: 2px; bottom: 2px; left: 0; z-index: 0;\n  border-radius: 999px; background: var(--eg-bg);\n  box-shadow: 0 1px 2px rgba(17, 22, 31, .08); pointer-events: none;\n  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;\n  will-change: transform, width;\n}\n.eg-srs-mode {\n  position: relative; z-index: 1;\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px;\n  border: none; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer; white-space: nowrap;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-srs-mode:hover:not(.active):not(:disabled) { color: var(--eg-ink); }\n.eg-srs-mode.active { color: var(--eg-ink); }\n.eg-srs-modes:not(.has-slider) .eg-srs-mode.active { background: var(--eg-bg); box-shadow: 0 1px 2px rgba(17, 22, 31, .08); }\n.eg-srs-mode:disabled { opacity: .6; cursor: not-allowed; }\n.eg-srs-mode:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-srs-due {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-warn) 18%, transparent);\n  color: var(--eg-warn); font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-word-meta {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 2px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-pos-text { color: var(--eg-ink-2); }\n.eg-meta-sep { opacity: .45; }\n.eg-srs-tag {\n  display: inline-flex; align-items: center; gap: 6px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-srs-tag.is-review {\n  color: var(--eg-warn); font-weight: 600;\n}\n.eg-srs-dots { display: inline-flex; align-items: center; gap: 2.5px; }\n.eg-srs-dot {\n  width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--eg-line-2); display: inline-block;\n}\n.eg-srs-dot.on { background: currentColor; }\n.eg-srs-hard {\n  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-bad) 10%, transparent);\n  border: 1px solid color-mix(in srgb, var(--eg-bad) 26%, transparent);\n  color: var(--eg-bad); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-srs-next {\n  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-ok) 12%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-ok) 26%, transparent);\n  color: var(--eg-ok); font: 600 11.5px/1.3 var(--eg-font);\n}\n.eg-fsrs-rate {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px;\n  margin-top: 9px; padding: 4px 8px; border-radius: 999px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-fsrs-rate-lbl {\n  font: 600 11px/1 var(--eg-font); color: var(--eg-ink-2); padding-left: 2px;\n}\n.eg-fsrs-rate-btns {\n  display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px;\n}\n.eg-fsrs-btn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;\n  border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease, transform .12s ease;\n}\n.eg-fsrs-btn:hover:not(.active):not(:disabled) {\n  background: var(--eg-bg); border-color: var(--eg-line); color: var(--eg-ink);\n}\n.eg-fsrs-btn:active:not(:disabled) { transform: scale(.96); }\n.eg-fsrs-btn.active {\n  background: var(--eg-bg); border-color: color-mix(in srgb, var(--eg-accent) 42%, var(--eg-line));\n  color: var(--eg-ink); box-shadow: 0 1px 2px rgba(17, 22, 31, .08);\n}\n.eg-fsrs-btn:disabled { opacity: .6; cursor: not-allowed; }\n.eg-fsrs-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-fsrs-key {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 14px; height: 14px; padding: 0 3px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font: 600 10px/1 var(--eg-font); color: var(--eg-ink-2);\n}\n.eg-fsrs-btn.active .eg-fsrs-key {\n  background: color-mix(in srgb, var(--eg-accent) 12%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 30%, transparent);\n  color: var(--eg-accent);\n}\n.eg-fsrs-iv {\n  font: 500 11px/1 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n}\n.eg-fsrs-btn.active .eg-fsrs-iv { color: var(--eg-ok); font-weight: 600; }\n.eg-srs-done {\n  margin: auto; padding: 22px 20px; max-width: 380px; width: 100%;\n  border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg-2);\n  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n.eg-srs-done-title { font: 700 15px/1.35 var(--eg-font); color: var(--eg-ink); }\n.eg-srs-done-sub { font: 500 var(--eg-fs-xs)/1.5 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-banklabel { flex: 0 0 auto; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n@container (max-width: 315px) {\n  .eg-banklabel { display: none; }\n}\n.eg-select {\n  flex: 1 1 auto; min-width: 0; max-width: 280px; height: 34px; padding: 0 26px 0 12px; border: 1px solid var(--eg-line);\n  border-radius: 999px; background: var(--eg-bg-2); color: var(--eg-ink); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font); outline: none; appearance: none;\n  background-image: linear-gradient(45deg, transparent 50%, var(--eg-ink-2) 50%), linear-gradient(135deg, var(--eg-ink-2) 50%, transparent 50%);\n  background-position: calc(100% - 13px) 13px, calc(100% - 9px) 13px; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;\n  transition: border-color var(--eg-dur) ease, background-color var(--eg-dur) ease;\n}\n.eg-select:hover { border-color: var(--eg-line-2); }\n.eg-select:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-bankbtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;\n  min-height: 34px; padding: 0 12px; border: 1px solid var(--eg-line); border-radius: 999px;\n  background: var(--eg-bg); color: var(--eg-ink-2); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .14s ease;\n}\n.eg-bankbtn:hover { border-color: var(--eg-line-2); color: var(--eg-ink); background: var(--eg-bg-2); }\n.eg-bankbtn:active { transform: scale(.95); }\n.eg-bankbtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-notice { margin: 0 0 12px; padding: 8px 11px; border-radius: 9px; background: color-mix(in srgb, var(--eg-ok) 9%, transparent); border: 1px solid color-mix(in srgb, var(--eg-ok) 28%, transparent); color: var(--eg-ink); font-size: var(--eg-fs-xs); line-height: 1.5; animation: eg-view-in .2s var(--eg-ease) both; }\n\n/* ===== word bank import ===== */\n.eg-import { width: 100%; max-width: 520px; margin: 0 auto; text-align: left; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-import-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }\n.eg-import-title { font-size: var(--eg-fs-md); font-weight: 700; color: var(--eg-ink); line-height: 1.3; }\n.eg-import-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }\n.eg-import-back, .eg-filebtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px;\n  border: 1px solid var(--eg-line); border-radius: 8px; background: var(--eg-bg);\n  color: var(--eg-ink-2); cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font); white-space: nowrap;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-import-back:hover, .eg-filebtn:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-import-back:focus-visible, .eg-filebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-import-sub { margin-top: 4px; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-field { margin-top: 10px; }\n.eg-field label { display: block; margin-bottom: 6px; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n.eg-text {\n  width: 100%; height: 34px; padding: 0 11px; border: 1px solid var(--eg-line); border-radius: 8px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-sm)/1 var(--eg-font); outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-text:hover { border-color: var(--eg-line-2); }\n.eg-text:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-textarea-wrap { position: relative; margin-top: 10px; }\n.eg-textarea {\n  width: 100%; min-height: 86px; resize: vertical; padding: 9px 11px; border: 1px solid var(--eg-line); border-radius: 10px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-xs)/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-textarea-wrap.over .eg-textarea, .eg-textarea-wrap:hover .eg-textarea { border-color: var(--eg-accent); background: color-mix(in srgb, var(--eg-accent) 5%, var(--eg-bg-2)); }\n.eg-textarea:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-preview { margin-top: 12px; border: 1px solid var(--eg-line); border-radius: 10px; overflow: hidden; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-preview-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--eg-bg-2); font-size: var(--eg-fs-xs); color: var(--eg-ink-2); }\n.eg-preview-top strong { color: var(--eg-ink); }\n.eg-preview-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--eg-line); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-preview-row .w { flex: 0 0 38%; font-weight: 650; overflow-wrap: anywhere; }\n.eg-preview-row .ph { font-family: var(--eg-ipa); color: var(--eg-ink-2); font-size: 11.5px; margin-left: 6px; font-weight: 400; }\n.eg-preview-row .m { flex: 1 1 auto; color: var(--eg-ink-2); overflow-wrap: anywhere; }\n.eg-preview-row .ex { flex: 1 0 100%; color: var(--eg-ink-2); font-family: var(--eg-en); font-style: italic; overflow-wrap: anywhere; }\n.eg-preview-errors { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--eg-bad) 7%, transparent); border: 1px solid color-mix(in srgb, var(--eg-bad) 24%, transparent); }\n.eg-preview-errors .er { font-size: var(--eg-fs-xs); line-height: 1.55; color: var(--eg-bad); }\n.eg-import-foot { display: flex; gap: 8px; margin-top: 10px; }\n\n";
+var word_default = "/* ===== word training ===== */\n.eg-letters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }\n.eg-letters.is-bad { animation: eg-shake .32s cubic-bezier(.36, .07, .19, .97) both; }\n@keyframes eg-shake {\n  0%, 100% { transform: translateX(0); }\n  20% { transform: translateX(-5px); }\n  42% { transform: translateX(5px); }\n  64% { transform: translateX(-3px); }\n  84% { transform: translateX(2px); }\n}\n.eg-letter {\n  flex: 1 1 0; min-width: 8px; max-width: 38px; width: auto; height: 48px; padding: 0; text-align: center;\n  border: none; border-bottom: 2px solid var(--eg-line-2); border-radius: 6px 6px 0 0;\n  background: transparent; color: var(--eg-ink);\n  font: 600 22px/1 var(--eg-font); text-transform: lowercase; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease, box-shadow var(--eg-dur) ease, transform .14s var(--eg-spring);\n}\n.eg-letter:hover { border-bottom-color: var(--eg-ink-2); background: var(--eg-bg-2); }\n.eg-letter:focus { border-bottom-color: var(--eg-accent); background: var(--eg-bg-2); box-shadow: 0 3px 0 -1px color-mix(in srgb, var(--eg-accent) 26%, transparent); }\n.eg-letter.is-pop { animation: eg-letter-pop .16s var(--eg-spring); }\n@keyframes eg-letter-pop {\n  0% { transform: scale(.9); }\n  55% { transform: scale(1.1); }\n  100% { transform: scale(1); }\n}\n.eg-letter.ok { border-bottom-color: var(--eg-ok); color: var(--eg-ok); }\n.eg-letters.is-ok .eg-letter.ok {\n  animation: eg-letter-ok .34s var(--eg-spring) calc(var(--i, 0) * 34ms) both;\n}\n@keyframes eg-letter-ok {\n  0% { transform: translateY(0) scale(1); }\n  45% { transform: translateY(-5px) scale(1.08); }\n  100% { transform: translateY(0) scale(1); }\n}\n.eg-letter.bad {\n  border-bottom-color: var(--eg-bad);\n  color: var(--eg-bad);\n  background: color-mix(in srgb, var(--eg-bad) 7%, transparent);\n}\n.eg-letter.miss {\n  border-bottom-color: color-mix(in srgb, var(--eg-bad) 55%, var(--eg-line-2));\n  color: color-mix(in srgb, var(--eg-bad) 78%, var(--eg-ink-2));\n  background: color-mix(in srgb, var(--eg-bad) 4%, transparent);\n}\n.eg-letter.has-hint::placeholder {\n  color: color-mix(in srgb, var(--eg-accent) 55%, var(--eg-ink-2));\n  opacity: .68;\n  font-weight: 500;\n}\n.eg-letters.answered .eg-letter { cursor: default; }\n/* word training: centred column */\n.eg-word {\n  container-type: inline-size;\n  width: 100%; max-width: 640px; margin-left: auto; margin-right: auto;\n  height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; text-align: center;\n}\n.eg-word-main {\n  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;\n  min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 0 14px;\n  scrollbar-width: none; -ms-overflow-style: none;\n}\n.eg-word-main::-webkit-scrollbar { display: none; width: 0; height: 0; }\n.eg-word-stage { width: 100%; margin: auto 0; display: flex; flex-direction: column; align-items: center; animation: eg-view-in .18s var(--eg-ease) both; }\n.eg-word .eg-pos {\n  display: inline-flex; align-items: center; margin: 0 0 4px; padding: 3px 10px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 11.5px/1.2 var(--eg-font);\n}\n.eg-word .eg-zh {\n  max-width: 500px;\n  font-family: var(--eg-font); font-size: 23px; font-weight: 700; letter-spacing: -.01em; line-height: 1.42;\n  margin-top: 6px; color: var(--eg-ink); text-wrap: balance; overflow-wrap: break-word;\n}\n.eg-word .eg-zh.is-long { font-size: 20px; }\n.eg-word .eg-zh.is-xlong { font-size: 18px; line-height: 1.48; }\n.eg-word .eg-letters { justify-content: center; margin-top: 18px; width: 100%; }\n.eg-word .eg-foot { justify-content: center; width: 100%; margin-top: 24px; }\n.eg-word .eg-foot .eg-kbd { margin-left: 0; }\n.eg-word .eg-fb {\n  width: 100%; text-align: center; margin-top: 14px; padding: 0; border: none; border-radius: 0; background: transparent;\n}\n.eg-word .eg-fb-top { justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }\n.eg-word .eg-fb-actions { justify-content: center; }\n.eg-word .eg-fb > .eg-fb-actions:first-child { margin-top: 0; gap: 8px; flex-wrap: wrap; justify-content: center; }\n.eg-word .eg-fb-actions .eg-btn { padding: 0 10px; }\n.eg-word-miss-wrap {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .13s var(--eg-ease) .08s, opacity .08s ease;\n}\n.eg-word-miss-wrap.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease) .1s, opacity .14s ease .16s;\n}\n.eg-word-miss { padding-top: 12px; font-size: var(--eg-fs-xs); font-weight: 550; color: var(--eg-bad); }\n.eg-word-miss.is-reveal { padding-top: 2px; margin-bottom: 4px; }\n.eg-word-reveal {\n  width: 100%;\n  pointer-events: none;\n  transition: grid-template-rows .14s var(--eg-ease) .095s, opacity .09s ease;\n}\n.eg-word-reveal .eg-collapse-inner {\n  transform: translateY(-4px);\n  transition: transform .09s ease;\n}\n.eg-word-reveal.open {\n  pointer-events: auto;\n  transition: grid-template-rows .14s var(--eg-ease), opacity .14s ease .12s;\n}\n.eg-word-reveal.open .eg-collapse-inner {\n  transform: none;\n  transition: transform .15s var(--eg-ease) .12s;\n}\n.eg-word-foot { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--eg-line); }\n.eg-word-foot .eg-btn { padding: 0 12px; }\n.eg-word-foot .eg-kbd { margin-left: 2px; }\n.eg-word-pre-eg { width: 100%; }\n@container (max-width: 340px) {\n  .eg-word-foot .eg-kbd { display: none; }\n}\n.eg-word .eg-fb-ref {\n  margin-top: 8px; padding: 0; background: transparent; font-family: var(--eg-en); font-size: 24px; font-weight: 600; text-align: center;\n}\n.eg-phonetics-wrap {\n  display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px;\n}\n.eg-fb-ref + .eg-phonetics-wrap {\n  margin-top: 4px;\n}\n.eg-phonetics {\n  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;\n}\n.eg-phonetic {\n  display: inline-flex; align-items: center; gap: 5px; color: var(--eg-ink-2);\n}\n.eg-phonetic-tag {\n  display: inline-flex; align-items: center; justify-content: center; padding: 1px 5px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-phonetic-tag.is-respell {\n  background: color-mix(in srgb, var(--eg-accent) 9%, var(--eg-bg-2));\n  border-color: color-mix(in srgb, var(--eg-accent) 24%, var(--eg-line));\n  color: var(--eg-ink);\n}\n.eg-phonetic-ipa {\n  font-family: var(--eg-ipa); font-size: 13.5px; line-height: 1.4; letter-spacing: .01em;\n  color: var(--eg-ink-2); user-select: text;\n}\n.eg-respell-word {\n  font-family: var(--eg-font); font-size: 13.5px; line-height: 1.4; letter-spacing: .015em;\n  color: var(--eg-ink-2); user-select: text;\n}\n.eg-respell-syl.is-stress {\n  color: var(--eg-ink); font-weight: 700;\n}\n.eg-respell-sep {\n  opacity: .45; margin: 0 .5px;\n}\n.eg-phonetic-tools {\n  display: inline-flex; align-items: center; gap: 4px;\n}\n.eg-phonetic-toggle,\n.eg-phonetic-help {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 20px; padding: 0 7px; border-radius: 999px;\n  background: transparent; border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2); font: 500 11px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-phonetic-help {\n  width: 20px; padding: 0; font-weight: 650;\n}\n.eg-phonetic-toggle:hover,\n.eg-phonetic-help:hover,\n.eg-phonetic-help.active {\n  background: var(--eg-bg-2); border-color: var(--eg-line-2); color: var(--eg-ink);\n}\n.eg-phonetic-toggle:focus-visible,\n.eg-phonetic-help:focus-visible {\n  outline: 2px solid var(--eg-accent); outline-offset: 1px;\n}\n.eg-respell-collapse {\n  width: 100%;\n}\n.eg-respell-guide {\n  width: 100%; max-width: 440px; margin: 6px auto 0; padding: 10px 14px;\n  border-radius: 10px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  text-align: left;\n}\n.eg-respell-guide-head {\n  position: relative; display: flex; align-items: center; justify-content: center;\n  padding: 0 24px 7px; margin-bottom: 8px; border-bottom: 1px solid var(--eg-line);\n  font-size: 11.5px; color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-head strong { color: var(--eg-ink); font-weight: 700; }\n.eg-respell-guide-head code {\n  padding: 0 4px; border-radius: 4px; background: var(--eg-bg); border: 1px solid var(--eg-line);\n  font: 600 11px/1.3 var(--eg-font); color: var(--eg-ink);\n}\n.eg-respell-guide-close {\n  appearance: none; -webkit-appearance: none; position: absolute; right: 0; top: -1px;\n  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;\n  color: var(--eg-ink-2); font-size: 14px; line-height: 1; cursor: pointer;\n  display: inline-flex; align-items: center; justify-content: center;\n}\n.eg-respell-guide-close:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-respell-search-wrap {\n  position: relative; margin-bottom: 8px;\n}\n.eg-respell-search {\n  width: 100%; height: 28px; padding: 0 26px 0 9px;\n  border: 1px solid var(--eg-line); border-radius: 7px;\n  background: var(--eg-bg); color: var(--eg-ink);\n  font: 400 11.5px/1 var(--eg-font); outline: none;\n  transition: border-color var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-respell-search::placeholder { color: var(--eg-ink-2); opacity: .75; }\n.eg-respell-search:focus {\n  border-color: var(--eg-accent);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--eg-accent) 16%, transparent);\n}\n.eg-respell-search-clear {\n  appearance: none; -webkit-appearance: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);\n  width: 20px; height: 20px; border: none; border-radius: 5px; background: transparent;\n  color: var(--eg-ink-2); font-size: 13px; line-height: 1; cursor: pointer;\n  display: inline-flex; align-items: center; justify-content: center;\n}\n.eg-respell-search-clear:hover { background: var(--eg-bg-3); color: var(--eg-ink); }\n.eg-respell-guide-body {\n  max-height: 208px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;\n}\n.eg-respell-guide-group + .eg-respell-guide-group {\n  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--eg-line);\n}\n.eg-respell-guide-group-title {\n  margin-bottom: 6px; font: 600 11px/1.2 var(--eg-font); color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-empty {\n  padding: 12px 0; font-size: 11.5px; color: var(--eg-ink-2); text-align: center;\n}\n.eg-respell-guide-grid {\n  width: fit-content; max-width: 100%; margin: 0 auto;\n  display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 5px 22px;\n}\n@container (max-width: 310px) {\n  .eg-respell-guide-grid { grid-template-columns: minmax(0, auto); }\n}\n.eg-respell-guide-item {\n  display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 1.45;\n}\n.eg-respell-guide-code {\n  flex: 0 0 auto; min-width: 44px; font-weight: 700; color: var(--eg-ink); font-family: var(--eg-font);\n}\n.eg-respell-guide-note {\n  min-width: 0; color: var(--eg-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.eg-word .eg-eg {\n  width: 100%; max-width: 480px; margin: 12px auto 0; padding: 10px 15px;\n  border: none; border-radius: 10px; background: var(--eg-bg-2); text-align: center;\n  transition: background var(--eg-dur) ease;\n}\n.eg-word .eg-eg.done { animation: eg-view-in .22s var(--eg-ease) both; }\n.eg-word .eg-word-reveal .eg-fb-ref,\n.eg-word .eg-word-reveal .eg-eg.done {\n  animation: none;\n}\n.eg-word .eg-eg-en { font: 15px/1.65 var(--eg-en); color: var(--eg-ink); overflow-wrap: anywhere; }\n.eg-word .eg-eg-zh { margin-top: 5px; font: var(--eg-fs-xs)/1.6 var(--eg-font); color: var(--eg-ink-2); }\n.eg-eg-hit {\n  padding: 1px 4px; border-radius: 4px;\n  background: color-mix(in srgb, var(--eg-accent) 13%, transparent);\n  color: var(--eg-ink); font-weight: 700;\n}\n/* ===== word bank bar ===== */\n.eg-bankbar { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 0 10px; margin: 0; border-bottom: 1px solid var(--eg-line); }\n.eg-srs-bar {\n  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px;\n  padding: 2px 2px 10px; margin: 0 0 6px; border-bottom: 1px solid var(--eg-line);\n}\n.eg-srs-hint {\n  min-height: 16px;\n  font: 400 11px/1.4 var(--eg-font); color: var(--eg-ink-2); text-align: center;\n}\n.eg-srs-meta {\n  font: 500 11px/1.3 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n  opacity: .82; text-align: center;\n}\n.eg-srs-modes {\n  position: relative; display: inline-flex; align-items: center; gap: 3px; padding: 2px;\n  border-radius: 999px; background: var(--eg-seg-bg); border: 1px solid var(--eg-line);\n}\n.eg-srs-indicator {\n  position: absolute; top: 2px; bottom: 2px; left: 0; z-index: 0;\n  border-radius: 999px; background: var(--eg-bg);\n  border: 1px solid var(--eg-seg-thumb-border);\n  box-shadow: var(--eg-seg-thumb-shadow); pointer-events: none;\n  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;\n  will-change: transform, width;\n}\n.eg-srs-mode {\n  position: relative; z-index: 1;\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px;\n  border: none; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 500 11.5px/1 var(--eg-font); cursor: pointer; white-space: nowrap;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-srs-mode:hover:not(.active):not(:disabled) { color: var(--eg-ink); }\n.eg-srs-mode.active { color: var(--eg-ink); font-weight: 650; }\n.eg-srs-modes:not(.has-slider) .eg-srs-mode.active {\n  background: var(--eg-bg);\n  border: 1px solid var(--eg-seg-thumb-border);\n  box-shadow: var(--eg-seg-thumb-shadow);\n}\n.eg-srs-mode:disabled { opacity: .6; cursor: not-allowed; }\n.eg-srs-mode:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-srs-due {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-warn) 18%, transparent);\n  color: var(--eg-warn); font: 700 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n}\n.eg-word-meta {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 2px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-pos-text { color: var(--eg-ink-2); }\n.eg-meta-sep { opacity: .45; }\n.eg-srs-tag {\n  display: inline-flex; align-items: center; gap: 6px;\n  color: var(--eg-ink-2); font: 500 12px/1.3 var(--eg-font);\n}\n.eg-srs-tag.is-review {\n  color: var(--eg-warn); font-weight: 600;\n}\n.eg-srs-dots { display: inline-flex; align-items: center; gap: 2.5px; }\n.eg-srs-dot {\n  width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--eg-line-2); display: inline-block;\n}\n.eg-srs-dot.on { background: currentColor; }\n.eg-srs-hard {\n  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-bad) 10%, transparent);\n  border: 1px solid color-mix(in srgb, var(--eg-bad) 26%, transparent);\n  color: var(--eg-bad); font: 600 10.5px/1.25 var(--eg-font);\n}\n.eg-srs-next {\n  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-ok) 12%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-ok) 26%, transparent);\n  color: var(--eg-ok); font: 600 11.5px/1.3 var(--eg-font);\n}\n.eg-srs-next.is-pulse {\n  animation: eg-srs-pulse .34s var(--eg-spring) both;\n}\n@keyframes eg-srs-pulse {\n  0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--eg-ok) 32%, transparent); }\n  50% { transform: scale(1.09); box-shadow: 0 0 0 4px color-mix(in srgb, var(--eg-ok) 14%, transparent); }\n  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }\n}\n.eg-fsrs-rate {\n  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px;\n  margin-top: 9px; padding: 4px 8px; border-radius: 999px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-fsrs-rate-lbl {\n  font: 600 11px/1 var(--eg-font); color: var(--eg-ink-2); padding-left: 2px;\n}\n.eg-fsrs-rate-btns {\n  display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px;\n}\n.eg-fsrs-btn {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;\n  border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease, transform .12s ease;\n}\n.eg-fsrs-btn:hover:not(.active):not(:disabled) {\n  background: var(--eg-bg); border-color: var(--eg-line); color: var(--eg-ink);\n}\n.eg-fsrs-btn:active:not(:disabled) { transform: scale(.96); }\n.eg-fsrs-btn.active {\n  background: var(--eg-bg); border-color: color-mix(in srgb, var(--eg-accent) 42%, var(--eg-line));\n  color: var(--eg-ink); box-shadow: 0 1px 2px rgba(17, 22, 31, .08);\n}\n.eg-fsrs-btn:disabled { opacity: .6; cursor: not-allowed; }\n.eg-fsrs-btn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-fsrs-key {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 14px; height: 14px; padding: 0 3px; border-radius: 4px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font: 600 10px/1 var(--eg-font); color: var(--eg-ink-2);\n}\n.eg-fsrs-btn.active .eg-fsrs-key {\n  background: color-mix(in srgb, var(--eg-accent) 12%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 30%, transparent);\n  color: var(--eg-accent);\n}\n.eg-fsrs-iv {\n  font: 500 11px/1 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n}\n.eg-fsrs-btn.active .eg-fsrs-iv { color: var(--eg-ok); font-weight: 600; }\n.eg-srs-done {\n  margin: auto; padding: 22px 20px; max-width: 380px; width: 100%;\n  border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg-2);\n  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n.eg-srs-done-title { font: 700 15px/1.35 var(--eg-font); color: var(--eg-ink); }\n.eg-srs-done-sub { font: 500 var(--eg-fs-xs)/1.5 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-banklabel { flex: 0 0 auto; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n@container (max-width: 315px) {\n  .eg-banklabel { display: none; }\n}\n.eg-select {\n  flex: 1 1 auto; min-width: 0; max-width: 280px; height: 34px; padding: 0 26px 0 12px; border: 1px solid var(--eg-line);\n  border-radius: 999px; background: var(--eg-bg-2); color: var(--eg-ink); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font); outline: none; appearance: none;\n  background-image: linear-gradient(45deg, transparent 50%, var(--eg-ink-2) 50%), linear-gradient(135deg, var(--eg-ink-2) 50%, transparent 50%);\n  background-position: calc(100% - 13px) 13px, calc(100% - 9px) 13px; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;\n  transition: border-color var(--eg-dur) ease, background-color var(--eg-dur) ease;\n}\n.eg-select:hover { border-color: var(--eg-line-2); }\n.eg-select:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-bankbtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;\n  min-height: 34px; padding: 0 12px; border: 1px solid var(--eg-line); border-radius: 999px;\n  background: var(--eg-bg); color: var(--eg-ink-2); cursor: pointer;\n  font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .14s ease;\n}\n.eg-bankbtn:hover { border-color: var(--eg-line-2); color: var(--eg-ink); background: var(--eg-bg-2); }\n.eg-bankbtn:active { transform: scale(.95); }\n.eg-bankbtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-notice { margin: 0 0 12px; padding: 8px 11px; border-radius: 9px; background: color-mix(in srgb, var(--eg-ok) 9%, transparent); border: 1px solid color-mix(in srgb, var(--eg-ok) 28%, transparent); color: var(--eg-ink); font-size: var(--eg-fs-xs); line-height: 1.5; animation: eg-view-in .2s var(--eg-ease) both; }\n\n/* ===== word bank import ===== */\n.eg-import { width: 100%; max-width: 520px; margin: 0 auto; text-align: left; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-import-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }\n.eg-import-title { font-size: var(--eg-fs-md); font-weight: 700; color: var(--eg-ink); line-height: 1.3; }\n.eg-import-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }\n.eg-import-back, .eg-filebtn { appearance: none; -webkit-appearance: none;\n  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px;\n  border: 1px solid var(--eg-line); border-radius: 8px; background: var(--eg-bg);\n  color: var(--eg-ink-2); cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font); white-space: nowrap;\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-import-back:hover, .eg-filebtn:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-import-back:focus-visible, .eg-filebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-import-sub { margin-top: 4px; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-field { margin-top: 10px; }\n.eg-field label { display: block; margin-bottom: 6px; font-size: var(--eg-fs-xs); font-weight: 600; color: var(--eg-ink-2); }\n.eg-text {\n  width: 100%; height: 34px; padding: 0 11px; border: 1px solid var(--eg-line); border-radius: 8px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-sm)/1 var(--eg-font); outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-text:hover { border-color: var(--eg-line-2); }\n.eg-text:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-textarea-wrap { position: relative; margin-top: 10px; }\n.eg-textarea {\n  width: 100%; min-height: 86px; resize: vertical; padding: 9px 11px; border: 1px solid var(--eg-line); border-radius: 10px;\n  background: var(--eg-bg-2); color: var(--eg-ink); font: var(--eg-fs-xs)/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n.eg-textarea-wrap.over .eg-textarea, .eg-textarea-wrap:hover .eg-textarea { border-color: var(--eg-accent); background: color-mix(in srgb, var(--eg-accent) 5%, var(--eg-bg-2)); }\n.eg-textarea:focus { border-color: var(--eg-accent); background: var(--eg-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 16%, transparent); }\n.eg-preview { margin-top: 12px; border: 1px solid var(--eg-line); border-radius: 10px; overflow: hidden; animation: eg-view-in .2s var(--eg-ease) both; }\n.eg-preview-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--eg-bg-2); font-size: var(--eg-fs-xs); color: var(--eg-ink-2); }\n.eg-preview-top strong { color: var(--eg-ink); }\n.eg-preview-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--eg-line); font-size: var(--eg-fs-xs); line-height: 1.5; }\n.eg-preview-row .w { flex: 0 0 38%; font-weight: 650; overflow-wrap: anywhere; }\n.eg-preview-row .ph { font-family: var(--eg-ipa); color: var(--eg-ink-2); font-size: 11.5px; margin-left: 6px; font-weight: 400; }\n.eg-preview-row .m { flex: 1 1 auto; color: var(--eg-ink-2); overflow-wrap: anywhere; }\n.eg-preview-row .ex { flex: 1 0 100%; color: var(--eg-ink-2); font-family: var(--eg-en); font-style: italic; overflow-wrap: anywhere; }\n.eg-preview-errors { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--eg-bad) 7%, transparent); border: 1px solid color-mix(in srgb, var(--eg-bad) 24%, transparent); }\n.eg-preview-errors .er { font-size: var(--eg-fs-xs); line-height: 1.55; color: var(--eg-bad); }\n.eg-import-foot { display: flex; gap: 8px; margin-top: 10px; }\n\n";
 
 // src/client/styles/coach.css
-var coach_default = "/* ===== live spoken coach (口语伴随) ===== */\n.eg-coach {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 auto;\n  min-height: 0;\n  gap: 12px;\n}\n\n.eg-coach-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n  padding-bottom: 10px;\n  border-bottom: 1px solid var(--eg-line);\n}\n\n.eg-coach-bar.is-minimal {\n  padding-bottom: 8px;\n}\n\n.eg-coach-status {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font: 600 12px/1.2 var(--eg-font);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-status .eg-coach-dot {\n  animation: eg-coach-pulse 1.6s ease-in-out infinite;\n}\n\n.eg-coach-segs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 8px;\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n}\n\n.eg-coach-seg {\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 11.5px/1.2 var(--eg-font);\n  padding: 4px 8px;\n  border-radius: 6px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-seg:hover:not(.active) {\n  color: var(--eg-ink);\n}\n\n.eg-coach-seg.active {\n  background: var(--eg-bg);\n  color: var(--eg-ink);\n  box-shadow: 0 1px 2px rgba(17, 22, 31, .08);\n}\n\n.eg-coach-bar-right {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin-left: auto;\n}\n\n.eg-coach-scope-btn {\n  appearance: none;\n  -webkit-appearance: none;\n  border: 1px solid var(--eg-line);\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 11.5px/1.2 var(--eg-font);\n  padding: 4px 8px;\n  border-radius: 7px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-scope-btn:hover:not(.active) {\n  background: var(--eg-bg-2);\n  color: var(--eg-ink);\n}\n\n.eg-coach-scope-btn.active {\n  background: color-mix(in srgb, var(--eg-accent) 11%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-clear {\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 11.5px/1.2 var(--eg-font);\n  padding: 4px 6px;\n  border-radius: 6px;\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-clear:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--eg-bad) 8%, transparent);\n  color: var(--eg-bad);\n}\n\n.eg-coach-clear:disabled {\n  opacity: .5;\n  cursor: not-allowed;\n}\n\n.eg-coach-switch {\n  transform: scale(.9);\n  transform-origin: right center;\n}\n\n/* ===== centered editorial empty / onboarding stage ===== */\n.eg-coach-stage {\n  width: 100%;\n  max-width: 390px;\n  margin: auto;\n  padding: 10px 4px 16px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n  gap: 13px;\n  animation: eg-view-in .2s var(--eg-ease) both;\n}\n\n.eg-coach-stage.is-compact {\n  gap: 10px;\n}\n\n.eg-coach-eyebrow {\n  display: inline-flex;\n  align-items: center;\n  padding: 3px 10px;\n  border-radius: 999px;\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2);\n  font: 600 11.5px/1.25 var(--eg-font);\n}\n\n.eg-coach-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 700;\n  letter-spacing: -.015em;\n  line-height: 1.3;\n  color: var(--eg-ink);\n}\n\n.eg-coach-sub {\n  margin: 0;\n  max-width: 330px;\n  font-size: 12.5px;\n  line-height: 1.6;\n  color: var(--eg-ink-2);\n}\n\n.eg-coach-hints {\n  width: 100%;\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  padding: 11px 13px;\n  border-radius: 11px;\n  background: var(--eg-bg-2);\n  text-align: left;\n}\n\n.eg-coach-hint-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--eg-ink-2);\n}\n\n.eg-coach-hint-row .eg-coach-dir {\n  flex: 0 0 auto;\n}\n\n.eg-coach-mode-seg {\n  width: 100%;\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 3px;\n  padding: 3px;\n  border-radius: 10px;\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n}\n\n.eg-coach-mode-opt {\n  appearance: none;\n  -webkit-appearance: none;\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 12px/1.25 var(--eg-font);\n  padding: 7px 6px;\n  border-radius: 7px;\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n\n.eg-coach-mode-opt:hover:not(.active):not(:disabled) {\n  color: var(--eg-ink);\n}\n\n.eg-coach-mode-opt.active {\n  background: var(--eg-bg);\n  border-color: var(--eg-line);\n  color: var(--eg-ink);\n  box-shadow: 0 1px 2px rgba(17, 22, 31, .07);\n}\n\n.eg-coach-cta {\n  width: 100%;\n  height: 36px;\n  font-size: 13px;\n  font-weight: 650;\n  border-radius: 9px;\n}\n\n.eg-coach-footnote {\n  font-size: 11px;\n  line-height: 1.5;\n  color: var(--eg-ink-2);\n  opacity: .82;\n}\n\n.eg-coach-listen-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  padding: 5px 12px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 28%, transparent);\n  color: var(--eg-accent-ink);\n  font: 650 12.5px/1.3 var(--eg-font);\n}\n\n.eg-coach-link {\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-accent-ink);\n  font: 600 12px/1.3 var(--eg-font);\n  padding: 2px 6px;\n  border-radius: 6px;\n  cursor: pointer;\n}\n\n.eg-coach-link:hover {\n  text-decoration: underline;\n}\n\n.eg-coach-analyzing {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 10px 13px;\n  border-radius: 10px;\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 26%, var(--eg-line));\n  background: color-mix(in srgb, var(--eg-accent) 6%, var(--eg-bg));\n  color: var(--eg-ink-2);\n  font-size: var(--eg-fs-xs);\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n\n.eg-coach-list {\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n}\n\n.eg-coach-card {\n  border: 1px solid var(--eg-line);\n  border-radius: 12px;\n  background: var(--eg-bg);\n  padding: 13px 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  animation: eg-view-in .2s var(--eg-ease) both;\n}\n\n.eg-coach-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.eg-coach-card-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  min-width: 0;\n}\n\n.eg-coach-dir {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  font: 700 11px/1.25 var(--eg-font);\n  letter-spacing: .01em;\n}\n\n.eg-coach-dir.zh2en {\n  background: color-mix(in srgb, var(--eg-accent) 12%, transparent);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-dir.en2zh {\n  background: color-mix(in srgb, var(--eg-ok) 12%, transparent);\n  color: var(--eg-ok);\n}\n\n.eg-coach-score {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  font: 700 11.5px/1.25 var(--eg-font);\n  font-variant-numeric: tabular-nums;\n}\n\n.eg-coach-score.ok {\n  background: color-mix(in srgb, var(--eg-ok) 14%, transparent);\n  color: var(--eg-ok);\n}\n\n.eg-coach-score.mid {\n  background: color-mix(in srgb, var(--eg-accent) 12%, transparent);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-score.warn {\n  background: color-mix(in srgb, var(--eg-warn) 16%, transparent);\n  color: var(--eg-warn-strong);\n}\n\n.eg-coach-verdict {\n  font-size: 11.5px;\n  font-weight: 600;\n  color: var(--eg-ink);\n}\n\n.eg-coach-time {\n  font-size: 11px;\n  color: var(--eg-ink-2);\n  font-variant-numeric: tabular-nums;\n}\n\n.eg-coach-card-actions {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  flex: 0 0 auto;\n}\n\n.eg-coach-del {\n  appearance: none;\n  -webkit-appearance: none;\n  width: 22px;\n  height: 22px;\n  border-radius: 6px;\n  border: none;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font-size: 15px;\n  line-height: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  opacity: .45;\n  transition: opacity var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-card:hover .eg-coach-del,\n.eg-coach-del:focus-visible {\n  opacity: 1;\n}\n\n.eg-coach-del:hover {\n  background: var(--eg-bg-2);\n  color: var(--eg-bad);\n}\n\n.eg-coach-card-body {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.eg-coach-lbl {\n  display: block;\n  font: 650 11px/1.2 var(--eg-font);\n  color: var(--eg-ink-2);\n  margin-bottom: 3px;\n}\n\n.eg-coach-orig {\n  font-size: 12.5px;\n  color: var(--eg-ink-2);\n  line-height: 1.5;\n}\n\n.eg-coach-orig.is-clamped .eg-coach-orig-txt {\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n\n.eg-coach-orig-txt.is-en {\n  font-family: var(--eg-en);\n  color: var(--eg-ink);\n  font-size: 13.5px;\n}\n\n.eg-coach-more {\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-accent-ink);\n  font: 600 11px/1.2 var(--eg-font);\n  padding: 2px 0 0;\n  cursor: pointer;\n}\n\n.eg-coach-back {\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: var(--eg-bg-2);\n  font-size: 12.5px;\n  line-height: 1.55;\n  color: var(--eg-ink);\n}\n\n.eg-coach-asr {\n  display: flex;\n  align-items: flex-start;\n  gap: 7px;\n  padding: 7px 10px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--eg-warn) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-warn) 28%, transparent);\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--eg-ink);\n}\n\n.eg-coach-asr-tag {\n  flex: 0 0 auto;\n  padding: 1px 6px;\n  border-radius: 5px;\n  background: color-mix(in srgb, var(--eg-warn) 18%, transparent);\n  color: var(--eg-warn-strong);\n  font: 700 10.5px/1.3 var(--eg-font);\n}\n\n.eg-coach-en-box {\n  padding: 10px 12px;\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--eg-accent) 5%, var(--eg-bg-2));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 16%, var(--eg-line));\n}\n\n.eg-coach-box-lbl {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font: 650 11px/1.2 var(--eg-font);\n  color: var(--eg-ink-2);\n  margin-bottom: 5px;\n}\n\n.eg-coach-rhythm-hint {\n  font-weight: 500;\n  font-size: 10.5px;\n  opacity: .85;\n}\n\n.eg-coach-nat-tag {\n  padding: 1px 6px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-ok) 14%, transparent);\n  color: var(--eg-ok);\n  font: 650 10.5px/1.25 var(--eg-font);\n}\n\n.eg-coach-en {\n  font-family: var(--eg-en);\n  font-size: 15.5px;\n  line-height: 1.58;\n  color: var(--eg-ink);\n  overflow-wrap: break-word;\n}\n\n.eg-coach-stress {\n  font-weight: 700;\n  color: var(--eg-ink);\n  background: color-mix(in srgb, var(--eg-accent) 14%, transparent);\n  border-radius: 4px;\n  padding: 0 3px;\n}\n\n.eg-coach-casual {\n  padding: 7px 10px;\n  border-radius: 8px;\n  border: 1px solid var(--eg-line);\n  background: var(--eg-bg);\n}\n\n.eg-coach-casual-txt {\n  font-family: var(--eg-en);\n  font-size: 13.5px;\n  line-height: 1.5;\n  color: var(--eg-ink);\n}\n\n.eg-coach-tip {\n  display: flex;\n  align-items: flex-start;\n  gap: 7px;\n  font-size: 12px;\n  line-height: 1.58;\n  color: var(--eg-ink-2);\n}\n\n.eg-coach-tip-lbl {\n  flex: 0 0 auto;\n  margin-top: 1px;\n  padding: 1px 6px;\n  border-radius: 5px;\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n  color: var(--eg-ink);\n  font: 650 10.5px/1.3 var(--eg-font);\n}\n\n.eg-coach-hl {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  padding-top: 2px;\n}\n";
+var coach_default = "/* ===== live spoken coach (口语伴随) ===== */\n.eg-coach {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 auto;\n  min-height: 0;\n  gap: 12px;\n}\n\n.eg-coach-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n  padding-bottom: 10px;\n  border-bottom: 1px solid var(--eg-line);\n}\n\n.eg-coach-bar.is-minimal {\n  padding-bottom: 8px;\n}\n\n.eg-coach-status {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font: 600 12px/1.2 var(--eg-font);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-status .eg-coach-dot {\n  animation: eg-coach-pulse 1.6s ease-in-out infinite;\n}\n\n.eg-coach-segs {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 8px;\n  background: var(--eg-seg-bg);\n  border: 1px solid var(--eg-line);\n}\n\n.eg-coach-seg-ind {\n  border-radius: 6px;\n}\n\n.eg-coach-seg {\n  position: relative;\n  z-index: 1;\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 500 11.5px/1.2 var(--eg-font);\n  padding: 4px 8px;\n  border-radius: 6px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-seg:hover:not(.active) {\n  color: var(--eg-ink);\n}\n\n.eg-coach-seg.active {\n  color: var(--eg-ink);\n  font-weight: 650;\n}\n\n.eg-coach-segs:not(.has-slider) .eg-coach-seg.active {\n  background: var(--eg-bg);\n  border: 1px solid var(--eg-seg-thumb-border);\n  box-shadow: var(--eg-seg-thumb-shadow);\n}\n\n.eg-coach-bar-right {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin-left: auto;\n}\n\n.eg-coach-scope-btn {\n  appearance: none;\n  -webkit-appearance: none;\n  border: 1px solid var(--eg-line);\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 11.5px/1.2 var(--eg-font);\n  padding: 4px 8px;\n  border-radius: 7px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-scope-btn:hover:not(.active) {\n  background: var(--eg-bg-2);\n  color: var(--eg-ink);\n}\n\n.eg-coach-scope-btn.active {\n  background: color-mix(in srgb, var(--eg-accent) 11%, var(--eg-bg));\n  border-color: color-mix(in srgb, var(--eg-accent) 32%, transparent);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-clear {\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 600 11.5px/1.2 var(--eg-font);\n  padding: 4px 6px;\n  border-radius: 6px;\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-clear:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--eg-bad) 8%, transparent);\n  color: var(--eg-bad);\n}\n\n.eg-coach-clear.is-confirm {\n  background: color-mix(in srgb, var(--eg-bad) 12%, var(--eg-bg));\n  color: var(--eg-bad);\n  font-weight: 650;\n}\n\n.eg-coach-clear:disabled {\n  opacity: .5;\n  cursor: not-allowed;\n}\n\n.eg-coach-switch {\n  transform: scale(.9);\n  transform-origin: right center;\n}\n\n/* ===== centered editorial empty / onboarding stage ===== */\n.eg-coach-stage {\n  width: 100%;\n  max-width: 390px;\n  margin: auto;\n  padding: 10px 4px 16px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n  gap: 13px;\n  animation: eg-view-in .2s var(--eg-ease) both;\n}\n\n.eg-coach-stage.is-compact {\n  gap: 10px;\n}\n\n.eg-coach-eyebrow {\n  display: inline-flex;\n  align-items: center;\n  padding: 3px 10px;\n  border-radius: 999px;\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n  color: var(--eg-ink-2);\n  font: 600 11.5px/1.25 var(--eg-font);\n}\n\n.eg-coach-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 700;\n  letter-spacing: -.015em;\n  line-height: 1.3;\n  color: var(--eg-ink);\n}\n\n.eg-coach-sub {\n  margin: 0;\n  max-width: 330px;\n  font-size: 12.5px;\n  line-height: 1.6;\n  color: var(--eg-ink-2);\n}\n\n.eg-coach-hints {\n  width: 100%;\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  padding: 11px 13px;\n  border-radius: 11px;\n  background: var(--eg-bg-2);\n  text-align: left;\n}\n\n.eg-coach-hint-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--eg-ink-2);\n}\n\n.eg-coach-hint-row .eg-coach-dir {\n  flex: 0 0 auto;\n}\n\n.eg-coach-mode-seg {\n  position: relative;\n  width: 100%;\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 3px;\n  padding: 3px;\n  border-radius: 10px;\n  background: var(--eg-seg-bg);\n  border: 1px solid var(--eg-line);\n}\n\n.eg-coach-mode-ind {\n  top: 3px;\n  bottom: 3px;\n  border-radius: 7px;\n}\n\n.eg-coach-mode-opt {\n  position: relative;\n  z-index: 1;\n  appearance: none;\n  -webkit-appearance: none;\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font: 500 12px/1.25 var(--eg-font);\n  padding: 7px 6px;\n  border-radius: 7px;\n  cursor: pointer;\n  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease, box-shadow var(--eg-dur) ease;\n}\n\n.eg-coach-mode-opt:hover:not(.active):not(:disabled) {\n  color: var(--eg-ink);\n}\n\n.eg-coach-mode-opt.active {\n  color: var(--eg-ink);\n  font-weight: 650;\n}\n\n.eg-coach-mode-seg:not(.has-slider) .eg-coach-mode-opt.active {\n  background: var(--eg-bg);\n  border: 1px solid var(--eg-seg-thumb-border);\n  box-shadow: var(--eg-seg-thumb-shadow);\n}\n\n.eg-coach-cta {\n  width: 100%;\n  height: 36px;\n  font-size: 13px;\n  font-weight: 650;\n  border-radius: 9px;\n}\n\n.eg-coach-footnote {\n  font-size: 11px;\n  line-height: 1.5;\n  color: var(--eg-ink-2);\n  opacity: .82;\n}\n\n.eg-coach-listen-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  padding: 5px 12px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 28%, transparent);\n  color: var(--eg-accent-ink);\n  font: 650 12.5px/1.3 var(--eg-font);\n}\n\n.eg-coach-link {\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-accent-ink);\n  font: 600 12px/1.3 var(--eg-font);\n  padding: 2px 6px;\n  border-radius: 6px;\n  cursor: pointer;\n}\n\n.eg-coach-link:hover {\n  text-decoration: underline;\n}\n\n.eg-coach-analyzing {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 10px 13px;\n  border-radius: 10px;\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 26%, var(--eg-line));\n  background: color-mix(in srgb, var(--eg-accent) 6%, var(--eg-bg));\n  color: var(--eg-ink-2);\n  font-size: var(--eg-fs-xs);\n  animation: eg-view-in .18s var(--eg-ease) both;\n}\n\n.eg-coach-list {\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n}\n\n.eg-coach-item-collapse {\n  transition: grid-template-rows .19s var(--eg-ease), opacity .16s ease;\n}\n\n.eg-coach-item-collapse > .eg-collapse-inner {\n  padding-bottom: 11px;\n}\n\n.eg-coach-item-collapse:last-child > .eg-collapse-inner {\n  padding-bottom: 0;\n}\n\n.eg-coach-card {\n  border: 1px solid var(--eg-line);\n  border-radius: 12px;\n  background: var(--eg-bg);\n  padding: 13px 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  animation: eg-view-in .2s var(--eg-ease) both;\n}\n\n.eg-coach-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.eg-coach-card-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  min-width: 0;\n}\n\n.eg-coach-dir {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  font: 700 11px/1.25 var(--eg-font);\n  letter-spacing: .01em;\n}\n\n.eg-coach-dir.zh2en {\n  background: color-mix(in srgb, var(--eg-accent) 12%, transparent);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-dir.en2zh {\n  background: color-mix(in srgb, var(--eg-ok) 12%, transparent);\n  color: var(--eg-ok);\n}\n\n.eg-coach-score {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  font: 700 11.5px/1.25 var(--eg-font);\n  font-variant-numeric: tabular-nums;\n}\n\n.eg-coach-score.ok {\n  background: color-mix(in srgb, var(--eg-ok) 14%, transparent);\n  color: var(--eg-ok);\n}\n\n.eg-coach-score.mid {\n  background: color-mix(in srgb, var(--eg-accent) 12%, transparent);\n  color: var(--eg-accent-ink);\n}\n\n.eg-coach-score.warn {\n  background: color-mix(in srgb, var(--eg-warn) 16%, transparent);\n  color: var(--eg-warn-strong);\n}\n\n.eg-coach-verdict {\n  font-size: 11.5px;\n  font-weight: 600;\n  color: var(--eg-ink);\n}\n\n.eg-coach-time {\n  font-size: 11px;\n  color: var(--eg-ink-2);\n  font-variant-numeric: tabular-nums;\n}\n\n.eg-coach-card-actions {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  flex: 0 0 auto;\n}\n\n.eg-coach-del {\n  appearance: none;\n  -webkit-appearance: none;\n  width: 22px;\n  height: 22px;\n  border-radius: 6px;\n  border: none;\n  background: transparent;\n  color: var(--eg-ink-2);\n  font-size: 15px;\n  line-height: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  opacity: .45;\n  transition: opacity var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n\n.eg-coach-card:hover .eg-coach-del,\n.eg-coach-del:focus-visible {\n  opacity: 1;\n}\n\n.eg-coach-del:hover {\n  background: var(--eg-bg-2);\n  color: var(--eg-bad);\n}\n\n.eg-coach-card-body {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.eg-coach-lbl {\n  display: block;\n  font: 650 11px/1.2 var(--eg-font);\n  color: var(--eg-ink-2);\n  margin-bottom: 3px;\n}\n\n.eg-coach-orig {\n  font-size: 12.5px;\n  color: var(--eg-ink-2);\n  line-height: 1.5;\n}\n\n.eg-coach-orig.is-clamped .eg-coach-orig-txt {\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n\n.eg-coach-orig-txt.is-en {\n  font-family: var(--eg-en);\n  color: var(--eg-ink);\n  font-size: 13.5px;\n}\n\n.eg-coach-more {\n  appearance: none;\n  -webkit-appearance: none;\n  border: none;\n  background: transparent;\n  color: var(--eg-accent-ink);\n  font: 600 11px/1.2 var(--eg-font);\n  padding: 2px 0 0;\n  cursor: pointer;\n}\n\n.eg-coach-back {\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: var(--eg-bg-2);\n  font-size: 12.5px;\n  line-height: 1.55;\n  color: var(--eg-ink);\n}\n\n.eg-coach-asr {\n  display: flex;\n  align-items: flex-start;\n  gap: 7px;\n  padding: 7px 10px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--eg-warn) 10%, var(--eg-bg));\n  border: 1px solid color-mix(in srgb, var(--eg-warn) 28%, transparent);\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--eg-ink);\n}\n\n.eg-coach-asr-tag {\n  flex: 0 0 auto;\n  padding: 1px 6px;\n  border-radius: 5px;\n  background: color-mix(in srgb, var(--eg-warn) 18%, transparent);\n  color: var(--eg-warn-strong);\n  font: 700 10.5px/1.3 var(--eg-font);\n}\n\n.eg-coach-en-box {\n  padding: 10px 12px;\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--eg-accent) 5%, var(--eg-bg-2));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 16%, var(--eg-line));\n}\n\n.eg-coach-box-lbl {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font: 650 11px/1.2 var(--eg-font);\n  color: var(--eg-ink-2);\n  margin-bottom: 5px;\n}\n\n.eg-coach-rhythm-hint {\n  font-weight: 500;\n  font-size: 10.5px;\n  opacity: .85;\n}\n\n.eg-coach-nat-tag {\n  padding: 1px 6px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-ok) 14%, transparent);\n  color: var(--eg-ok);\n  font: 650 10.5px/1.25 var(--eg-font);\n}\n\n.eg-coach-en {\n  font-family: var(--eg-en);\n  font-size: 15.5px;\n  line-height: 1.58;\n  color: var(--eg-ink);\n  overflow-wrap: break-word;\n}\n\n.eg-coach-stress {\n  font-weight: 700;\n  color: var(--eg-ink);\n  background: color-mix(in srgb, var(--eg-accent) 14%, transparent);\n  border-radius: 4px;\n  padding: 0 3px;\n}\n\n.eg-coach-casual {\n  padding: 7px 10px;\n  border-radius: 8px;\n  border: 1px solid var(--eg-line);\n  background: var(--eg-bg);\n}\n\n.eg-coach-casual-txt {\n  font-family: var(--eg-en);\n  font-size: 13.5px;\n  line-height: 1.5;\n  color: var(--eg-ink);\n}\n\n.eg-coach-tip {\n  display: flex;\n  align-items: flex-start;\n  gap: 7px;\n  font-size: 12px;\n  line-height: 1.58;\n  color: var(--eg-ink-2);\n}\n\n.eg-coach-tip-lbl {\n  flex: 0 0 auto;\n  margin-top: 1px;\n  padding: 1px 6px;\n  border-radius: 5px;\n  background: var(--eg-bg-2);\n  border: 1px solid var(--eg-line);\n  color: var(--eg-ink);\n  font: 650 10.5px/1.3 var(--eg-font);\n}\n\n.eg-coach-hl {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  padding-top: 2px;\n}\n";
 
 // src/client/styles/settings.css
 var settings_default = `/* ===== settings ===== */
@@ -417,8 +878,12 @@ var settings_default = `/* ===== settings ===== */
   background: color-mix(in srgb, var(--eg-bad) 15%, var(--eg-bg));
   border-color: color-mix(in srgb, var(--eg-bad) 55%, transparent);
 }
+.eg-clean-confirm-collapse {
+  transition: grid-template-rows .24s var(--eg-ease), opacity .2s ease, margin-top .24s var(--eg-ease);
+}
+.eg-clean-confirm-collapse.open { margin-top: 12px; }
 .eg-clean-confirm {
-  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  margin-top: 0; padding: 10px 12px; border-radius: 10px;
   background: color-mix(in srgb, var(--eg-bad) 6%, var(--eg-bg-2));
   border: 1px solid color-mix(in srgb, var(--eg-bad) 26%, transparent);
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -431,13 +896,13 @@ var settings_default = `/* ===== settings ===== */
 `;
 
 // src/client/styles/dashboard.css
-var dashboard_default = "/* ===== dashboard ===== */\n.eg-dash { container-type: inline-size; display: flex; flex-direction: column; }\n.eg-dash-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }\n.eg-dash-title { font: 700 15px/1.2 var(--eg-font); color: var(--eg-ink); white-space: nowrap; }\n.eg-dash-ranges {\n  display: inline-flex; align-items: center; gap: 2px; padding: 2px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-rangebtn {\n  appearance: none; -webkit-appearance: none;\n  height: 24px; padding: 0 9px; border: none; border-radius: 999px;\n  background: transparent; color: var(--eg-ink-2); cursor: pointer;\n  font: 600 11.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rangebtn:hover:not(.active) { color: var(--eg-ink); }\n.eg-rangebtn.active { background: var(--eg-bg); color: var(--eg-ink); box-shadow: 0 1px 2px rgba(17, 22, 31, .08); }\n.eg-rangebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-dash-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 2px; }\n.eg-stat {\n  min-width: 0; border: 1px solid var(--eg-line); border-radius: 11px; padding: 10px 6px;\n  text-align: center; background: var(--eg-bg);\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-stat:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); }\n.eg-stat b { display: block; font: 700 18px/1.15 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink); }\n.eg-stat span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--eg-ink-2); }\n.eg-cal-card { position: relative; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg); }\n.eg-gh-head { font: 600 12.5px/1.3 var(--eg-font); color: var(--eg-ink); margin-bottom: 10px; font-variant-numeric: tabular-nums; }\n.eg-gh-wrap { display: flex; align-items: flex-start; gap: 6px; }\n.eg-gh-dows {\n  display: grid; grid-template-rows: repeat(7, 9px); gap: 2px; padding-top: 16px; flex: 0 0 auto;\n  min-width: 12px; font: 500 9.5px/9px var(--eg-font); color: var(--eg-ink-2); text-align: right; user-select: none;\n}\n.eg-gh-scroll {\n  flex: 1 1 auto; min-width: 0; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin;\n}\n.eg-gh-inner { width: max-content; }\n.eg-gh-months {\n  position: relative; height: 14px; margin-bottom: 2px;\n  font: 500 10px/14px var(--eg-font); color: var(--eg-ink-2); user-select: none;\n}\n.eg-gh-month { position: absolute; top: 0; white-space: nowrap; }\n.eg-gh-grid { display: flex; gap: 2px; }\n.eg-gh-col { display: flex; flex-direction: column; gap: 2px; }\n.eg-gh-cell {\n  appearance: none; -webkit-appearance: none; padding: 0; border: none;\n  width: 9px; height: 9px; border-radius: 2px; display: block;\n  background: var(--eg-bg-2);\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--eg-ink) 6%, transparent);\n  transition: transform .12s ease, box-shadow .12s ease;\n}\n.eg-gh-cell.out { visibility: hidden; pointer-events: none; }\n.eg-gh-cell.l1 { background: color-mix(in srgb, var(--eg-ok) 26%, var(--eg-bg)); }\n.eg-gh-cell.l2 { background: color-mix(in srgb, var(--eg-ok) 50%, var(--eg-bg)); }\n.eg-gh-cell.l3 { background: color-mix(in srgb, var(--eg-ok) 74%, var(--eg-bg)); }\n.eg-gh-cell.l4 { background: var(--eg-ok); }\n.eg-gh-cell.today { outline: 1.5px solid var(--eg-ink); outline-offset: -0.5px; }\n.eg-gh-cell.has { cursor: pointer; }\n.eg-gh-cell:hover:not(.out) { transform: scale(1.28); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); position: relative; z-index: 2; }\n.eg-gh-cell:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-gh-foot {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;\n  margin-top: 10px;\n}\n.eg-gh-hint { font-size: 11px; color: var(--eg-ink-2); }\n.eg-dash-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: var(--eg-ink-2); }\n.eg-dash-legend i {\n  width: 9px; height: 9px; border-radius: 2px; background: var(--eg-bg-2); display: inline-block;\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--eg-ink) 6%, transparent);\n}\n.eg-dash-legend i.l1 { background: color-mix(in srgb, var(--eg-ok) 26%, var(--eg-bg)); }\n.eg-dash-legend i.l2 { background: color-mix(in srgb, var(--eg-ok) 50%, var(--eg-bg)); }\n.eg-dash-legend i.l3 { background: color-mix(in srgb, var(--eg-ok) 74%, var(--eg-bg)); }\n.eg-dash-legend i.l4 { background: var(--eg-ok); }\n.eg-gh-tip {\n  position: absolute; z-index: 10; pointer-events: none; white-space: nowrap;\n  padding: 5px 8px; border-radius: 6px; border: 1px solid var(--eg-line-2);\n  background: var(--eg-bg); color: var(--eg-ink);\n  box-shadow: 0 6px 18px rgba(17, 22, 31, .16);\n  font: 500 11px/1.3 var(--eg-font); font-variant-numeric: tabular-nums;\n  transform: translate(-50%, calc(-100% - 8px));\n}\n.eg-hist-bar {\n  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;\n  margin: 20px 0 8px; padding: 0 2px;\n}\n.eg-hist-title { font: 650 var(--eg-fs-xs)/1.3 var(--eg-font); letter-spacing: .03em; color: var(--eg-ink-2); }\n.eg-hist-meta { font-size: 11.5px; color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-pager {\n  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px;\n  margin-top: 14px;\n}\n.eg-pagebtn {\n  appearance: none; -webkit-appearance: none;\n  min-width: 28px; height: 28px; padding: 0 8px;\n  border: 1px solid var(--eg-line); border-radius: 7px;\n  background: var(--eg-bg); color: var(--eg-ink-2); cursor: pointer;\n  font: 600 12px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-pagebtn:hover:not(:disabled):not(.active) { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-pagebtn.active { border-color: var(--eg-accent); background: var(--eg-accent); color: var(--eg-on-accent); }\n.eg-pagebtn:disabled { opacity: .42; cursor: not-allowed; }\n.eg-pagebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-page-dots { padding: 0 3px; color: var(--eg-ink-2); font-size: 12px; user-select: none; }\n.eg-hist { display: flex; flex-direction: column; gap: 10px; }\n.eg-hist-day {\n  padding: 13px 15px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);\n  transition: border-color .25s ease, box-shadow .25s ease;\n}\n.eg-hist-day.is-flash { animation: eg-flash-ring 1.15s var(--eg-ease) both; }\n@keyframes eg-flash-ring {\n  0% { border-color: var(--eg-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 22%, transparent); }\n  70% { border-color: var(--eg-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 12%, transparent); }\n  100% { border-color: var(--eg-line); box-shadow: none; }\n}\n.eg-hist-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }\n.eg-hist-date { font: 650 14px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-hist-date .wd { margin-left: 6px; font-weight: 500; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); }\n.eg-hist-count { flex: 0 0 auto; color: var(--eg-ink-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }\n.eg-hist-sub { margin: 11px 0 6px; font: 600 11.5px/1 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em; }\n.eg-wchips { display: flex; flex-wrap: wrap; gap: 6px; }\n.eg-wchip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line); font-size: var(--eg-fs-xs); max-width: 100%; }\n.eg-wchip .w { font-weight: 650; color: var(--eg-ink); }\n.eg-wchip .m { color: var(--eg-ink-2); overflow-wrap: anywhere; }\n.eg-wchip.ok { border-color: color-mix(in srgb, var(--eg-ok) 42%, var(--eg-line)); }\n.eg-wchip.bad { border-color: color-mix(in srgb, var(--eg-bad) 42%, var(--eg-line)); }\n.eg-wchip.is-enter {\n  transform-origin: center bottom;\n  animation: eg-jelly-in .38s cubic-bezier(.22, 1.35, .36, 1) calc(var(--i, 0) * 26ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-jelly-in {\n  0%   { opacity: 0; transform: translateY(8px) scale(.76, .72); }\n  52%  { opacity: 1; transform: translateY(-2px) scale(1.06, .95); }\n  76%  { opacity: 1; transform: translateY(.5px) scale(.98, 1.03); }\n  100% { opacity: 1; transform: none; }\n}\n.eg-wchip.is-leave {\n  transform-origin: center top;\n  animation: eg-jelly-out .15s cubic-bezier(.4, 0, 1, 1) calc(var(--ri, 0) * 14ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-jelly-out {\n  0%   { opacity: 1; transform: none; }\n  100% { opacity: 0; transform: translateY(-4px) scale(.8, .78); }\n}\n.eg-extra-collapse {\n  display: grid;\n  grid-template-rows: 0fr;\n  transition: grid-template-rows .24s cubic-bezier(.32, 0, .2, 1);\n}\n.eg-extra-collapse.open { grid-template-rows: 1fr; }\n.eg-extra-inner { overflow: hidden; min-height: 0; }\n.eg-extra-wchips { padding: 6px 3px 3px; margin: 0 -3px -3px; }\n.eg-sents { display: flex; flex-direction: column; }\n.eg-extra-sents .eg-sent:first-child { border-top: 1px dashed var(--eg-line); padding-top: 8px; }\n.eg-more {\n  align-self: flex-start; margin: 9px 0 1px; padding: 4px 10px;\n  border: 1px solid var(--eg-line); border-radius: 999px; background: var(--eg-bg);\n  color: var(--eg-ink-2); cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .12s ease;\n}\n.eg-more:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-more:active { transform: scale(.96); }\n.eg-more:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-sent { display: flex; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--eg-line); }\n.eg-sent.is-enter {\n  transform-origin: left center;\n  animation: eg-sent-in .32s var(--eg-spring) calc(var(--i, 0) * 38ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-sent-in {\n  0%   { opacity: 0; transform: translateY(8px) scale(.96); }\n  65%  { opacity: 1; transform: translateY(-1px) scale(1.01); }\n  100% { opacity: 1; transform: none; }\n}\n.eg-sent.is-leave {\n  transform-origin: left top;\n  animation: eg-sent-out .15s cubic-bezier(.4, 0, 1, 1) calc(var(--ri, 0) * 18ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-sent-out {\n  0%   { opacity: 1; transform: none; }\n  100% { opacity: 0; transform: translateY(-5px) scale(.97); }\n}\n.eg-sent:first-child { border-top: none; padding-top: 4px; }\n.eg-sent:last-child { padding-bottom: 2px; }\n.eg-sent .mark { flex: 0 0 auto; width: 14px; font-weight: 700; font-size: var(--eg-fs-sm); line-height: 1.55; }\n.eg-sent.ok .mark { color: var(--eg-ok); }\n.eg-sent.bad .mark { color: var(--eg-bad); }\n.eg-sent .body { flex: 1 1 auto; min-width: 0; }\n.eg-sent .zh { font-size: var(--eg-fs-sm); line-height: 1.55; color: var(--eg-ink); }\n.eg-sent .en { margin-top: 3px; font-family: var(--eg-en); font-size: 13.5px; line-height: 1.55; color: var(--eg-ink-2); overflow-wrap: break-word; }\n.eg-dash-empty { padding: 30px 0; text-align: center; color: var(--eg-ink-2); font-size: var(--eg-fs-sm); line-height: 1.7; }\n.eg-dash-error { margin-top: 10px; color: var(--eg-bad); font-size: var(--eg-fs-xs); }\n\n";
+var dashboard_default = "/* ===== dashboard ===== */\n.eg-dash { container-type: inline-size; display: flex; flex-direction: column; }\n.eg-dash-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }\n.eg-dash-title { font: 700 15px/1.2 var(--eg-font); color: var(--eg-ink); white-space: nowrap; }\n.eg-dash-ranges {\n  position: relative;\n  display: inline-flex; align-items: center; gap: 2px; padding: 2px;\n  border-radius: 999px; background: var(--eg-seg-bg); border: 1px solid var(--eg-line);\n}\n.eg-rangebtn {\n  position: relative; z-index: 1;\n  appearance: none; -webkit-appearance: none;\n  height: 24px; padding: 0 9px; border: none; border-radius: 999px;\n  background: transparent; color: var(--eg-ink-2); cursor: pointer;\n  font: 500 11.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-rangebtn:hover:not(.active) { color: var(--eg-ink); }\n.eg-rangebtn.active { color: var(--eg-ink); font-weight: 650; }\n.eg-dash-ranges:not(.has-slider) .eg-rangebtn.active {\n  background: var(--eg-bg);\n  border: 1px solid var(--eg-seg-thumb-border);\n  box-shadow: var(--eg-seg-thumb-shadow);\n}\n.eg-dash-panel { animation: eg-view-in .18s var(--eg-ease) both; }\n.eg-rangebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-dash-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 2px; }\n.eg-stat {\n  min-width: 0; border: 1px solid var(--eg-line); border-radius: 11px; padding: 10px 6px;\n  text-align: center; background: var(--eg-bg);\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease;\n}\n.eg-stat:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); }\n.eg-stat b { display: block; font: 700 18px/1.15 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink); }\n.eg-stat span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--eg-ink-2); }\n.eg-cal-card { position: relative; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg); }\n.eg-gh-head { font: 600 12.5px/1.3 var(--eg-font); color: var(--eg-ink); margin-bottom: 10px; font-variant-numeric: tabular-nums; }\n.eg-gh-wrap { display: flex; align-items: flex-start; gap: 6px; }\n.eg-gh-dows {\n  display: grid; grid-template-rows: repeat(7, 9px); gap: 2px; padding-top: 16px; flex: 0 0 auto;\n  min-width: 12px; font: 500 9.5px/9px var(--eg-font); color: var(--eg-ink-2); text-align: right; user-select: none;\n}\n.eg-gh-scroll {\n  flex: 1 1 auto; min-width: 0; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin;\n}\n.eg-gh-inner { width: max-content; }\n.eg-gh-months {\n  position: relative; height: 14px; margin-bottom: 2px;\n  font: 500 10px/14px var(--eg-font); color: var(--eg-ink-2); user-select: none;\n}\n.eg-gh-month { position: absolute; top: 0; white-space: nowrap; }\n.eg-gh-grid { display: flex; gap: 2px; }\n.eg-gh-col { display: flex; flex-direction: column; gap: 2px; }\n.eg-gh-cell {\n  appearance: none; -webkit-appearance: none; padding: 0; border: none;\n  width: 9px; height: 9px; border-radius: 2px; display: block;\n  background: var(--eg-bg-2);\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--eg-ink) 6%, transparent);\n  transition: transform .12s ease, box-shadow .12s ease;\n}\n.eg-gh-cell.out { visibility: hidden; pointer-events: none; }\n.eg-gh-cell.l1 { background: color-mix(in srgb, var(--eg-ok) 26%, var(--eg-bg)); }\n.eg-gh-cell.l2 { background: color-mix(in srgb, var(--eg-ok) 50%, var(--eg-bg)); }\n.eg-gh-cell.l3 { background: color-mix(in srgb, var(--eg-ok) 74%, var(--eg-bg)); }\n.eg-gh-cell.l4 { background: var(--eg-ok); }\n.eg-gh-cell.today { outline: 1.5px solid var(--eg-ink); outline-offset: -0.5px; }\n.eg-gh-cell.has { cursor: pointer; }\n.eg-gh-cell:hover:not(.out) { transform: scale(1.28); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); position: relative; z-index: 2; }\n.eg-gh-cell:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-gh-foot {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;\n  margin-top: 10px;\n}\n.eg-gh-hint { font-size: 11px; color: var(--eg-ink-2); }\n.eg-dash-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: var(--eg-ink-2); }\n.eg-dash-legend i {\n  width: 9px; height: 9px; border-radius: 2px; background: var(--eg-bg-2); display: inline-block;\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--eg-ink) 6%, transparent);\n}\n.eg-dash-legend i.l1 { background: color-mix(in srgb, var(--eg-ok) 26%, var(--eg-bg)); }\n.eg-dash-legend i.l2 { background: color-mix(in srgb, var(--eg-ok) 50%, var(--eg-bg)); }\n.eg-dash-legend i.l3 { background: color-mix(in srgb, var(--eg-ok) 74%, var(--eg-bg)); }\n.eg-dash-legend i.l4 { background: var(--eg-ok); }\n.eg-gh-tip {\n  position: absolute; z-index: 10; pointer-events: none; white-space: nowrap;\n  padding: 5px 8px; border-radius: 6px; border: 1px solid var(--eg-line-2);\n  background: var(--eg-bg); color: var(--eg-ink);\n  box-shadow: 0 6px 18px rgba(17, 22, 31, .16);\n  font: 500 11px/1.3 var(--eg-font); font-variant-numeric: tabular-nums;\n  transform: translate(-50%, calc(-100% - 8px));\n}\n.eg-hist-bar {\n  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;\n  margin: 20px 0 8px; padding: 0 2px;\n}\n.eg-hist-title { font: 650 var(--eg-fs-xs)/1.3 var(--eg-font); letter-spacing: .03em; color: var(--eg-ink-2); }\n.eg-hist-meta { font-size: 11.5px; color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-pager {\n  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px;\n  margin-top: 14px;\n}\n.eg-pagebtn {\n  appearance: none; -webkit-appearance: none;\n  min-width: 28px; height: 28px; padding: 0 8px;\n  border: 1px solid var(--eg-line); border-radius: 7px;\n  background: var(--eg-bg); color: var(--eg-ink-2); cursor: pointer;\n  font: 600 12px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-pagebtn:hover:not(:disabled):not(.active) { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-pagebtn.active { border-color: var(--eg-accent); background: var(--eg-accent); color: var(--eg-on-accent); }\n.eg-pagebtn:disabled { opacity: .42; cursor: not-allowed; }\n.eg-pagebtn:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-page-dots { padding: 0 3px; color: var(--eg-ink-2); font-size: 12px; user-select: none; }\n.eg-hist { display: flex; flex-direction: column; gap: 10px; }\n.eg-hist-day {\n  padding: 13px 15px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);\n  transition: border-color .25s ease, box-shadow .25s ease;\n}\n.eg-hist-day.is-flash { animation: eg-flash-ring 1.15s var(--eg-ease) both; }\n@keyframes eg-flash-ring {\n  0% { border-color: var(--eg-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 22%, transparent); }\n  70% { border-color: var(--eg-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-accent) 12%, transparent); }\n  100% { border-color: var(--eg-line); box-shadow: none; }\n}\n.eg-hist-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }\n.eg-hist-date { font: 650 14px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-hist-date .wd { margin-left: 6px; font-weight: 500; color: var(--eg-ink-2); font-size: var(--eg-fs-xs); }\n.eg-hist-count { flex: 0 0 auto; color: var(--eg-ink-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }\n.eg-hist-sub { margin: 11px 0 6px; font: 600 11.5px/1 var(--eg-font); color: var(--eg-ink-2); letter-spacing: .02em; }\n.eg-wchips { display: flex; flex-wrap: wrap; gap: 6px; }\n.eg-wchip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line); font-size: var(--eg-fs-xs); max-width: 100%; }\n.eg-wchip .w { font-weight: 650; color: var(--eg-ink); }\n.eg-wchip .m { color: var(--eg-ink-2); overflow-wrap: anywhere; }\n.eg-wchip.ok { border-color: color-mix(in srgb, var(--eg-ok) 42%, var(--eg-line)); }\n.eg-wchip.bad { border-color: color-mix(in srgb, var(--eg-bad) 42%, var(--eg-line)); }\n.eg-wchip.is-enter {\n  transform-origin: center bottom;\n  animation: eg-jelly-in .38s cubic-bezier(.22, 1.35, .36, 1) calc(var(--i, 0) * 26ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-jelly-in {\n  0%   { opacity: 0; transform: translateY(8px) scale(.76, .72); }\n  52%  { opacity: 1; transform: translateY(-2px) scale(1.06, .95); }\n  76%  { opacity: 1; transform: translateY(.5px) scale(.98, 1.03); }\n  100% { opacity: 1; transform: none; }\n}\n.eg-wchip.is-leave {\n  transform-origin: center top;\n  animation: eg-jelly-out .15s cubic-bezier(.4, 0, 1, 1) calc(var(--ri, 0) * 14ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-jelly-out {\n  0%   { opacity: 1; transform: none; }\n  100% { opacity: 0; transform: translateY(-4px) scale(.8, .78); }\n}\n.eg-extra-collapse {\n  display: grid;\n  grid-template-rows: 0fr;\n  transition: grid-template-rows .24s cubic-bezier(.32, 0, .2, 1);\n}\n.eg-extra-collapse.open { grid-template-rows: 1fr; }\n.eg-extra-inner { overflow: hidden; min-height: 0; }\n.eg-extra-wchips { padding: 6px 3px 3px; margin: 0 -3px -3px; }\n.eg-sents { display: flex; flex-direction: column; }\n.eg-extra-sents .eg-sent:first-child { border-top: 1px dashed var(--eg-line); padding-top: 8px; }\n.eg-more {\n  align-self: flex-start; margin: 9px 0 1px; padding: 4px 10px;\n  border: 1px solid var(--eg-line); border-radius: 999px; background: var(--eg-bg);\n  color: var(--eg-ink-2); cursor: pointer; font: 600 var(--eg-fs-xs)/1 var(--eg-font);\n  transition: border-color var(--eg-dur) ease, color var(--eg-dur) ease, background var(--eg-dur) ease, transform .12s ease;\n}\n.eg-more:hover { border-color: var(--eg-line-2); background: var(--eg-bg-2); color: var(--eg-ink); }\n.eg-more:active { transform: scale(.96); }\n.eg-more:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-sent { display: flex; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--eg-line); }\n.eg-sent.is-enter {\n  transform-origin: left center;\n  animation: eg-sent-in .32s var(--eg-spring) calc(var(--i, 0) * 38ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-sent-in {\n  0%   { opacity: 0; transform: translateY(8px) scale(.96); }\n  65%  { opacity: 1; transform: translateY(-1px) scale(1.01); }\n  100% { opacity: 1; transform: none; }\n}\n.eg-sent.is-leave {\n  transform-origin: left top;\n  animation: eg-sent-out .15s cubic-bezier(.4, 0, 1, 1) calc(var(--ri, 0) * 18ms) both;\n  will-change: transform, opacity;\n}\n@keyframes eg-sent-out {\n  0%   { opacity: 1; transform: none; }\n  100% { opacity: 0; transform: translateY(-5px) scale(.97); }\n}\n.eg-sent:first-child { border-top: none; padding-top: 4px; }\n.eg-sent:last-child { padding-bottom: 2px; }\n.eg-sent .mark { flex: 0 0 auto; width: 14px; font-weight: 700; font-size: var(--eg-fs-sm); line-height: 1.55; }\n.eg-sent.ok .mark { color: var(--eg-ok); }\n.eg-sent.bad .mark { color: var(--eg-bad); }\n.eg-sent .body { flex: 1 1 auto; min-width: 0; }\n.eg-sent .zh { font-size: var(--eg-fs-sm); line-height: 1.55; color: var(--eg-ink); }\n.eg-sent .en { margin-top: 3px; font-family: var(--eg-en); font-size: 13.5px; line-height: 1.55; color: var(--eg-ink-2); overflow-wrap: break-word; }\n.eg-dash-empty { padding: 30px 0; text-align: center; color: var(--eg-ink-2); font-size: var(--eg-fs-sm); line-height: 1.7; }\n.eg-dash-error { margin-top: 10px; color: var(--eg-bad); font-size: var(--eg-fs-xs); }\n\n";
 
 // src/client/styles/weekly.css
-var weekly_default = "/* ===== weekly report ===== */\n.eg-dash-subtabs {\n  display: inline-flex; align-items: center; gap: 2px; padding: 2px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-dash-subtab {\n  position: relative; display: inline-flex; align-items: center; gap: 5px;\n  appearance: none; -webkit-appearance: none;\n  height: 26px; padding: 0 11px; border: none; border-radius: 999px;\n  background: transparent; color: var(--eg-ink-2); cursor: pointer;\n  font: 650 12px/1 var(--eg-font);\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-dash-subtab:hover:not(.active) { color: var(--eg-ink); }\n.eg-dash-subtab.active { background: var(--eg-bg); color: var(--eg-ink); box-shadow: 0 1px 2px rgba(17, 22, 31, .08); }\n.eg-dash-subtab:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-weekly-dot {\n  width: 6px; height: 6px; border-radius: 50%; background: var(--eg-accent); flex: 0 0 auto;\n}\n\n.eg-wk { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }\n.eg-wk-subbar {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;\n  padding: 10px 12px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);\n}\n.eg-wk-subinfo { min-width: 0; flex: 1 1 auto; }\n.eg-wk-subrow { display: flex; align-items: center; gap: 7px; }\n.eg-wk-status-dot {\n  width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;\n  background: var(--eg-ink-2); opacity: .45;\n}\n.eg-wk-status-dot.is-on { background: var(--eg-ok); opacity: 1; }\n.eg-wk-sublabel { font: 600 12px/1.4 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-subactions { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }\n.eg-wk-genbtn { height: 28px; padding: 0 11px; font-size: 12px; }\n\n.eg-wk-notice {\n  padding: 9px 12px; border-radius: 10px;\n  background: color-mix(in srgb, var(--eg-accent) 7%, var(--eg-bg-2));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 20%, var(--eg-line));\n  font-size: var(--eg-fs-xs); color: var(--eg-ink);\n}\n\n.eg-wk-archive {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n}\n.eg-wk-pills {\n  display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 0;\n}\n.eg-wk-pills::-webkit-scrollbar { display: none; }\n.eg-wk-pill {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;\n  height: 26px; padding: 0 10px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); font-variant-numeric: tabular-nums; cursor: pointer;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-wk-pill:hover:not(.active) { border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-wk-pill.active { border-color: var(--eg-accent); background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg)); color: var(--eg-ink); }\n.eg-wk-pill-tag { font-style: normal; font-size: 10px; opacity: .78; }\n.eg-wk-del {\n  appearance: none; -webkit-appearance: none; flex: 0 0 auto;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  height: 26px; padding: 0 9px; border-radius: 7px; font: 600 11px/1 var(--eg-font); cursor: pointer;\n}\n.eg-wk-del:hover:not(:disabled) { border-color: var(--eg-bad); color: var(--eg-bad); }\n.eg-wk-del:disabled { opacity: .45; cursor: not-allowed; }\n\n.eg-wk-empty {\n  padding: 28px 16px; border: 1px dashed var(--eg-line); border-radius: 12px;\n  text-align: center; background: var(--eg-bg);\n}\n.eg-wk-empty-title { font: 700 14px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-empty-desc { margin-top: 6px; font-size: var(--eg-fs-xs); color: var(--eg-ink-2); line-height: 1.6; }\n\n.eg-wk-content { display: flex; flex-direction: column; gap: 11px; }\n.eg-wk-hero {\n  padding: 13px 15px; border-radius: 12px;\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 22%, var(--eg-line));\n  background: color-mix(in srgb, var(--eg-accent) 4%, var(--eg-bg));\n}\n.eg-wk-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.eg-wk-period { font: 600 11.5px/1 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink-2); }\n.eg-wk-badge {\n  font: 600 10.5px/1 var(--eg-font); padding: 3px 8px; border-radius: 999px;\n}\n.eg-wk-badge.is-sched { background: color-mix(in srgb, var(--eg-accent) 13%, transparent); color: var(--eg-accent-ink); }\n.eg-wk-badge.is-manual { background: var(--eg-bg-2); color: var(--eg-ink-2); }\n.eg-wk-headline { margin-top: 7px; font: 700 14.5px/1.4 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-summary { margin-top: 6px; font-size: var(--eg-fs-xs); color: var(--eg-ink-2); line-height: 1.6; }\n.eg-wk-fallback-bar {\n  margin-top: 9px; padding: 7px 10px; border-radius: 8px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;\n  font-size: 11.5px; color: var(--eg-ink-2);\n}\n.eg-wk-enrichbtn {\n  appearance: none; -webkit-appearance: none;\n  border: 1px solid var(--eg-accent); background: var(--eg-accent); color: var(--eg-on-accent);\n  height: 24px; padding: 0 10px; border-radius: 6px; font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n}\n.eg-wk-enrichbtn:disabled { opacity: .55; cursor: not-allowed; }\n\n.eg-wk-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }\n@container (max-width: 380px) {\n  .eg-wk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n}\n.eg-wk-kpi {\n  padding: 10px 8px; border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg);\n  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px;\n}\n.eg-wk-kpi-label { font-size: 11px; color: var(--eg-ink-2); }\n.eg-wk-kpi-val { font: 700 18px/1.15 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink); }\n.eg-wk-kpi-val small { font-size: 11px; font-weight: 500; color: var(--eg-ink-2); margin-left: 2px; }\n.eg-wk-delta {\n  font: 600 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  padding: 2px 6px; border-radius: 999px;\n}\n.eg-wk-delta.is-up { color: var(--eg-ok); background: color-mix(in srgb, var(--eg-ok) 11%, transparent); }\n.eg-wk-delta.is-down { color: var(--eg-bad); background: color-mix(in srgb, var(--eg-bad) 10%, transparent); }\n.eg-wk-delta.is-flat { color: var(--eg-ink-2); background: var(--eg-bg-2); }\n\n.eg-wk-chart-card, .eg-wk-card {\n  padding: 12px 14px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);\n}\n.eg-wk-chart-head, .eg-wk-card-head {\n  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;\n}\n.eg-wk-chart-head { font: 650 12px/1.3 var(--eg-font); color: var(--eg-ink); margin-bottom: 10px; }\n.eg-wk-legend { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 500; color: var(--eg-ink-2); }\n.eg-wk-legend span { display: inline-flex; align-items: center; gap: 4px; }\n.eg-wk-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }\n.eg-wk-legend i.is-word, .eg-wk-seg.is-word { background: var(--eg-accent); }\n.eg-wk-legend i.is-phrase, .eg-wk-seg.is-phrase { background: var(--eg-ok); }\n.eg-wk-legend i.is-coach, .eg-wk-seg.is-coach { background: var(--eg-warn); }\n\n.eg-wk-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }\n.eg-wk-bar-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }\n.eg-wk-bar-track {\n  width: 100%; max-width: 24px; height: 48px; border-radius: 5px;\n  background: var(--eg-bg-2); display: flex; align-items: flex-end; overflow: hidden; padding: 1px;\n}\n.eg-wk-bar-stack {\n  width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px;\n}\n.eg-wk-seg { width: 100%; min-height: 2px; border-radius: 2px; }\n.eg-wk-bar-empty { width: 100%; height: 2px; background: var(--eg-line); border-radius: 2px; }\n.eg-wk-bar-val { font: 600 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink-2); }\n.eg-wk-bar-day { font: 500 10px/1 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink-2); }\n\n.eg-wk-card-title { font: 700 13.5px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-card-meta { font: 600 11.5px/1.3 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n\n.eg-wk-bankprog { margin-top: 9px; }\n.eg-wk-bankprog-text {\n  display: flex; justify-content: space-between; gap: 8px;\n  font-size: 11.5px; color: var(--eg-ink-2); margin-bottom: 5px; font-variant-numeric: tabular-nums;\n}\n.eg-wk-progbar {\n  height: 7px; border-radius: 999px; background: var(--eg-bg-2); overflow: hidden; display: flex;\n}\n.eg-wk-prog-mastered { height: 100%; background: var(--eg-ok); }\n.eg-wk-prog-learning { height: 100%; background: var(--eg-accent); opacity: .75; }\n\n.eg-wk-subsec { margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--eg-line); }\n.eg-wk-subhead {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n  font: 600 11.5px/1.3 var(--eg-font); color: var(--eg-ink-2); margin-bottom: 7px;\n}\n.eg-wk-muted { font-weight: 500; font-variant-numeric: tabular-nums; }\n.eg-wk-linkbtn {\n  appearance: none; -webkit-appearance: none; border: none; background: transparent; padding: 0;\n  color: var(--eg-accent-ink); font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n}\n.eg-wk-linkbtn:hover { text-decoration: underline; }\n\n.eg-wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }\n.eg-wk-chip {\n  display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 9px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font-size: 11.5px; color: var(--eg-ink-2); max-width: 100%;\n}\n.eg-wk-chip b { color: var(--eg-ink); font-weight: 650; }\n.eg-wk-chip em { font-style: normal; font-size: 10.5px; color: var(--eg-ink-2); }\n.eg-wk-chip.is-bad { border-color: color-mix(in srgb, var(--eg-bad) 45%, var(--eg-line)); }\n.eg-wk-chip.is-copy { cursor: pointer; transition: border-color var(--eg-dur) ease; }\n.eg-wk-chip.is-copy:hover { border-color: var(--eg-accent); }\n\n.eg-wk-forecast { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }\n.eg-wk-fc-col { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-wk-fc-track {\n  width: 100%; max-width: 22px; height: 24px; border-radius: 4px; background: var(--eg-bg-2);\n  display: flex; align-items: flex-end; overflow: hidden;\n}\n.eg-wk-fc-fill { width: 100%; background: color-mix(in srgb, var(--eg-warn) 82%, var(--eg-bg)); border-radius: 3px; }\n\n.eg-wk-buckets { margin-top: 9px; }\n.eg-wk-bucket-bar { height: 7px; border-radius: 999px; overflow: hidden; display: flex; background: var(--eg-bg-2); }\n.eg-wk-bucket-bar .is-high { background: var(--eg-ok); }\n.eg-wk-bucket-bar .is-mid { background: var(--eg-accent); }\n.eg-wk-bucket-bar .is-low { background: var(--eg-bad); }\n.eg-wk-bucket-labels {\n  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;\n  margin-top: 5px; font-size: 11px; color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n}\n\n.eg-wk-toggle-samples {\n  width: 100%; display: flex; align-items: center; justify-content: space-between;\n  border: none; background: transparent; padding: 0; cursor: pointer;\n  font: 600 11.5px/1.3 var(--eg-font); color: var(--eg-ink-2);\n}\n.eg-wk-toggle-samples:hover { color: var(--eg-ink); }\n.eg-wk-samples { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }\n.eg-wk-sample {\n  padding: 8px 10px; border-radius: 8px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font-size: 11.5px; line-height: 1.5;\n}\n.eg-wk-sample-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }\n.eg-wk-sample-zh { font-weight: 600; color: var(--eg-ink); }\n.eg-wk-score { font-weight: 700; color: var(--eg-warn-strong); flex: 0 0 auto; font-variant-numeric: tabular-nums; }\n.eg-wk-score.is-low { color: var(--eg-bad); }\n.eg-wk-sample-ans { margin-top: 3px; color: var(--eg-ink-2); }\n.eg-wk-sample-ref { margin-top: 2px; font-family: var(--eg-en); color: var(--eg-ink); }\n\n.eg-wk-asr-list { display: flex; flex-direction: column; gap: 5px; }\n.eg-wk-asr-item {\n  padding: 6px 9px; border-radius: 8px; background: var(--eg-bg-2); font-size: 11.5px; color: var(--eg-ink);\n}\n\n.eg-wk-insight {\n  margin-top: 10px; padding: 8px 10px; border-radius: 8px;\n  background: color-mix(in srgb, var(--eg-accent) 6%, var(--eg-bg-2));\n  font-size: 12px; color: var(--eg-ink); line-height: 1.55;\n}\n.eg-wk-empty-inline { margin-top: 8px; font-size: 11.5px; color: var(--eg-ink-2); line-height: 1.55; }\n\n.eg-wk-patterns { display: flex; flex-direction: column; gap: 8px; }\n.eg-wk-pattern {\n  padding: 9px 11px; border-radius: 9px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-wk-pattern-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.eg-wk-pattern-tag { font: 650 12.5px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-src {\n  font: 600 10.5px/1 var(--eg-font); padding: 2px 7px; border-radius: 999px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2);\n}\n.eg-wk-pattern-detail { margin-top: 4px; font-size: 12px; color: var(--eg-ink-2); line-height: 1.5; }\n.eg-wk-pattern-ex { margin-top: 4px; font-size: 11.5px; font-family: var(--eg-en); color: var(--eg-ink); }\n\n.eg-wk-exprs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }\n@container (max-width: 380px) {\n  .eg-wk-exprs { grid-template-columns: 1fr; }\n}\n.eg-wk-expr {\n  appearance: none; -webkit-appearance: none; text-align: left;\n  padding: 8px 10px; border-radius: 9px; border: 1px solid var(--eg-line); background: var(--eg-bg-2);\n  cursor: pointer; transition: border-color var(--eg-dur) ease;\n}\n.eg-wk-expr:hover { border-color: var(--eg-accent); }\n.eg-wk-expr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }\n.eg-wk-expr-en { font: 650 12.5px/1.3 var(--eg-en); color: var(--eg-ink); }\n.eg-wk-expr-copy { font-size: 10.5px; color: var(--eg-accent-ink); flex: 0 0 auto; }\n.eg-wk-expr-zh { margin-top: 2px; font-size: 11.5px; color: var(--eg-ink-2); }\n.eg-wk-expr-note { margin-top: 3px; font-size: 11px; color: var(--eg-ink-2); opacity: .9; }\n\n.eg-wk-plan { display: flex; flex-direction: column; gap: 8px; }\n.eg-wk-plan-item { display: flex; align-items: flex-start; gap: 9px; }\n.eg-wk-plan-num {\n  width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto;\n  background: var(--eg-accent); color: var(--eg-on-accent);\n  display: inline-flex; align-items: center; justify-content: center;\n  font: 700 11px/1 var(--eg-font); margin-top: 1px;\n}\n.eg-wk-plan-body { min-width: 0; flex: 1 1 auto; }\n.eg-wk-plan-title { font: 650 12.5px/1.35 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-plan-detail { margin-top: 2px; font-size: 11.5px; color: var(--eg-ink-2); line-height: 1.5; }\n";
+var weekly_default = "/* ===== weekly report ===== */\n.eg-dash-subtabs {\n  position: relative;\n  display: inline-flex; align-items: center; gap: 2px; padding: 2px;\n  border-radius: 999px; background: var(--eg-seg-bg); border: 1px solid var(--eg-line);\n}\n.eg-dash-subtab {\n  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px;\n  appearance: none; -webkit-appearance: none;\n  height: 26px; padding: 0 11px; border: none; border-radius: 999px;\n  background: transparent; color: var(--eg-ink-2); cursor: pointer;\n  font: 550 12px/1 var(--eg-font);\n  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-dash-subtab:hover:not(.active) { color: var(--eg-ink); }\n.eg-dash-subtab.active { color: var(--eg-ink); font-weight: 650; }\n.eg-dash-subtabs:not(.has-slider) .eg-dash-subtab.active {\n  background: var(--eg-bg);\n  border: 1px solid var(--eg-seg-thumb-border);\n  box-shadow: var(--eg-seg-thumb-shadow);\n}\n.eg-dash-subtab:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }\n.eg-weekly-dot {\n  width: 6px; height: 6px; border-radius: 50%; background: var(--eg-accent); flex: 0 0 auto;\n}\n\n.eg-wk { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }\n.eg-wk-subbar {\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;\n  padding: 10px 12px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);\n}\n.eg-wk-subinfo { min-width: 0; flex: 1 1 auto; }\n.eg-wk-subrow { display: flex; align-items: center; gap: 7px; }\n.eg-wk-status-dot {\n  width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;\n  background: var(--eg-ink-2); opacity: .45;\n}\n.eg-wk-status-dot.is-on { background: var(--eg-ok); opacity: 1; }\n.eg-wk-sublabel { font: 600 12px/1.4 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-subactions { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }\n.eg-wk-genbtn { height: 28px; padding: 0 11px; font-size: 12px; }\n\n.eg-wk-notice {\n  padding: 9px 12px; border-radius: 10px;\n  background: color-mix(in srgb, var(--eg-accent) 7%, var(--eg-bg-2));\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 20%, var(--eg-line));\n  font-size: var(--eg-fs-xs); color: var(--eg-ink);\n}\n\n.eg-wk-archive {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n}\n.eg-wk-pills {\n  display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 0;\n}\n.eg-wk-pills::-webkit-scrollbar { display: none; }\n.eg-wk-pill {\n  appearance: none; -webkit-appearance: none;\n  display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;\n  height: 26px; padding: 0 10px; border-radius: 999px;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  font: 600 11.5px/1 var(--eg-font); font-variant-numeric: tabular-nums; cursor: pointer;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-wk-pill:hover:not(.active) { border-color: var(--eg-line-2); color: var(--eg-ink); }\n.eg-wk-pill.active { border-color: var(--eg-accent); background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg)); color: var(--eg-ink); }\n.eg-wk-pill-tag { font-style: normal; font-size: 10px; opacity: .78; }\n.eg-wk-del {\n  appearance: none; -webkit-appearance: none; flex: 0 0 auto;\n  border: 1px solid var(--eg-line); background: var(--eg-bg); color: var(--eg-ink-2);\n  height: 26px; padding: 0 9px; border-radius: 7px; font: 600 11px/1 var(--eg-font); cursor: pointer;\n  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease;\n}\n.eg-wk-del:hover:not(:disabled) { border-color: var(--eg-bad); color: var(--eg-bad); }\n.eg-wk-del.is-confirm {\n  border-color: color-mix(in srgb, var(--eg-bad) 45%, transparent);\n  background: color-mix(in srgb, var(--eg-bad) 10%, var(--eg-bg));\n  color: var(--eg-bad);\n}\n.eg-wk-del:disabled { opacity: .45; cursor: not-allowed; }\n\n.eg-wk-empty {\n  padding: 28px 16px; border: 1px dashed var(--eg-line); border-radius: 12px;\n  text-align: center; background: var(--eg-bg);\n}\n.eg-wk-empty-title { font: 700 14px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-empty-desc { margin-top: 6px; font-size: var(--eg-fs-xs); color: var(--eg-ink-2); line-height: 1.6; }\n\n.eg-wk-content { display: flex; flex-direction: column; gap: 11px; }\n.eg-wk-hero {\n  padding: 13px 15px; border-radius: 12px;\n  border: 1px solid color-mix(in srgb, var(--eg-accent) 22%, var(--eg-line));\n  background: color-mix(in srgb, var(--eg-accent) 4%, var(--eg-bg));\n}\n.eg-wk-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.eg-wk-period { font: 600 11.5px/1 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink-2); }\n.eg-wk-badge {\n  font: 600 10.5px/1 var(--eg-font); padding: 3px 8px; border-radius: 999px;\n}\n.eg-wk-badge.is-sched { background: color-mix(in srgb, var(--eg-accent) 13%, transparent); color: var(--eg-accent-ink); }\n.eg-wk-badge.is-manual { background: var(--eg-bg-2); color: var(--eg-ink-2); }\n.eg-wk-headline { margin-top: 7px; font: 700 14.5px/1.4 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-summary { margin-top: 6px; font-size: var(--eg-fs-xs); color: var(--eg-ink-2); line-height: 1.6; }\n.eg-wk-fallback-bar {\n  margin-top: 9px; padding: 7px 10px; border-radius: 8px;\n  background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;\n  font-size: 11.5px; color: var(--eg-ink-2);\n}\n.eg-wk-enrichbtn {\n  appearance: none; -webkit-appearance: none;\n  border: 1px solid var(--eg-accent); background: var(--eg-accent); color: var(--eg-on-accent);\n  height: 24px; padding: 0 10px; border-radius: 6px; font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n}\n.eg-wk-enrichbtn:disabled { opacity: .55; cursor: not-allowed; }\n\n.eg-wk-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }\n@container (max-width: 380px) {\n  .eg-wk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n}\n.eg-wk-kpi {\n  padding: 10px 8px; border: 1px solid var(--eg-line); border-radius: 11px; background: var(--eg-bg);\n  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px;\n}\n.eg-wk-kpi-label { font-size: 11px; color: var(--eg-ink-2); }\n.eg-wk-kpi-val { font: 700 18px/1.15 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink); }\n.eg-wk-kpi-val small { font-size: 11px; font-weight: 500; color: var(--eg-ink-2); margin-left: 2px; }\n.eg-wk-delta {\n  font: 600 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums;\n  padding: 2px 6px; border-radius: 999px;\n}\n.eg-wk-delta.is-up { color: var(--eg-ok); background: color-mix(in srgb, var(--eg-ok) 11%, transparent); }\n.eg-wk-delta.is-down { color: var(--eg-bad); background: color-mix(in srgb, var(--eg-bad) 10%, transparent); }\n.eg-wk-delta.is-flat { color: var(--eg-ink-2); background: var(--eg-bg-2); }\n\n.eg-wk-chart-card, .eg-wk-card {\n  padding: 12px 14px; border: 1px solid var(--eg-line); border-radius: 12px; background: var(--eg-bg);\n}\n.eg-wk-chart-head, .eg-wk-card-head {\n  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;\n}\n.eg-wk-chart-head { font: 650 12px/1.3 var(--eg-font); color: var(--eg-ink); margin-bottom: 10px; }\n.eg-wk-legend { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 500; color: var(--eg-ink-2); }\n.eg-wk-legend span { display: inline-flex; align-items: center; gap: 4px; }\n.eg-wk-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }\n.eg-wk-legend i.is-word, .eg-wk-seg.is-word { background: var(--eg-accent); }\n.eg-wk-legend i.is-phrase, .eg-wk-seg.is-phrase { background: var(--eg-ok); }\n.eg-wk-legend i.is-coach, .eg-wk-seg.is-coach { background: var(--eg-warn); }\n\n.eg-wk-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }\n.eg-wk-bar-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }\n.eg-wk-bar-track {\n  width: 100%; max-width: 24px; height: 48px; border-radius: 5px;\n  background: var(--eg-bg-2); display: flex; align-items: flex-end; overflow: hidden; padding: 1px;\n}\n.eg-wk-bar-stack {\n  width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px;\n}\n.eg-wk-seg { width: 100%; min-height: 2px; border-radius: 2px; }\n.eg-wk-bar-empty { width: 100%; height: 2px; background: var(--eg-line); border-radius: 2px; }\n.eg-wk-bar-val { font: 600 10.5px/1 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink-2); }\n.eg-wk-bar-day { font: 500 10px/1 var(--eg-font); font-variant-numeric: tabular-nums; color: var(--eg-ink-2); }\n\n.eg-wk-card-title { font: 700 13.5px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-card-meta { font: 600 11.5px/1.3 var(--eg-font); color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n\n.eg-wk-bankprog { margin-top: 9px; }\n.eg-wk-bankprog-text {\n  display: flex; justify-content: space-between; gap: 8px;\n  font-size: 11.5px; color: var(--eg-ink-2); margin-bottom: 5px; font-variant-numeric: tabular-nums;\n}\n.eg-wk-progbar {\n  height: 7px; border-radius: 999px;\n  background: color-mix(in srgb, var(--eg-ink) 7%, var(--eg-bg-2));\n  box-shadow: inset 0 0 0 1px var(--eg-line);\n  overflow: hidden; display: flex; gap: 1px;\n}\n.eg-wk-prog-mastered {\n  height: 100%; min-width: 4px; border-radius: 999px; background: var(--eg-ok);\n  transition: width .28s var(--eg-ease);\n}\n.eg-wk-prog-learning {\n  height: 100%; min-width: 4px; border-radius: 999px; background: var(--eg-accent); opacity: .75;\n  transition: width .28s var(--eg-ease);\n}\n\n.eg-wk-subsec { margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--eg-line); }\n.eg-wk-subhead {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n  font: 600 11.5px/1.3 var(--eg-font); color: var(--eg-ink-2); margin-bottom: 7px;\n}\n.eg-wk-muted { font-weight: 500; font-variant-numeric: tabular-nums; }\n.eg-wk-linkbtn {\n  appearance: none; -webkit-appearance: none; border: none; background: transparent; padding: 0;\n  color: var(--eg-accent-ink); font: 600 11.5px/1 var(--eg-font); cursor: pointer;\n}\n.eg-wk-linkbtn:hover { text-decoration: underline; }\n\n.eg-wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }\n.eg-wk-chip {\n  display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 9px;\n  border-radius: 999px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font-size: 11.5px; color: var(--eg-ink-2); max-width: 100%;\n}\n.eg-wk-chip b { color: var(--eg-ink); font-weight: 650; }\n.eg-wk-chip em { font-style: normal; font-size: 10.5px; color: var(--eg-ink-2); }\n.eg-wk-chip.is-bad { border-color: color-mix(in srgb, var(--eg-bad) 45%, var(--eg-line)); }\n.eg-wk-chip.is-copy { cursor: pointer; transition: border-color var(--eg-dur) ease; }\n.eg-wk-chip.is-copy:hover { border-color: var(--eg-accent); }\n\n.eg-wk-forecast { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }\n.eg-wk-fc-col { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--eg-ink-2); font-variant-numeric: tabular-nums; }\n.eg-wk-fc-track {\n  width: 100%; max-width: 22px; height: 24px; border-radius: 4px; background: var(--eg-bg-2);\n  display: flex; align-items: flex-end; overflow: hidden;\n}\n.eg-wk-fc-fill { width: 100%; background: color-mix(in srgb, var(--eg-warn) 82%, var(--eg-bg)); border-radius: 3px; }\n\n.eg-wk-buckets { margin-top: 9px; }\n.eg-wk-bucket-bar { height: 7px; border-radius: 999px; overflow: hidden; display: flex; background: var(--eg-bg-2); }\n.eg-wk-bucket-bar .is-high { background: var(--eg-ok); }\n.eg-wk-bucket-bar .is-mid { background: var(--eg-accent); }\n.eg-wk-bucket-bar .is-low { background: var(--eg-bad); }\n.eg-wk-bucket-labels {\n  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;\n  margin-top: 5px; font-size: 11px; color: var(--eg-ink-2); font-variant-numeric: tabular-nums;\n}\n\n.eg-wk-toggle-samples {\n  width: 100%; display: flex; align-items: center; justify-content: space-between;\n  border: none; background: transparent; padding: 0; cursor: pointer;\n  font: 600 11.5px/1.3 var(--eg-font); color: var(--eg-ink-2);\n}\n.eg-wk-toggle-samples:hover { color: var(--eg-ink); }\n.eg-wk-caret { display: inline-block; transition: transform .22s var(--eg-ease); }\n.eg-wk-caret.open { transform: rotate(90deg); }\n.eg-wk-samples { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }\n.eg-wk-sample {\n  padding: 8px 10px; border-radius: 8px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n  font-size: 11.5px; line-height: 1.5;\n}\n.eg-wk-sample-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }\n.eg-wk-sample-zh { font-weight: 600; color: var(--eg-ink); }\n.eg-wk-score { font-weight: 700; color: var(--eg-warn-strong); flex: 0 0 auto; font-variant-numeric: tabular-nums; }\n.eg-wk-score.is-low { color: var(--eg-bad); }\n.eg-wk-sample-ans { margin-top: 3px; color: var(--eg-ink-2); }\n.eg-wk-sample-ref { margin-top: 2px; font-family: var(--eg-en); color: var(--eg-ink); }\n\n.eg-wk-asr-list { display: flex; flex-direction: column; gap: 5px; }\n.eg-wk-asr-item {\n  padding: 6px 9px; border-radius: 8px; background: var(--eg-bg-2); font-size: 11.5px; color: var(--eg-ink);\n}\n\n.eg-wk-insight {\n  margin-top: 10px; padding: 8px 10px; border-radius: 8px;\n  background: color-mix(in srgb, var(--eg-accent) 6%, var(--eg-bg-2));\n  font-size: 12px; color: var(--eg-ink); line-height: 1.55;\n}\n.eg-wk-empty-inline { margin-top: 8px; font-size: 11.5px; color: var(--eg-ink-2); line-height: 1.55; }\n\n.eg-wk-patterns { display: flex; flex-direction: column; gap: 8px; }\n.eg-wk-pattern {\n  padding: 9px 11px; border-radius: 9px; background: var(--eg-bg-2); border: 1px solid var(--eg-line);\n}\n.eg-wk-pattern-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.eg-wk-pattern-tag { font: 650 12.5px/1.3 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-src {\n  font: 600 10.5px/1 var(--eg-font); padding: 2px 7px; border-radius: 999px;\n  background: var(--eg-bg); border: 1px solid var(--eg-line); color: var(--eg-ink-2);\n}\n.eg-wk-pattern-detail { margin-top: 4px; font-size: 12px; color: var(--eg-ink-2); line-height: 1.5; }\n.eg-wk-pattern-ex { margin-top: 4px; font-size: 11.5px; font-family: var(--eg-en); color: var(--eg-ink); }\n\n.eg-wk-exprs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }\n@container (max-width: 380px) {\n  .eg-wk-exprs { grid-template-columns: 1fr; }\n}\n.eg-wk-expr {\n  appearance: none; -webkit-appearance: none; text-align: left;\n  padding: 8px 10px; border-radius: 9px; border: 1px solid var(--eg-line); background: var(--eg-bg-2);\n  cursor: pointer; transition: border-color var(--eg-dur) ease;\n}\n.eg-wk-expr:hover { border-color: var(--eg-accent); }\n.eg-wk-expr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }\n.eg-wk-expr-en { font: 650 12.5px/1.3 var(--eg-en); color: var(--eg-ink); }\n.eg-wk-expr-copy { font-size: 10.5px; color: var(--eg-accent-ink); flex: 0 0 auto; }\n.eg-wk-expr-zh { margin-top: 2px; font-size: 11.5px; color: var(--eg-ink-2); }\n.eg-wk-expr-note { margin-top: 3px; font-size: 11px; color: var(--eg-ink-2); opacity: .9; }\n\n.eg-wk-plan { display: flex; flex-direction: column; gap: 8px; }\n.eg-wk-plan-item { display: flex; align-items: flex-start; gap: 9px; }\n.eg-wk-plan-num {\n  width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto;\n  background: var(--eg-accent); color: var(--eg-on-accent);\n  display: inline-flex; align-items: center; justify-content: center;\n  font: 700 11px/1 var(--eg-font); margin-top: 1px;\n}\n.eg-wk-plan-body { min-width: 0; flex: 1 1 auto; }\n.eg-wk-plan-title { font: 650 12.5px/1.35 var(--eg-font); color: var(--eg-ink); }\n.eg-wk-plan-detail { margin-top: 2px; font-size: 11.5px; color: var(--eg-ink-2); line-height: 1.5; }\n";
 
 // src/client/styles/reduced-motion.css
-var reduced_motion_default = "@media (prefers-reduced-motion: reduce) {\n  .eg-panel, .eg-panel.is-closing, .eg-view, .eg-view > *, .eg-stage-in, .eg-fb, .eg-fb-ref, .eg-fb-tip, .eg-fb-actions,\n  .eg-fb-mine, .eg-fb-corr, .eg-fb-hl, .eg-fb-analysis, .eg-fb-analysis-body,\n  .eg-letters.is-bad, .eg-letter.is-pop, .eg-letters.is-ok .eg-letter.ok, .eg-hist-day.is-flash,\n  .eg-notice, .eg-import, .eg-preview, .eg-word-stage, .eg-srs-done, .eg-word-miss, .eg-word .eg-eg.done, .eg-rpop.is-ready, .eg-rslot, .eg-rslot-row, .eg-rexplain, .eg-wchip.is-enter, .eg-wchip.is-leave, .eg-sent.is-enter, .eg-sent.is-leave, .eg-stream-caret, .eg-stream-pill::before, .eg-coach-dot, .eg-coach-card, .eg-coach-analyzing, .eg-coach-stage, .eg-weekly-pill-dot { animation: none !important; }\n  .eg-confetti { display: none; }\n  .eg-root *, .eg-panel * { transition: none !important; }\n}\n";
+var reduced_motion_default = "@media (prefers-reduced-motion: reduce) {\n  .eg-root, .eg-root *, .eg-root *::before, .eg-root *::after,\n  .eg-panel, .eg-panel *, .eg-panel *::before, .eg-panel *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n  .eg-spin,\n  .eg-btn.primary.is-loading::after {\n    animation-duration: 1.8s !important;\n    animation-iteration-count: infinite !important;\n  }\n  .eg-confetti { display: none !important; }\n}\n";
 
 // src/client/core/style.js
 var STYLE_ID = "eg-dock-style";
@@ -1536,12 +2001,39 @@ function EnglishGymPill(props) {
 }
 
 // src/client/shell/EnglishGymBoard.jsx
-var import_react50 = __toESM(require("react"), 1);
+var import_react51 = __toESM(require("react"), 1);
 
 // src/client/core/hooks.js
 var import_react7 = __toESM(require("react"), 1);
-var { useLayoutEffect, useEffect: useEffect7 } = import_react7.default;
+var { useLayoutEffect, useEffect: useEffect7, useState: useState3 } = import_react7.default;
 var useIsoLayoutEffect = typeof window !== "undefined" && useLayoutEffect ? useLayoutEffect : useEffect7;
+function useScrollFade(ref, deps = [], axis = "y") {
+  const [fade, setFade] = useState3({ start: false, end: false });
+  useEffect7(() => {
+    const el = ref && ref.current;
+    if (!el || typeof window === "undefined") return void 0;
+    const update = () => {
+      const start = axis === "x" ? el.scrollLeft > 3 : el.scrollTop > 3;
+      const end = axis === "x" ? el.scrollLeft + el.clientWidth < el.scrollWidth - 3 : el.scrollTop + el.clientHeight < el.scrollHeight - 3;
+      setFade((prev) => prev.start === start && prev.end === end ? prev : { start, end });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    let ro = null;
+    if (typeof ResizeObserver === "function") {
+      ro = new ResizeObserver(update);
+      ro.observe(el);
+      if (el.firstElementChild) ro.observe(el.firstElementChild);
+    }
+    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(update) : 0;
+    return () => {
+      el.removeEventListener("scroll", update);
+      if (ro) ro.disconnect();
+      if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
+    };
+  }, [ref, axis, ...deps]);
+  return axis === "y" ? { top: fade.start, bottom: fade.end, start: fade.start, end: fade.end } : { left: fade.start, right: fade.end, start: fade.start, end: fade.end };
+}
 
 // src/client/components/motion.js
 var import_react8 = require("react");
@@ -1739,6 +2231,8 @@ function useBoardGeom(open) {
   }, []);
   const dragRef = (0, import_react10.useRef)(null);
   const resizeRef = (0, import_react10.useRef)(null);
+  const [dragging, setDragging] = (0, import_react10.useState)(false);
+  const [resizing, setResizing] = (0, import_react10.useState)(false);
   const onPanelDown = (0, import_react10.useCallback)((e) => {
     if (e.button !== 0 || dragRef.current) return;
     const t = e.target;
@@ -1747,6 +2241,7 @@ function useBoardGeom(open) {
       return;
     e.preventDefault();
     dragRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current };
+    setDragging(true);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -1764,6 +2259,7 @@ function useBoardGeom(open) {
       const d = dragRef.current;
       if (!d || d.id !== e.pointerId) return;
       dragRef.current = null;
+      setDragging(false);
       try {
         if (e.currentTarget.hasPointerCapture(d.id)) e.currentTarget.releasePointerCapture(d.id);
       } catch {
@@ -1777,6 +2273,7 @@ function useBoardGeom(open) {
     e.preventDefault();
     e.stopPropagation();
     resizeRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current };
+    setResizing(true);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -1796,6 +2293,7 @@ function useBoardGeom(open) {
       const d = resizeRef.current;
       if (!d || d.id !== e.pointerId) return;
       resizeRef.current = null;
+      setResizing(false);
       try {
         if (e.currentTarget.hasPointerCapture(d.id)) e.currentTarget.releasePointerCapture(d.id);
       } catch {
@@ -1806,6 +2304,8 @@ function useBoardGeom(open) {
   );
   return {
     geom,
+    dragging,
+    resizing,
     onPanelDown,
     onPanelMove,
     onPanelUp,
@@ -2032,7 +2532,7 @@ var import_react14 = __toESM(require("react"), 1);
 
 // src/client/core/clipboard.js
 var import_react12 = __toESM(require("react"), 1);
-var { useState: useState7, useRef: useRef7, useCallback: useCallback5, useEffect: useEffect11 } = import_react12.default;
+var { useState: useState8, useRef: useRef7, useCallback: useCallback5, useEffect: useEffect11 } = import_react12.default;
 async function copyToClipboard(text) {
   const s = String(text ?? "");
   if (!s) return false;
@@ -2060,7 +2560,7 @@ async function copyToClipboard(text) {
   }
 }
 function useCopyFeedback(durationMs = 1500) {
-  const [copiedKey, setCopiedKey] = useState7(null);
+  const [copiedKey, setCopiedKey] = useState8(null);
   const timerRef = useRef7(null);
   useEffect11(() => () => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -2251,6 +2751,7 @@ function PhraseFeedback({
 }) {
   const { copied, copy, reset: resetCopy } = useCopyFeedback(1600);
   const explainAbortRef = (0, import_react14.useRef)(null);
+  const bodyRef = (0, import_react14.useRef)(null);
   const initialAnalysis = feedback && feedback.analysis ? feedback.analysis : null;
   const [analysis, setAnalysis] = (0, import_react14.useState)(initialAnalysis);
   const [analysisOpen, setAnalysisOpen] = (0, import_react14.useState)(
@@ -2259,6 +2760,7 @@ function PhraseFeedback({
   const [analysisLoading, setAnalysisLoading] = (0, import_react14.useState)(false);
   const [analysisError, setAnalysisError] = (0, import_react14.useState)("");
   const displayScore = useCountUp(feedback ? feedback.score : 0, !!feedback);
+  const bodyFade = useScrollFade(bodyRef, [feedback, analysisOpen, analysisLoading, analysis, analysisError]);
   (0, import_react14.useEffect)(() => {
     resetCopy();
     if (explainAbortRef.current) {
@@ -2360,29 +2862,51 @@ function PhraseFeedback({
     }
     requestAnalysis();
   }, [analysisLoading, analysisOpen, analysis, requestAnalysis]);
-  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb is-phrase " + verdict.tone, "data-nodrag": "true" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hero" }, /* @__PURE__ */ import_react14.default.createElement(ScoreRing, { score, displayScore }), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-verdict" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-headline" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-status" }, verdict.title), feedback.exact ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill tone" }, "完全匹配") : null, fromSession ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill" }, "结合当前会话") : null, attempt > 1 ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill" }, "第 " + attempt + " 次尝试") : null, delta > 0 ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill up" }, "↑ +" + delta + " 分") : null), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-sub" }, verdict.sub))), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-body" }, promptZh ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-prompt" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-tag" }, "原句"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-zh" }, promptZh)) : null, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-mine" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, /* @__PURE__ */ import_react14.default.createElement("span", { "aria-hidden": "true" }, ok ? "✓" : "✗"), "你的作答")), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-mine-text" + (mine ? "" : " empty") }, mine || "（未输入有效内容）")), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead-left" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, "参考译文"), bankWords.length ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-banktag", title: "融入的词库词" }, "词库 · " + bankWords.join(" / ")) : null), reference ? /* @__PURE__ */ import_react14.default.createElement(
-    "button",
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb is-phrase " + verdict.tone, "data-nodrag": "true" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hero" }, /* @__PURE__ */ import_react14.default.createElement(ScoreRing, { score, displayScore }), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-verdict" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-headline" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-status" }, verdict.title), feedback.exact ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill tone" }, "完全匹配") : null, fromSession ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill" }, "结合当前会话") : null, attempt > 1 ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill" }, "第 " + attempt + " 次尝试") : null, delta > 0 ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill up" }, "↑ +" + delta + " 分") : null), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-sub" }, verdict.sub))), /* @__PURE__ */ import_react14.default.createElement(
+    "div",
     {
-      type: "button",
-      className: "eg-copybtn" + (copied ? " copied" : ""),
-      onClick: handleCopy,
-      title: "复制参考译文"
+      ref: bodyRef,
+      className: "eg-fb-body eg-scroll-fade" + (bodyFade.top ? " has-fade-top" : "") + (bodyFade.bottom ? " has-fade-bottom" : "")
     },
-    copied ? "已复制 ✓" : "复制"
-  ) : null), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-ref-text" }, refParts.map(
-    (part, i) => i % 2 ? /* @__PURE__ */ import_react14.default.createElement("mark", { className: "eg-eg-hit", key: i }, part) : /* @__PURE__ */ import_react14.default.createElement("span", { key: i }, part)
-  ))), showCorrected ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-corr" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, "贴近你思路的改写")), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-corr-text" }, corrected)) : null, canExplain ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-analysis" + (analysisOpen ? " is-open" : "") }, /* @__PURE__ */ import_react14.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "eg-fb-analysis-toggle",
-      "aria-expanded": analysisOpen ? "true" : "false",
-      onClick: toggleAnalysis,
-      disabled: analysisLoading
-    },
-    /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-analysis-left" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "title" }, "翻译与语序解析")),
-    /* @__PURE__ */ import_react14.default.createElement("span", { className: "meta" }, analysisLoading ? "解析中…" : analysisOpen ? "收起" : hasAnalysisContent(analysis) ? "展开语序拆解" : "拆解语序与译法")
-  ), analysisOpen ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-analysis-body" }, analysisLoading ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-loading" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-spin" }), "正在拆解英文语序与译法…") : analysisError ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-err" }, /* @__PURE__ */ import_react14.default.createElement("span", null, analysisError), /* @__PURE__ */ import_react14.default.createElement("button", { type: "button", className: "eg-fb-analysis-retry", onClick: requestAnalysis }, "重试")) : hasAnalysisContent(analysis) ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, Array.isArray(analysis.blocks) && analysis.blocks.length ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-sec" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-sub" }, "英文组装顺序"), /* @__PURE__ */ import_react14.default.createElement("ol", { className: "eg-order-list" }, analysis.blocks.map((blk, bi) => /* @__PURE__ */ import_react14.default.createElement("li", { className: "eg-order-step", key: bi }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-num", "aria-hidden": "true" }, bi + 1), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-main" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-top" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-role" }, blk.role), /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-en" }, blk.en)), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-zh" }, blk.zh)))))) : null, analysis.orderNote ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-note" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "b" }, "语序思路"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "txt" }, analysis.orderNote)) : null, Array.isArray(analysis.points) && analysis.points.length ? /* @__PURE__ */ import_react14.default.createElement("ul", { className: "eg-analysis-pts" }, analysis.points.map((pt, pi) => /* @__PURE__ */ import_react14.default.createElement("li", { className: "eg-analysis-pt", key: pi }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "focus" }, pt.focus), /* @__PURE__ */ import_react14.default.createElement("span", { className: "note" }, pt.note)))) : null) : null) : null) : null, feedback.tip ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-tip" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "b" }, "点评"), /* @__PURE__ */ import_react14.default.createElement("span", null, feedback.tip)) : null, highlights.length ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl-lbl" }, "核心表达"), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl-list" }, highlights.map((item, i) => /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-hl-chip", key: i }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react14.default.createElement("span", { className: "zh" }, item.zh))))) : null), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-actions" }, ok ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement(
+    promptZh ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-prompt" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-tag" }, "原句"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-zh" }, promptZh)) : null,
+    /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-mine" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, /* @__PURE__ */ import_react14.default.createElement("span", { "aria-hidden": "true" }, ok ? "✓" : "✗"), "你的作答")), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-mine-text" + (mine ? "" : " empty") }, mine || "（未输入有效内容）")),
+    /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead-left" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, "参考译文"), bankWords.length ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-banktag", title: "融入的词库词" }, "词库 · " + bankWords.join(" / ")) : null), reference ? /* @__PURE__ */ import_react14.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "eg-copybtn" + (copied ? " copied" : ""),
+        onClick: handleCopy,
+        title: "复制参考译文"
+      },
+      copied ? "已复制 ✓" : "复制"
+    ) : null), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-ref-text" }, refParts.map(
+      (part, i) => i % 2 ? /* @__PURE__ */ import_react14.default.createElement("mark", { className: "eg-eg-hit", key: i }, part) : /* @__PURE__ */ import_react14.default.createElement("span", { key: i }, part)
+    ))),
+    showCorrected ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-corr" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, "贴近你思路的改写")), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-corr-text" }, corrected)) : null,
+    canExplain ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-analysis" + (analysisOpen ? " is-open" : "") }, /* @__PURE__ */ import_react14.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "eg-fb-analysis-toggle",
+        "aria-expanded": analysisOpen ? "true" : "false",
+        onClick: toggleAnalysis,
+        disabled: analysisLoading
+      },
+      /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-analysis-left" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "title" }, "翻译与语序解析")),
+      /* @__PURE__ */ import_react14.default.createElement("span", { className: "meta" }, analysisLoading ? "解析中…" : analysisOpen ? "收起" : hasAnalysisContent(analysis) ? "展开语序拆解" : "拆解语序与译法")
+    ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-collapse" + (analysisOpen ? " open" : ""), "aria-hidden": analysisOpen ? "false" : "true" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-analysis-body" }, analysisLoading ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-loading" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-spin" }), "正在拆解英文语序与译法…") : analysisError ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-err" }, /* @__PURE__ */ import_react14.default.createElement("span", null, analysisError), /* @__PURE__ */ import_react14.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "eg-fb-analysis-retry",
+        tabIndex: analysisOpen ? void 0 : -1,
+        onClick: requestAnalysis
+      },
+      "重试"
+    )) : hasAnalysisContent(analysis) ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, Array.isArray(analysis.blocks) && analysis.blocks.length ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-sec" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-sub" }, "英文组装顺序"), /* @__PURE__ */ import_react14.default.createElement("ol", { className: "eg-order-list" }, analysis.blocks.map((blk, bi) => /* @__PURE__ */ import_react14.default.createElement("li", { className: "eg-order-step", key: bi }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-num", "aria-hidden": "true" }, bi + 1), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-main" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-top" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-role" }, blk.role), /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-en" }, blk.en)), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-zh" }, blk.zh)))))) : null, analysis.orderNote ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-note" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "b" }, "语序思路"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "txt" }, analysis.orderNote)) : null, Array.isArray(analysis.points) && analysis.points.length ? /* @__PURE__ */ import_react14.default.createElement("ul", { className: "eg-analysis-pts" }, analysis.points.map((pt, pi) => /* @__PURE__ */ import_react14.default.createElement("li", { className: "eg-analysis-pt", key: pi }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "focus" }, pt.focus), /* @__PURE__ */ import_react14.default.createElement("span", { className: "note" }, pt.note)))) : null) : null)))) : null,
+    feedback.tip ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-tip" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "b" }, "点评"), /* @__PURE__ */ import_react14.default.createElement("span", null, feedback.tip)) : null,
+    highlights.length ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl-lbl" }, "核心表达"), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl-list" }, highlights.map((item, i) => /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-hl-chip", key: i }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react14.default.createElement("span", { className: "zh" }, item.zh))))) : null
+  ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-actions" }, ok ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement(
     "button",
     {
       className: "eg-btn primary",
@@ -2530,7 +3054,7 @@ function PhraseView({
 }
 
 // src/client/features/word/WordView.jsx
-var import_react23 = __toESM(require("react"), 1);
+var import_react24 = __toESM(require("react"), 1);
 
 // src/client/features/word/WordExampleBlock.jsx
 var import_react16 = __toESM(require("react"), 1);
@@ -2967,16 +3491,31 @@ function useWordPractice({ bankRev = 0 } = {}) {
 }
 
 // src/client/features/word/WordTopBar.jsx
+var import_react19 = __toESM(require("react"), 1);
+
+// src/client/components/SlidingTabs.jsx
 var import_react18 = __toESM(require("react"), 1);
-function WordTopBar({ mode, dueCount, busy, liveStats, learningCount, masteredCount, bankLabel, onSwitchMode }) {
-  const [hoverMode, setHoverMode] = (0, import_react18.useState)("");
+function SlidingTabs({
+  items,
+  value,
+  onChange,
+  onHoverChange,
+  ariaLabel,
+  role = "tablist",
+  className = "",
+  itemClassName = "",
+  indicatorClassName = "eg-seg-indicator",
+  disabled = false,
+  measureDeps = []
+}) {
   const [slider, setSlider] = (0, import_react18.useState)({ left: 0, width: 0, ready: false });
   const listRef = (0, import_react18.useRef)(null);
-  const tabRefs = (0, import_react18.useRef)({});
-  const shownMode = MODES.find((m) => m.id === (hoverMode || mode)) || MODES[0];
+  const itemRefs = (0, import_react18.useRef)({});
+  const list = Array.isArray(items) ? items : [];
+  const isTablist = role === "tablist";
   useIsoLayoutEffect(() => {
     const measure = () => {
-      const el = tabRefs.current && tabRefs.current[mode];
+      const el = itemRefs.current && itemRefs.current[value];
       if (!el) return;
       const left = el.offsetLeft;
       const width = el.offsetWidth;
@@ -2985,60 +3524,93 @@ function WordTopBar({ mode, dueCount, busy, liveStats, learningCount, masteredCo
       );
     };
     measure();
-    const raf = requestAnimationFrame(measure);
+    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
     let ro = null;
     if (typeof ResizeObserver === "function" && listRef.current) {
       ro = new ResizeObserver(measure);
       ro.observe(listRef.current);
     }
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
     };
-  }, [mode, dueCount]);
-  return /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-srs-bar", "data-nodrag": "true" }, /* @__PURE__ */ import_react18.default.createElement(
+  }, [value, list.length, ...measureDeps]);
+  return /* @__PURE__ */ import_react18.default.createElement(
     "div",
     {
       ref: listRef,
-      className: "eg-srs-modes" + (slider.ready ? " has-slider" : ""),
-      role: "tablist",
-      "aria-label": "出词模式",
-      onMouseLeave: () => setHoverMode("")
+      className: className + (slider.ready ? " has-slider" : ""),
+      role,
+      "aria-label": ariaLabel,
+      onMouseLeave: () => onHoverChange && onHoverChange("")
     },
     slider.ready ? /* @__PURE__ */ import_react18.default.createElement(
       "span",
       {
-        className: "eg-srs-indicator",
+        className: indicatorClassName,
         "aria-hidden": "true",
         style: { transform: "translateX(" + slider.left + "px)", width: slider.width + "px" }
       }
     ) : null,
-    MODES.map((m) => /* @__PURE__ */ import_react18.default.createElement(
-      "button",
-      {
-        key: m.id,
-        ref: (el) => {
-          tabRefs.current[m.id] = el;
+    list.map((item) => {
+      const active = item.id === value;
+      const itemDisabled = Boolean(disabled || item.disabled);
+      return /* @__PURE__ */ import_react18.default.createElement(
+        "button",
+        {
+          key: item.id,
+          ref: (el) => {
+            itemRefs.current[item.id] = el;
+          },
+          type: "button",
+          role: isTablist ? "tab" : void 0,
+          "aria-selected": isTablist ? active ? "true" : "false" : void 0,
+          "aria-pressed": !isTablist ? active ? "true" : "false" : void 0,
+          className: itemClassName + (active ? " active" : ""),
+          title: item.title,
+          disabled: itemDisabled,
+          onMouseEnter: () => onHoverChange && onHoverChange(item.id),
+          onFocus: () => onHoverChange && onHoverChange(item.id),
+          onBlur: () => onHoverChange && onHoverChange((prev) => prev === item.id ? "" : prev),
+          onClick: () => onChange && onChange(item.id)
         },
-        type: "button",
-        role: "tab",
-        "aria-selected": mode === m.id ? "true" : "false",
-        className: "eg-srs-mode" + (mode === m.id ? " active" : ""),
-        title: m.title,
-        disabled: busy,
-        onMouseEnter: () => setHoverMode(m.id),
-        onFocus: () => setHoverMode(m.id),
-        onBlur: () => setHoverMode((prev) => prev === m.id ? "" : prev),
-        onClick: () => onSwitchMode(m.id)
-      },
-      m.label,
-      m.id === "review" && dueCount > 0 ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-srs-due" }, String(dueCount)) : null
-    ))
-  ), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-srs-hint" }, shownMode.title), liveStats || bankLabel ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-srs-meta", title: "词库可在「设置 → 单词词库」切换" }, [bankLabel, liveStats ? "学习中 " + learningCount : "", liveStats ? "已掌握 " + masteredCount : ""].filter(Boolean).join(" · ")) : null);
+        /* @__PURE__ */ import_react18.default.createElement("span", null, item.label),
+        item.badge !== void 0 && item.badge !== null && item.badge !== "" ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-srs-due" }, String(item.badge)) : null,
+        item.dot ? /* @__PURE__ */ import_react18.default.createElement("i", { className: "eg-weekly-dot", "aria-label": item.dotLabel }) : null
+      );
+    })
+  );
+}
+
+// src/client/features/word/WordTopBar.jsx
+function WordTopBar({ mode, dueCount, busy, liveStats, learningCount, masteredCount, bankLabel, onSwitchMode }) {
+  const [hoverMode, setHoverMode] = (0, import_react19.useState)("");
+  const shownMode = MODES.find((m) => m.id === (hoverMode || mode)) || MODES[0];
+  const items = MODES.map((m) => ({
+    id: m.id,
+    label: m.label,
+    title: m.title,
+    badge: m.id === "review" && dueCount > 0 ? dueCount : null
+  }));
+  return /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-srs-bar", "data-nodrag": "true" }, /* @__PURE__ */ import_react19.default.createElement(
+    SlidingTabs,
+    {
+      items,
+      value: mode,
+      onChange: onSwitchMode,
+      onHoverChange: setHoverMode,
+      ariaLabel: "出词模式",
+      className: "eg-srs-modes",
+      itemClassName: "eg-srs-mode",
+      indicatorClassName: "eg-srs-indicator",
+      disabled: busy,
+      measureDeps: [dueCount]
+    }
+  ), /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-srs-hint" }, shownMode.title), liveStats || bankLabel ? /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-srs-meta", title: "词库可在「设置 → 单词词库」切换" }, [bankLabel, liveStats ? "学习中 " + learningCount : "", liveStats ? "已掌握 " + masteredCount : ""].filter(Boolean).join(" · ")) : null);
 }
 
 // src/client/features/word/WordLetterGrid.jsx
-var import_react19 = __toESM(require("react"), 1);
+var import_react20 = __toESM(require("react"), 1);
 function WordLetterGrid({
   cells,
   answered,
@@ -3053,7 +3625,7 @@ function WordLetterGrid({
   const target = String(reference || "").toLowerCase().replace(/[^a-z]/g, "");
   const letterGap = cells.length > 7 ? 8 : 10;
   const letterFont = cells.length > 12 ? 15 : cells.length > 9 ? 17 : 22;
-  return /* @__PURE__ */ import_react19.default.createElement(
+  return /* @__PURE__ */ import_react20.default.createElement(
     "div",
     {
       className: "eg-letters" + (answered ? " answered" + (ok ? " is-ok" : " is-bad") : ""),
@@ -3062,9 +3634,20 @@ function WordLetterGrid({
     cells.map((ch, i) => {
       const hint = !answered && i === 0 && firstLetterHint ? firstLetterHint : "";
       let cls = "eg-letter";
-      if (answered) cls += ok ? " ok" : " bad";
-      else if (hint) cls += " has-hint";
-      return /* @__PURE__ */ import_react19.default.createElement(
+      if (answered) {
+        if (ok) {
+          cls += " ok";
+        } else {
+          const typed = String(ch || "").toLowerCase();
+          const expected = target[i] || "";
+          if (typed && expected && typed === expected) cls += " ok";
+          else if (!typed && expected) cls += " miss";
+          else cls += " bad";
+        }
+      } else if (hint) {
+        cls += " has-hint";
+      }
+      return /* @__PURE__ */ import_react20.default.createElement(
         "input",
         {
           key: i,
@@ -3092,10 +3675,10 @@ function WordLetterGrid({
 }
 
 // src/client/features/word/WordFeedback.jsx
-var import_react22 = __toESM(require("react"), 1);
+var import_react23 = __toESM(require("react"), 1);
 
 // src/client/features/word/WordPhoneticRow.jsx
-var import_react21 = __toESM(require("react"), 1);
+var import_react22 = __toESM(require("react"), 1);
 
 // src/shared/respelling.js
 var RESPELLING_GUIDE = [
@@ -3509,45 +4092,49 @@ function buildRespellingDisplay({ uk, us, phonetic, word } = {}) {
 }
 
 // src/client/features/word/WordRespellingGuide.jsx
-var import_react20 = __toESM(require("react"), 1);
+var import_react21 = __toESM(require("react"), 1);
 function GuideGroup({ title, items }) {
   if (!items.length) return null;
-  return /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide-group" }, /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide-group-title" }, `${title}（${items.length}）`), /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide-grid" }, items.map((item) => /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide-item", key: item.code }, /* @__PURE__ */ import_react20.default.createElement("span", { className: "eg-respell-guide-code" }, item.code), /* @__PURE__ */ import_react20.default.createElement("span", { className: "eg-respell-guide-note" }, item.note)))));
+  return /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide-group" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide-group-title" }, `${title}（${items.length}）`), /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide-grid" }, items.map((item) => /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide-item", key: item.code }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-respell-guide-code" }, item.code), /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-respell-guide-note" }, item.note)))));
 }
-function WordRespellingGuide({ onClose }) {
-  const [query, setQuery] = (0, import_react20.useState)("");
-  const filteredGuide = (0, import_react20.useMemo)(() => filterRespellingGuide(query), [query]);
-  const vowelGuide = (0, import_react20.useMemo)(() => filteredGuide.filter((item) => item.group === "vowel"), [filteredGuide]);
-  const consonantGuide = (0, import_react20.useMemo)(() => filteredGuide.filter((item) => item.group === "consonant"), [filteredGuide]);
-  return /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide", role: "region", "aria-label": "通俗拼读速查" }, /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide-head" }, /* @__PURE__ */ import_react20.default.createElement("span", null, /* @__PURE__ */ import_react20.default.createElement("strong", null, "大写加粗"), " = 重读音节 · ", /* @__PURE__ */ import_react20.default.createElement("code", null, "-"), " = 音节拆分"), /* @__PURE__ */ import_react20.default.createElement(
+function WordRespellingGuide({ hidden = false, onClose }) {
+  const [query, setQuery] = (0, import_react21.useState)("");
+  const filteredGuide = (0, import_react21.useMemo)(() => filterRespellingGuide(query), [query]);
+  const vowelGuide = (0, import_react21.useMemo)(() => filteredGuide.filter((item) => item.group === "vowel"), [filteredGuide]);
+  const consonantGuide = (0, import_react21.useMemo)(() => filteredGuide.filter((item) => item.group === "consonant"), [filteredGuide]);
+  const tabIndex = hidden ? -1 : void 0;
+  return /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide", role: "region", "aria-label": "通俗拼读速查" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide-head" }, /* @__PURE__ */ import_react21.default.createElement("span", null, /* @__PURE__ */ import_react21.default.createElement("strong", null, "大写加粗"), " = 重读音节 · ", /* @__PURE__ */ import_react21.default.createElement("code", null, "-"), " = 音节拆分"), /* @__PURE__ */ import_react21.default.createElement(
     "button",
     {
       type: "button",
       className: "eg-respell-guide-close",
       "aria-label": "关闭速查",
+      tabIndex,
       onClick: onClose
     },
     "×"
-  )), /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-search-wrap" }, /* @__PURE__ */ import_react20.default.createElement(
+  )), /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-search-wrap" }, /* @__PURE__ */ import_react21.default.createElement(
     "input",
     {
       type: "text",
       className: "eg-respell-search",
       value: query,
+      tabIndex,
       onChange: (e) => setQuery(e.target.value),
       placeholder: "搜索拼读符号（共 39 种），如 air / th / zh…",
       "aria-label": "搜索拼读符号"
     }
-  ), query ? /* @__PURE__ */ import_react20.default.createElement(
+  ), query ? /* @__PURE__ */ import_react21.default.createElement(
     "button",
     {
       type: "button",
       className: "eg-respell-search-clear",
       "aria-label": "清空搜索",
+      tabIndex,
       onClick: () => setQuery("")
     },
     "×"
-  ) : null), /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide-body" }, !vowelGuide.length && !consonantGuide.length ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-respell-guide-empty" }, "未找到「" + query.trim() + "」对应的拼读说明") : /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, /* @__PURE__ */ import_react20.default.createElement(GuideGroup, { title: "元音 / 韵母", items: vowelGuide }), /* @__PURE__ */ import_react20.default.createElement(GuideGroup, { title: "辅音 / 声母", items: consonantGuide }))));
+  ) : null), /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide-body" }, !vowelGuide.length && !consonantGuide.length ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-respell-guide-empty" }, "未找到「" + query.trim() + "」对应的拼读说明") : /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement(GuideGroup, { title: "元音 / 韵母", items: vowelGuide }), /* @__PURE__ */ import_react21.default.createElement(GuideGroup, { title: "辅音 / 声母", items: consonantGuide }))));
 }
 
 // src/client/features/word/WordPhoneticRow.jsx
@@ -3558,19 +4145,19 @@ var MODE_META = {
 };
 function RespellingSyllables({ syllables }) {
   if (!Array.isArray(syllables) || !syllables.length) return null;
-  return /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-respell-word" }, syllables.map((syl, idx) => /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, { key: idx }, idx > 0 ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-respell-sep", "aria-hidden": "true" }, "-") : null, /* @__PURE__ */ import_react21.default.createElement("span", { className: syl.stress === 1 ? "eg-respell-syl is-stress" : "eg-respell-syl" }, syl.text))));
+  return /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-respell-word" }, syllables.map((syl, idx) => /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, { key: idx }, idx > 0 ? /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-respell-sep", "aria-hidden": "true" }, "-") : null, /* @__PURE__ */ import_react22.default.createElement("span", { className: syl.stress === 1 ? "eg-respell-syl is-stress" : "eg-respell-syl" }, syl.text))));
 }
 function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCyclePhoneticMode }) {
   const mode = phoneticMode || "ipa";
-  const [guideOpen, setGuideOpen] = (0, import_react21.useState)(false);
-  const wrapRef = (0, import_react21.useRef)(null);
-  const respelling = (0, import_react21.useMemo)(() => buildRespellingDisplay({ uk, us, phonetic, word }), [uk, us, phonetic, word]);
+  const [guideOpen, setGuideOpen] = (0, import_react22.useState)(false);
+  const wrapRef = (0, import_react22.useRef)(null);
+  const respelling = (0, import_react22.useMemo)(() => buildRespellingDisplay({ uk, us, phonetic, word }), [uk, us, phonetic, word]);
   const showIpa = mode === "ipa" || mode === "both" || !respelling;
   const showRespelling = Boolean(respelling && (mode === "respelling" || mode === "both"));
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     setGuideOpen(false);
   }, [uk, us, phonetic, word, mode]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     if (!guideOpen) return void 0;
     const onPointerDown = (e) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target)) {
@@ -3600,7 +4187,7 @@ function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCycle
     if (e && e.detail > 0 && e.currentTarget) e.currentTarget.blur();
     setGuideOpen((prev) => !prev);
   };
-  const tools = respelling ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-tools" }, /* @__PURE__ */ import_react21.default.createElement(
+  const tools = respelling ? /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-tools" }, /* @__PURE__ */ import_react22.default.createElement(
     "button",
     {
       type: "button",
@@ -3609,7 +4196,7 @@ function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCycle
       onClick: cycleMode
     },
     modeMeta.label
-  ), showRespelling ? /* @__PURE__ */ import_react21.default.createElement(
+  ), showRespelling ? /* @__PURE__ */ import_react22.default.createElement(
     "button",
     {
       type: "button",
@@ -3621,18 +4208,40 @@ function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCycle
     },
     "?"
   ) : null) : null;
-  return /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-phonetics-wrap", ref: wrapRef }, showIpa ? uk || us ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-phonetics", "aria-label": "英美音标" }, uk ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + uk + "/")) : null, us ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + us + "/")) : null, tools) : /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-phonetics", "aria-label": "音标" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + phonetic + "/")), tools) : null, showRespelling ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-phonetics eg-respell-row", "aria-label": "通俗拼读" }, respelling.kind === "dual" ? /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react21.default.createElement(RespellingSyllables, { syllables: respelling.uk.syllables })), /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react21.default.createElement(RespellingSyllables, { syllables: respelling.us.syllables }))) : /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-phonetic-tag is-respell" }, respelling.tag || "拼读"), /* @__PURE__ */ import_react21.default.createElement(RespellingSyllables, { syllables: respelling.syllables })), !showIpa ? tools : null) : null, guideOpen && showRespelling ? /* @__PURE__ */ import_react21.default.createElement(WordRespellingGuide, { onClose: () => setGuideOpen(false) }) : null);
+  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-phonetics-wrap", ref: wrapRef }, showIpa ? uk || us ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-phonetics", "aria-label": "英美音标" }, uk ? /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + uk + "/")) : null, us ? /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + us + "/")) : null, tools) : /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-phonetics", "aria-label": "音标" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + phonetic + "/")), tools) : null, showRespelling ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-phonetics eg-respell-row", "aria-label": "通俗拼读" }, respelling.kind === "dual" ? /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react22.default.createElement(RespellingSyllables, { syllables: respelling.uk.syllables })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react22.default.createElement(RespellingSyllables, { syllables: respelling.us.syllables }))) : /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-phonetic-tag is-respell" }, respelling.tag || "拼读"), /* @__PURE__ */ import_react22.default.createElement(RespellingSyllables, { syllables: respelling.syllables })), !showIpa ? tools : null) : null, showRespelling ? /* @__PURE__ */ import_react22.default.createElement(
+    "div",
+    {
+      className: "eg-collapse eg-respell-collapse" + (guideOpen ? " open" : ""),
+      "aria-hidden": guideOpen ? "false" : "true"
+    },
+    /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react22.default.createElement(WordRespellingGuide, { hidden: !guideOpen, onClose: () => setGuideOpen(false) }))
+  ) : null);
 }
 
 // src/client/features/word/WordFeedback.jsx
 function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCyclePhoneticMode, onRate }) {
+  const nextBadgeRef = (0, import_react23.useRef)(null);
+  const prevScheduleRef = (0, import_react23.useRef)(null);
+  const nextReviewText = res && res.srs ? res.srs.nextReviewText || "" : "";
+  const rating = res && res.srs ? res.srs.rating : null;
+  (0, import_react23.useEffect)(() => {
+    if (!res || !res.correct || !nextReviewText) {
+      prevScheduleRef.current = null;
+      return;
+    }
+    const key = `${rating ?? ""}|${nextReviewText}`;
+    if (prevScheduleRef.current && prevScheduleRef.current !== key) {
+      popElement(nextBadgeRef.current, "is-pulse", 340);
+    }
+    prevScheduleRef.current = key;
+  }, [res, nextReviewText, rating]);
   if (!res) return null;
   if (res.correct) {
-    return /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-fb ok" }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-fb-top" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-fb-status" }, "拼对了"), res.srs && res.srs.nextReviewText ? /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-srs-next" }, res.srs.nextReviewText) : null), res.srs && res.srs.canRate && res.srs.ratingPreviews ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-fsrs-rate", role: "group", "aria-label": "记忆体感评分（快捷键 1 / 2 / 3）" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-fsrs-rate-lbl" }, "记忆体感"), /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-fsrs-rate-btns" }, FSRS_RATINGS.map((opt) => {
+    return /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-fb ok" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-fb-top" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-fb-status" }, "拼对了"), nextReviewText ? /* @__PURE__ */ import_react23.default.createElement("span", { ref: nextBadgeRef, className: "eg-srs-next" }, nextReviewText) : null), res.srs && res.srs.canRate && res.srs.ratingPreviews ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-fsrs-rate", role: "group", "aria-label": "记忆体感评分（快捷键 1 / 2 / 3）" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-fsrs-rate-lbl" }, "记忆体感"), /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-fsrs-rate-btns" }, FSRS_RATINGS.map((opt) => {
       const preview = res.srs.ratingPreviews[opt.key];
       if (!preview) return null;
       const active = res.srs.rating === opt.rating;
-      return /* @__PURE__ */ import_react22.default.createElement(
+      return /* @__PURE__ */ import_react23.default.createElement(
         "button",
         {
           key: opt.key,
@@ -3643,11 +4252,11 @@ function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCyclePhon
           title: "快捷键 " + opt.keyHint + "：" + opt.label + "（" + preview.text + "）",
           onClick: () => onRate(opt.rating)
         },
-        /* @__PURE__ */ import_react22.default.createElement("kbd", { className: "eg-fsrs-key" }, opt.keyHint),
-        /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-fsrs-lbl" }, opt.label),
-        /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-fsrs-iv" }, preview.text)
+        /* @__PURE__ */ import_react23.default.createElement("kbd", { className: "eg-fsrs-key" }, opt.keyHint),
+        /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-fsrs-lbl" }, opt.label),
+        /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-fsrs-iv" }, preview.text)
       );
-    }))) : null, res.reference && /[^a-zA-Z]/.test(res.reference) ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference) : null, /* @__PURE__ */ import_react22.default.createElement(
+    }))) : null, res.reference && /[^a-zA-Z]/.test(res.reference) ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference) : null, /* @__PURE__ */ import_react23.default.createElement(
       WordPhoneticRow,
       {
         uk: res.uk,
@@ -3657,9 +4266,9 @@ function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCyclePhon
         phoneticMode,
         onCyclePhoneticMode
       }
-    ), /* @__PURE__ */ import_react22.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }));
+    ), /* @__PURE__ */ import_react23.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }));
   }
-  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-fb bad" }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-collapse eg-word-miss-wrap" + (!revealed ? " open" : ""), "aria-hidden": revealed ? "true" : "false" }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-word-miss" }, (res.revealed ? "已按错误记录，可再试一次或查看答案 · " : "拼写有误，可再试一次或查看答案 · ") + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")))), /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-collapse eg-word-reveal" + (revealed ? " open" : ""), "aria-hidden": revealed ? "false" : "true" }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-collapse-inner" }, res.revealed ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-word-miss is-reveal" }, "已按错误记录，可点“再试一次”拼写 · " + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")) : null, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference), /* @__PURE__ */ import_react22.default.createElement(
+  return /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-fb bad" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-collapse eg-word-miss-wrap" + (!revealed ? " open" : ""), "aria-hidden": revealed ? "true" : "false" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-miss" }, (res.revealed ? "已按错误记录，可再试一次或查看答案 · " : "拼写有误，可再试一次或查看答案 · ") + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")))), /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-collapse eg-word-reveal" + (revealed ? " open" : ""), "aria-hidden": revealed ? "false" : "true" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-collapse-inner" }, res.revealed ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-miss is-reveal" }, "已按错误记录，可点“再试一次”拼写 · " + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")) : null, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference), /* @__PURE__ */ import_react23.default.createElement(
     WordPhoneticRow,
     {
       uk: res.uk,
@@ -3669,7 +4278,7 @@ function WordFeedback({ res, revealed, busy, rateBusy, phoneticMode, onCyclePhon
       phoneticMode,
       onCyclePhoneticMode
     }
-  ), /* @__PURE__ */ import_react22.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }))));
+  ), /* @__PURE__ */ import_react23.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }))));
 }
 
 // src/client/features/word/WordView.jsx
@@ -3703,7 +4312,10 @@ function WordView({ bankRev = 0 } = {}) {
     setCell,
     onKey
   } = useWordPractice({ bankRev });
-  const topBar = /* @__PURE__ */ import_react23.default.createElement(
+  const mainRef = (0, import_react24.useRef)(null);
+  const answered = !!res;
+  const mainFade = useScrollFade(mainRef, [item && item.id, answered, revealed, phoneticMode, error]);
+  const topBar = /* @__PURE__ */ import_react24.default.createElement(
     WordTopBar,
     {
       mode,
@@ -3717,12 +4329,11 @@ function WordView({ bankRev = 0 } = {}) {
     }
   );
   if (!item) {
-    return /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-main" }, error ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-err" }, error) : /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-spin" }), "正在取词…"), error ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react23.default.createElement("button", { className: "eg-btn primary", onClick: () => load(), disabled: busy }, "重试")) : null));
+    return /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-main" }, error ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-err" }, error) : /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-spin" }), "正在取词…"), error ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react24.default.createElement("button", { className: "eg-btn primary", onClick: () => load(), disabled: busy }, "重试")) : null));
   }
   if (item.done) {
-    return /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-main" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-srs-done", key: "done-" + mode }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-srs-done-title" }, "到期单词已全部复习完成"), /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-srs-done-sub" }, (bankLabel ? bankLabel + "：" : "当前词库：") + "学习中 " + learningCount + " 词 · 已掌握 " + masteredCount + " 词"), /* @__PURE__ */ import_react23.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: busy, onClick: () => switchMode("smart") }, "切回智能模式继续学习"))));
+    return /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-main" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-srs-done", key: "done-" + mode }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-srs-done-title" }, "到期单词已全部复习完成"), /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-srs-done-sub" }, (bankLabel ? bankLabel + "：" : "当前词库：") + "学习中 " + learningCount + " 词 · 已掌握 " + masteredCount + " 词"), /* @__PURE__ */ import_react24.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: busy, onClick: () => switchMode("smart") }, "切回智能模式继续学习"))));
   }
-  const answered = !!res;
   const ok = answered && !!res.correct;
   const srsInfo = item.srs || null;
   const activeSrs = res && res.srs || srsInfo;
@@ -3731,7 +4342,7 @@ function WordView({ bankRev = 0 } = {}) {
   const showDots = srsInfo && srsInfo.kind !== "new" && srsFam > 0;
   const cleanMeaning = formatMeaning(item.zh);
   const meaningClass = "eg-zh" + (cleanMeaning.length > 28 ? " is-xlong" : cleanMeaning.length > 16 ? " is-long" : "");
-  const footerActions = answered ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-foot" }, ok ? /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, null, /* @__PURE__ */ import_react23.default.createElement(
+  const footerActions = answered ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-foot" }, ok ? /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       className: "eg-btn primary",
@@ -3741,7 +4352,7 @@ function WordView({ bankRev = 0 } = {}) {
       "aria-keyshortcuts": "Enter"
     },
     "下一个"
-  ), !(res.srs && res.srs.mastered) ? /* @__PURE__ */ import_react23.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握") : null) : /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, null, /* @__PURE__ */ import_react23.default.createElement(
+  ), !(res.srs && res.srs.mastered) ? /* @__PURE__ */ import_react24.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握") : null) : /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       className: "eg-btn primary",
@@ -3751,7 +4362,7 @@ function WordView({ bankRev = 0 } = {}) {
       "aria-keyshortcuts": "Enter"
     },
     "再试一次"
-  ), /* @__PURE__ */ import_react23.default.createElement(
+  ), /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       className: "eg-btn",
@@ -3760,7 +4371,7 @@ function WordView({ bankRev = 0 } = {}) {
       "aria-expanded": revealed ? "true" : "false"
     },
     revealed ? "收起答案" : "显示答案"
-  ), /* @__PURE__ */ import_react23.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "下一个"))) : /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-foot" }, /* @__PURE__ */ import_react23.default.createElement(
+  ), /* @__PURE__ */ import_react24.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "下一个")), /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-kbd", title: ok ? "按 Enter 进入下一个" : "按 Enter 重新拼写" }, /* @__PURE__ */ import_react24.default.createElement("kbd", null, "↵"), " ", ok ? "下一个" : "再试")) : /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-foot" }, /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       className: "eg-btn primary" + (busy ? " is-loading" : ""),
@@ -3769,7 +4380,7 @@ function WordView({ bankRev = 0 } = {}) {
       disabled: busy || cells.some((c) => !c)
     },
     "提交"
-  ), /* @__PURE__ */ import_react23.default.createElement(
+  ), /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       className: "eg-btn",
@@ -3778,66 +4389,73 @@ function WordView({ bankRev = 0 } = {}) {
       title: "直接查看答案并按错误记录，方便记下后重新拼写"
     },
     "查看答案"
-  ), /* @__PURE__ */ import_react23.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "换一个"), /* @__PURE__ */ import_react23.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握"), /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-kbd", title: "回车提交" }, /* @__PURE__ */ import_react23.default.createElement("kbd", null, "↵")));
-  return /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-main" }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-stage", key: item.id }, /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-word-meta" }, item.pos ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-pos-text", title: "词性提示" }, formatPos(item.pos)) : null, item.pos ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-meta-sep", "aria-hidden": "true" }, "·") : null, /* @__PURE__ */ import_react23.default.createElement(
-    "span",
+  ), /* @__PURE__ */ import_react24.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "换一个"), /* @__PURE__ */ import_react24.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握"), /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-kbd", title: "回车提交" }, /* @__PURE__ */ import_react24.default.createElement("kbd", null, "↵")));
+  return /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react24.default.createElement(
+    "div",
     {
-      className: "eg-srs-tag" + (srsInfo && srsInfo.kind === "review" ? " is-review" : ""),
-      title: memoryTooltip(srsInfo)
+      ref: mainRef,
+      className: "eg-word-main eg-scroll-fade" + (mainFade.top ? " has-fade-top" : "") + (mainFade.bottom ? " has-fade-bottom" : "")
     },
-    memoryLabel(srsInfo),
-    showDots ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-srs-dots", "aria-hidden": "true" }, Array.from({ length: srsMaxFam }, (_, idx) => /* @__PURE__ */ import_react23.default.createElement("i", { key: idx, className: "eg-srs-dot" + (idx < srsFam ? " on" : "") }))) : null,
-    srsInfo && srsInfo.isHardWord ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-srs-hard", title: "高难度或多次遗忘词汇" }, "易错") : null
-  )), /* @__PURE__ */ import_react23.default.createElement("div", { className: meaningClass }, cleanMeaning), !answered ? /* @__PURE__ */ import_react23.default.createElement(WordExampleBlock, { example: item.example }) : null, /* @__PURE__ */ import_react23.default.createElement(
-    WordLetterGrid,
-    {
-      cells,
-      answered,
-      ok,
-      reference: res && res.reference,
-      firstLetterHint: firstLetterHint && !answered ? item.firstLetter || "" : "",
-      busy,
-      inputRefs: refs,
-      onSetCell: setCell,
-      onKey
-    }
-  ), error ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-err" }, error) : null, /* @__PURE__ */ import_react23.default.createElement(
-    WordFeedback,
-    {
-      res,
-      revealed,
-      busy,
-      rateBusy,
-      phoneticMode,
-      onCyclePhoneticMode: cyclePhoneticMode,
-      onRate: rate
-    }
-  ))), footerActions);
+    /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-stage", key: item.id }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-meta" }, item.pos ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-pos-text", title: "词性提示" }, formatPos(item.pos)) : null, item.pos ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-meta-sep", "aria-hidden": "true" }, "·") : null, /* @__PURE__ */ import_react24.default.createElement(
+      "span",
+      {
+        className: "eg-srs-tag" + (srsInfo && srsInfo.kind === "review" ? " is-review" : ""),
+        title: memoryTooltip(srsInfo)
+      },
+      memoryLabel(srsInfo),
+      showDots ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-srs-dots", "aria-hidden": "true" }, Array.from({ length: srsMaxFam }, (_, idx) => /* @__PURE__ */ import_react24.default.createElement("i", { key: idx, className: "eg-srs-dot" + (idx < srsFam ? " on" : "") }))) : null,
+      srsInfo && srsInfo.isHardWord ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-srs-hard", title: "高难度或多次遗忘词汇" }, "易错") : null
+    )), /* @__PURE__ */ import_react24.default.createElement("div", { className: meaningClass }, cleanMeaning), item.example ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse eg-word-pre-eg" + (!answered ? " open" : ""), "aria-hidden": answered ? "true" : "false" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react24.default.createElement(WordExampleBlock, { example: item.example }))) : null, /* @__PURE__ */ import_react24.default.createElement(
+      WordLetterGrid,
+      {
+        cells,
+        answered,
+        ok,
+        reference: res && res.reference,
+        firstLetterHint: firstLetterHint && !answered ? item.firstLetter || "" : "",
+        busy,
+        inputRefs: refs,
+        onSetCell: setCell,
+        onKey
+      }
+    ), error ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-err" }, error) : null, /* @__PURE__ */ import_react24.default.createElement(
+      WordFeedback,
+      {
+        res,
+        revealed,
+        busy,
+        rateBusy,
+        phoneticMode,
+        onCyclePhoneticMode: cyclePhoneticMode,
+        onRate: rate
+      }
+    ))
+  ), footerActions);
 }
 
 // src/client/features/report/useReport.js
-var import_react24 = require("react");
+var import_react25 = require("react");
 function useReport({ open, active }) {
-  const [report, setReport] = (0, import_react24.useState)(null);
-  const [loading, setLoading] = (0, import_react24.useState)(false);
-  const [enriching, setEnriching] = (0, import_react24.useState)(false);
-  const [enrichError, setEnrichError] = (0, import_react24.useState)("");
-  const [error, setError] = (0, import_react24.useState)("");
-  const genRef = (0, import_react24.useRef)(0);
-  const abortRef = (0, import_react24.useRef)(null);
-  const enrichAbortRef = (0, import_react24.useRef)(null);
-  const startedRef = (0, import_react24.useRef)(false);
-  const reportRef = (0, import_react24.useRef)(null);
-  (0, import_react24.useEffect)(() => {
+  const [report, setReport] = (0, import_react25.useState)(null);
+  const [loading, setLoading] = (0, import_react25.useState)(false);
+  const [enriching, setEnriching] = (0, import_react25.useState)(false);
+  const [enrichError, setEnrichError] = (0, import_react25.useState)("");
+  const [error, setError] = (0, import_react25.useState)("");
+  const genRef = (0, import_react25.useRef)(0);
+  const abortRef = (0, import_react25.useRef)(null);
+  const enrichAbortRef = (0, import_react25.useRef)(null);
+  const startedRef = (0, import_react25.useRef)(false);
+  const reportRef = (0, import_react25.useRef)(null);
+  (0, import_react25.useEffect)(() => {
     reportRef.current = report;
   }, [report]);
-  (0, import_react24.useEffect)(() => {
+  (0, import_react25.useEffect)(() => {
     return () => {
       if (abortRef.current) abortRef.current.abort();
       if (enrichAbortRef.current) enrichAbortRef.current.abort();
     };
   }, []);
-  const runEnrich = (0, import_react24.useCallback)(async (target, gen) => {
+  const runEnrich = (0, import_react25.useCallback)(async (target, gen) => {
     if (!target || target.fallback || target.enriched !== false) return;
     if (enrichAbortRef.current) enrichAbortRef.current.abort();
     const ac = new AbortController();
@@ -3862,7 +4480,7 @@ function useReport({ open, active }) {
       if (gen === genRef.current) setEnriching(false);
     }
   }, []);
-  const refresh = (0, import_react24.useCallback)(
+  const refresh = (0, import_react25.useCallback)(
     async (force) => {
       const gen = ++genRef.current;
       if (abortRef.current) abortRef.current.abort();
@@ -3895,23 +4513,23 @@ function useReport({ open, active }) {
     },
     [runEnrich]
   );
-  const retryEnrich = (0, import_react24.useCallback)(() => {
+  const retryEnrich = (0, import_react25.useCallback)(() => {
     const current = reportRef.current;
     if (!current || current.fallback || current.enriched !== false) return;
     runEnrich(current, genRef.current);
   }, [runEnrich]);
-  (0, import_react24.useEffect)(() => {
+  (0, import_react25.useEffect)(() => {
     if (open && active && !report && !loading && !error && !startedRef.current) {
       refresh(false);
     }
   }, [open, active, report, loading, error, refresh]);
-  (0, import_react24.useEffect)(() => {
+  (0, import_react25.useEffect)(() => {
     if (!open && error) {
       startedRef.current = false;
       setError("");
     }
   }, [open, error]);
-  const invalidate = (0, import_react24.useCallback)(() => {
+  const invalidate = (0, import_react25.useCallback)(() => {
     genRef.current += 1;
     if (abortRef.current) {
       abortRef.current.abort();
@@ -3932,7 +4550,7 @@ function useReport({ open, active }) {
 }
 
 // src/client/features/report/ReportView.jsx
-var import_react29 = __toESM(require("react"), 1);
+var import_react30 = __toESM(require("react"), 1);
 
 // src/client/features/report/reportHighlight.js
 function segmentReportParagraphs(paragraphs, highlights, options = {}) {
@@ -4141,34 +4759,34 @@ function annotateSentenceSegments(sentenceEn, segs, hint = {}) {
 }
 
 // src/client/features/report/useReportWordPopover.js
-var import_react25 = require("react");
+var import_react26 = require("react");
 function useReportWordPopover({ report, reportRef }) {
-  const [active, setActive] = (0, import_react25.useState)(null);
-  const [popPos, setPopPos] = (0, import_react25.useState)(null);
-  const popRef = (0, import_react25.useRef)(null);
-  const termRefs = (0, import_react25.useRef)({});
-  const closeTimerRef = (0, import_react25.useRef)(null);
-  const cancelClose = (0, import_react25.useCallback)(() => {
+  const [active, setActive] = (0, import_react26.useState)(null);
+  const [popPos, setPopPos] = (0, import_react26.useState)(null);
+  const popRef = (0, import_react26.useRef)(null);
+  const termRefs = (0, import_react26.useRef)({});
+  const closeTimerRef = (0, import_react26.useRef)(null);
+  const cancelClose = (0, import_react26.useCallback)(() => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
   }, []);
-  const scheduleClose = (0, import_react25.useCallback)(() => {
+  const scheduleClose = (0, import_react26.useCallback)(() => {
     cancelClose();
     closeTimerRef.current = setTimeout(() => {
       setActive((prev) => prev && !prev.pinned ? null : prev);
     }, 140);
   }, [cancelClose]);
   const reportKey = report ? report.id || `${report.date || ""}|${report.title || ""}|${report.body || ""}` : "";
-  (0, import_react25.useEffect)(() => {
+  (0, import_react26.useEffect)(() => {
     cancelClose();
     setActive(null);
     setPopPos(null);
     termRefs.current = {};
   }, [reportKey, cancelClose]);
-  (0, import_react25.useEffect)(() => () => cancelClose(), [cancelClose]);
-  (0, import_react25.useEffect)(() => {
+  (0, import_react26.useEffect)(() => () => cancelClose(), [cancelClose]);
+  (0, import_react26.useEffect)(() => {
     if (!active) return void 0;
     const onPointerDown = (e) => {
       const target = e.target;
@@ -4190,7 +4808,7 @@ function useReportWordPopover({ report, reportRef }) {
       window.removeEventListener("keydown", onKeyDown, true);
     };
   }, [active]);
-  const updatePopoverPosition = (0, import_react25.useCallback)(() => {
+  const updatePopoverPosition = (0, import_react26.useCallback)(() => {
     if (!active) {
       setPopPos(null);
       return;
@@ -4233,17 +4851,17 @@ function useReportWordPopover({ report, reportRef }) {
       if (ro) ro.disconnect();
     };
   }, [active, reportRef, updatePopoverPosition]);
-  const handleTermEnter = (0, import_react25.useCallback)(
+  const handleTermEnter = (0, import_react26.useCallback)(
     (seg) => {
       cancelClose();
       setActive((prev) => prev && prev.pinned ? prev : { id: seg.id, item: seg.item, text: seg.text, pinned: false });
     },
     [cancelClose]
   );
-  const handleTermLeave = (0, import_react25.useCallback)(() => {
+  const handleTermLeave = (0, import_react26.useCallback)(() => {
     scheduleClose();
   }, [scheduleClose]);
-  const handleTermClick = (0, import_react25.useCallback)(
+  const handleTermClick = (0, import_react26.useCallback)(
     (e, seg) => {
       const sel = typeof window !== "undefined" && window.getSelection ? window.getSelection() : null;
       if (sel && String(sel).trim()) return;
@@ -4255,18 +4873,18 @@ function useReportWordPopover({ report, reportRef }) {
     },
     [cancelClose]
   );
-  const handleTermFocus = (0, import_react25.useCallback)(
+  const handleTermFocus = (0, import_react26.useCallback)(
     (seg) => {
       cancelClose();
       setActive((prev) => prev && prev.pinned ? prev : { id: seg.id, item: seg.item, text: seg.text, pinned: false });
     },
     [cancelClose]
   );
-  const handleTermBlur = (0, import_react25.useCallback)((e) => {
+  const handleTermBlur = (0, import_react26.useCallback)((e) => {
     if (popRef.current && e.relatedTarget && popRef.current.contains(e.relatedTarget)) return;
     setActive((prev) => prev && !prev.pinned ? null : prev);
   }, []);
-  const handleTermKeyDown = (0, import_react25.useCallback)(
+  const handleTermKeyDown = (0, import_react26.useCallback)(
     (e, seg) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -4279,7 +4897,7 @@ function useReportWordPopover({ report, reportRef }) {
     },
     [cancelClose]
   );
-  const closePopover = (0, import_react25.useCallback)(() => setActive(null), []);
+  const closePopover = (0, import_react26.useCallback)(() => setActive(null), []);
   return {
     active,
     popPos,
@@ -4299,12 +4917,12 @@ function useReportWordPopover({ report, reportRef }) {
 }
 
 // src/client/features/report/ReportWordPopover.jsx
-var import_react26 = __toESM(require("react"), 1);
+var import_react27 = __toESM(require("react"), 1);
 function ReportWordPopover({ active, popPos, popRef, onCancelClose, onLeave, onClose }) {
   if (!active) return null;
   const activePos = active.item.pos ? formatPos(active.item.pos) : "";
   const activeLemma = active.item.lemma && active.item.lemma.toLowerCase() !== active.text.toLowerCase() ? active.item.lemma : "";
-  return /* @__PURE__ */ import_react26.default.createElement(
+  return /* @__PURE__ */ import_react27.default.createElement(
     "div",
     {
       ref: popRef,
@@ -4315,24 +4933,25 @@ function ReportWordPopover({ active, popPos, popRef, onCancelClose, onLeave, onC
       onMouseEnter: onCancelClose,
       onMouseLeave: onLeave
     },
-    /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-rpop-head" }, /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-rpop-title" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-rpop-word" }, active.text), activeLemma ? /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-rpop-lemma" }, "→ " + activeLemma) : null), active.pinned ? /* @__PURE__ */ import_react26.default.createElement("button", { type: "button", className: "eg-rpop-close", "aria-label": "关闭释义", onClick: onClose }, "×") : null),
-    activePos || active.item.fromBank ? /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-rpop-tags" }, activePos ? /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-rpop-pos" }, activePos) : null, active.item.fromBank ? /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-rpop-bank" }, "词库") : null) : null,
-    /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-rpop-zh" }, active.item.zh)
+    /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rpop-head" }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rpop-title" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rpop-word" }, active.text), activeLemma ? /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rpop-lemma" }, "→ " + activeLemma) : null), active.pinned ? /* @__PURE__ */ import_react27.default.createElement("button", { type: "button", className: "eg-rpop-close", "aria-label": "关闭释义", onClick: onClose }, "×") : null),
+    activePos || active.item.fromBank ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rpop-tags" }, activePos ? /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rpop-pos" }, activePos) : null, active.item.fromBank ? /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rpop-bank" }, "词库") : null) : null,
+    /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rpop-zh" }, active.item.zh)
   );
 }
 
 // src/client/features/report/ReportParagraph.jsx
-var import_react27 = __toESM(require("react"), 1);
+var import_react28 = __toESM(require("react"), 1);
 function hasSentenceHint(s) {
   return Boolean(
     s && (Array.isArray(s.chunks) && s.chunks.length >= 2 || Array.isArray(s.core) && s.core.length > 0)
   );
 }
-function SentenceExplainBox({ exp, onRetry }) {
+function SentenceExplainBox({ exp, open, onRetry }) {
   const expLoading = !!(exp && exp.loading);
   const expData = exp && exp.data;
   const expErr = exp && exp.error;
-  return /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rexplain" }, expLoading ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rexplain-loading" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-spin" }), "正在解析句型与译法…") : expErr ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rexplain-err" }, /* @__PURE__ */ import_react27.default.createElement("span", null, expErr), /* @__PURE__ */ import_react27.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetry }, "重试")) : expData ? /* @__PURE__ */ import_react27.default.createElement(import_react27.default.Fragment, null, expData.structure ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rexplain-label" }, "句型"), /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rexplain-text" }, expData.structure)) : null, expData.points && expData.points.length ? /* @__PURE__ */ import_react27.default.createElement("ul", { className: "eg-rexplain-pts" }, expData.points.map((pt, pi) => /* @__PURE__ */ import_react27.default.createElement("li", { key: pi, className: "eg-rexplain-pt" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rexplain-phrase" }, pt.phrase), /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rexplain-note" }, pt.note)))) : null, expData.nuance ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rexplain-label" }, "译法"), /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rexplain-text" }, expData.nuance)) : null) : null);
+  const hasContent = Boolean(expLoading || expErr || expData);
+  return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse eg-rexplain-collapse" + (open ? " open" : ""), "aria-hidden": open ? "false" : "true" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse-inner" }, hasContent ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rexplain" }, expLoading ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rexplain-loading" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-spin" }), "正在解析句型与译法…") : expErr ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rexplain-err" }, /* @__PURE__ */ import_react28.default.createElement("span", null, expErr), /* @__PURE__ */ import_react28.default.createElement("button", { type: "button", className: "eg-rslot-btn", tabIndex: open ? void 0 : -1, onClick: onRetry }, "重试")) : expData ? /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, expData.structure ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rexplain-label" }, "句型"), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rexplain-text" }, expData.structure)) : null, expData.points && expData.points.length ? /* @__PURE__ */ import_react28.default.createElement("ul", { className: "eg-rexplain-pts" }, expData.points.map((pt, pi) => /* @__PURE__ */ import_react28.default.createElement("li", { key: pi, className: "eg-rexplain-pt" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rexplain-phrase" }, pt.phrase), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rexplain-note" }, pt.note)))) : null, expData.nuance ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rexplain-label" }, "译法"), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rexplain-text" }, expData.nuance)) : null) : null) : null));
 }
 function ReportParagraph({
   index,
@@ -4351,13 +4970,13 @@ function ReportParagraph({
 }) {
   const renderSeg = (seg, j) => {
     if (seg.type === "slash") {
-      return /* @__PURE__ */ import_react27.default.createElement("span", { key: "sl-" + j, className: "eg-rslash", "aria-hidden": "true" }, "/");
+      return /* @__PURE__ */ import_react28.default.createElement("span", { key: "sl-" + j, className: "eg-rslash", "aria-hidden": "true" }, "/");
     }
     if (seg.type !== "term") {
-      return seg.inCore ? /* @__PURE__ */ import_react27.default.createElement("span", { key: "c-" + j, className: "eg-rcore" }, seg.text) : seg.text;
+      return seg.inCore ? /* @__PURE__ */ import_react28.default.createElement("span", { key: "c-" + j, className: "eg-rcore" }, seg.text) : seg.text;
     }
     const isActive = activeTermId === seg.id;
-    return /* @__PURE__ */ import_react27.default.createElement(
+    return /* @__PURE__ */ import_react28.default.createElement(
       "mark",
       {
         key: seg.id + "-" + j,
@@ -4380,7 +4999,7 @@ function ReportParagraph({
     );
   };
   if (!info || !info.groups && !info.gist && !enriching) {
-    return /* @__PURE__ */ import_react27.default.createElement("p", { className: "eg-rp" }, segs.map(renderSeg));
+    return /* @__PURE__ */ import_react28.default.createElement("p", { className: "eg-rp" }, segs.map(renderSeg));
   }
   const handleSentenceClick = (e, key) => {
     const sel = typeof window !== "undefined" && window.getSelection ? window.getSelection() : null;
@@ -4398,7 +5017,7 @@ function ReportParagraph({
   };
   const children = info.groups ? info.groups.map((g, gi) => {
     if (g.type !== "sentence") {
-      return /* @__PURE__ */ import_react27.default.createElement(import_react27.default.Fragment, { key: "gap-" + gi }, g.segs.map(renderSeg));
+      return /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, { key: "gap-" + gi }, g.segs.map(renderSeg));
     }
     const n = info.base + g.index;
     const s = info.sentences[g.index] || {};
@@ -4406,7 +5025,7 @@ function ReportParagraph({
     const canReveal = Boolean(s && s.zh || enriching && s && s.en);
     const isOpen = canReveal && !!reveal[key];
     const segList = isOpen && hasSentenceHint(s) ? annotateSentenceSegments(s.en, g.segs, s) : g.segs;
-    return /* @__PURE__ */ import_react27.default.createElement(
+    return /* @__PURE__ */ import_react28.default.createElement(
       "span",
       {
         key,
@@ -4418,14 +5037,17 @@ function ReportParagraph({
         onKeyDown: canReveal ? (e) => handleSentenceKeyDown(e, key) : void 0
       },
       segList.map(renderSeg),
-      isOpen ? /* @__PURE__ */ import_react27.default.createElement("sup", { className: "eg-rsent-n", "aria-hidden": "true" }, String(n + 1)) : null
+      isOpen ? /* @__PURE__ */ import_react28.default.createElement("sup", { className: "eg-rsent-n", "aria-hidden": "true" }, String(n + 1)) : null
     );
   }) : segs.map(renderSeg);
   const gistKey = "g" + index;
   const canShowGist = Boolean(info.gist || enriching);
   const gistOpen = !!(canShowGist && reveal[gistKey]);
-  const openSentences = info.sentences.map((s, si) => ({ s, si, n: info.base + si })).filter(({ s, n }) => reveal["s" + n] && (s && s.zh || enriching && s && s.en));
-  return /* @__PURE__ */ import_react27.default.createElement(import_react27.default.Fragment, null, /* @__PURE__ */ import_react27.default.createElement("p", { className: "eg-rp" }, children, canShowGist ? /* @__PURE__ */ import_react27.default.createElement(
+  const sentenceRows = info.sentences.map((s, si) => ({ s, si, n: info.base + si })).filter(({ s }) => Boolean(s && s.zh || enriching && s && s.en));
+  const hasOpenSentence = sentenceRows.some(({ n }) => Boolean(reveal["s" + n]));
+  const hasSlotTargets = canShowGist || sentenceRows.length > 0;
+  const slotOpen = gistOpen || hasOpenSentence;
+  return /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement("p", { className: "eg-rp" }, children, canShowGist ? /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       type: "button",
@@ -4435,61 +5057,82 @@ function ReportParagraph({
       onClick: () => onToggleGist(gistKey)
     },
     "段意"
-  ) : null), gistOpen || openSentences.length ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rslot", "aria-live": "polite" }, gistOpen ? /* @__PURE__ */ import_react27.default.createElement("div", { key: gistKey, className: "eg-rslot-row is-gist" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rslot-tag" }, "段意"), info.gist ? /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rslot-zh" }, info.gist) : /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-spin" }), "正在加载本段大意…"), /* @__PURE__ */ import_react27.default.createElement("button", { type: "button", className: "eg-rslot-x", "aria-label": "收起段意", onClick: () => onToggleGist(gistKey) }, "×")) : null, openSentences.map(({ s, si, n }) => {
-    const skey = "s" + n;
-    const exp = explains[skey] || null;
-    const expOpen = !!(exp && exp.open);
-    const expLoading = !!(exp && exp.loading);
-    const explainPayload = { key: skey, pIdx: index, sIdx: si, sentence: s, paragraphText };
-    return /* @__PURE__ */ import_react27.default.createElement("div", { key: skey, className: "eg-rslot-row" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-rslot-tag" }, String(n + 1)), /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rslot-body" }, s.zh ? /* @__PURE__ */ import_react27.default.createElement(import_react27.default.Fragment, null, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rslot-zh" }, s.zh), /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rslot-tools" }, /* @__PURE__ */ import_react27.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "eg-rslot-btn" + (expOpen ? " is-active" : ""),
-        "aria-expanded": expOpen ? "true" : "false",
-        disabled: expLoading,
-        onClick: () => onExplainToggle(explainPayload)
-      },
-      expLoading ? "解析中…" : expOpen ? "收起讲解" : "为什么？"
-    )), expOpen ? /* @__PURE__ */ import_react27.default.createElement(
-      SentenceExplainBox,
-      {
-        exp,
-        onRetry: () => onExplainToggle({ ...explainPayload, retry: true })
-      }
-    ) : null) : /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-spin" }), "正在加载本句译文…")), /* @__PURE__ */ import_react27.default.createElement(
+  ) : null), hasSlotTargets ? /* @__PURE__ */ import_react28.default.createElement(
+    "div",
+    {
+      className: "eg-collapse eg-rslot-collapse" + (slotOpen ? " open" : ""),
+      "aria-hidden": slotOpen ? "false" : "true"
+    },
+    /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rslot", "aria-live": "polite" }, canShowGist ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse" + (gistOpen ? " open" : ""), "aria-hidden": gistOpen ? "false" : "true" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react28.default.createElement("div", { key: gistKey, className: "eg-rslot-row is-gist" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rslot-tag" }, "段意"), info.gist ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rslot-zh" }, info.gist) : /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-spin" }), "正在加载本段大意…"), /* @__PURE__ */ import_react28.default.createElement(
       "button",
       {
         type: "button",
         className: "eg-rslot-x",
-        "aria-label": "收起第 " + (n + 1) + " 句译文",
-        onClick: () => onToggleSentence(skey)
+        "aria-label": "收起段意",
+        tabIndex: gistOpen ? void 0 : -1,
+        onClick: () => onToggleGist(gistKey)
       },
       "×"
-    ));
-  })) : null);
+    )))) : null, sentenceRows.map(({ s, si, n }) => {
+      const skey = "s" + n;
+      const rowOpen = Boolean(reveal[skey]);
+      const exp = explains[skey] || null;
+      const expOpen = !!(rowOpen && exp && exp.open);
+      const expLoading = !!(exp && exp.loading);
+      const explainPayload = { key: skey, pIdx: index, sIdx: si, sentence: s, paragraphText };
+      return /* @__PURE__ */ import_react28.default.createElement("div", { key: skey, className: "eg-collapse" + (rowOpen ? " open" : ""), "aria-hidden": rowOpen ? "false" : "true" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rslot-row" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rslot-tag" }, String(n + 1)), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rslot-body" }, s.zh ? /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rslot-zh" }, s.zh, /* @__PURE__ */ import_react28.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "eg-rslot-btn" + (expOpen ? " is-active" : ""),
+          "aria-expanded": expOpen ? "true" : "false",
+          disabled: expLoading,
+          tabIndex: rowOpen ? void 0 : -1,
+          onClick: () => onExplainToggle(explainPayload)
+        },
+        expLoading ? "解析中…" : expOpen ? "收起讲解" : "为什么？"
+      )), /* @__PURE__ */ import_react28.default.createElement(
+        SentenceExplainBox,
+        {
+          exp,
+          open: expOpen,
+          onRetry: () => onExplainToggle({ ...explainPayload, retry: true })
+        }
+      )) : /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-spin" }), "正在加载本句译文…")), /* @__PURE__ */ import_react28.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "eg-rslot-x",
+          "aria-label": "收起第 " + (n + 1) + " 句译文",
+          tabIndex: rowOpen ? void 0 : -1,
+          onClick: () => onToggleSentence(skey)
+        },
+        "×"
+      ))));
+    })))
+  ) : null);
 }
 
 // src/client/features/report/ReportPractice.jsx
-var import_react28 = __toESM(require("react"), 1);
+var import_react29 = __toESM(require("react"), 1);
 function ReportPractice({ report, questions, enriching, enrichError, onRetryEnrich }) {
-  const [openMap, setOpenMap] = (0, import_react28.useState)({});
+  const [openMap, setOpenMap] = (0, import_react29.useState)({});
   const reportKey = report ? report.id || `${report.date || ""}|${report.title || ""}|${report.body || ""}` : "";
-  (0, import_react28.useEffect)(() => {
+  (0, import_react29.useEffect)(() => {
     setOpenMap({});
   }, [reportKey]);
   if (!questions.length) {
     if (enriching) {
-      return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-practice-pending" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-spin" }), "正在准备翻译小题…"));
+      return /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-practice-pending" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-spin" }), "正在准备翻译小题…"));
     }
     if (enrichError) {
-      return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-practice-err" }, /* @__PURE__ */ import_react28.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react28.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null));
+      return /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-practice-err" }, /* @__PURE__ */ import_react29.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null));
     }
     return null;
   }
-  return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-ptitle" }, "练一练"), questions.map((q, i) => {
+  return /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-ptitle" }, "练一练"), questions.map((q, i) => {
     const isOpen = !!openMap[i];
-    return /* @__PURE__ */ import_react28.default.createElement("div", { key: i, className: "eg-q" + (isOpen ? " reveal" : "") }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-q-head" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-q-n" }, String(i + 1)), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-q-zh" }, q.zh)), /* @__PURE__ */ import_react28.default.createElement(
+    return /* @__PURE__ */ import_react29.default.createElement("div", { key: i, className: "eg-q" + (isOpen ? " reveal" : "") }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-q-head" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-q-n" }, String(i + 1)), /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-q-zh" }, q.zh)), /* @__PURE__ */ import_react29.default.createElement(
       "button",
       {
         className: "eg-q-toggle",
@@ -4497,36 +5140,36 @@ function ReportPractice({ report, questions, enriching, enrichError, onRetryEnri
         "aria-expanded": isOpen ? "true" : "false",
         onClick: () => setOpenMap((prev) => ({ ...prev, [i]: !prev[i] }))
       },
-      /* @__PURE__ */ import_react28.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"),
+      /* @__PURE__ */ import_react29.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"),
       isOpen ? "收起参考" : "看参考"
-    ), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse" + (isOpen ? " open" : ""), "aria-hidden": isOpen ? "false" : "true" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-q-en" }, q.en))));
+    ), /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse" + (isOpen ? " open" : ""), "aria-hidden": isOpen ? "false" : "true" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-q-en" }, q.en))));
   }));
 }
 
 // src/client/features/report/ReportView.jsx
 function ReportView({ report, loading, enriching, enrichError, error, onRefresh, onRetryEnrich }) {
-  const [reveal, setReveal] = (0, import_react29.useState)({});
-  const [explains, setExplains] = (0, import_react29.useState)({});
-  const reportRef = (0, import_react29.useRef)(null);
-  const reportGenRef = (0, import_react29.useRef)(0);
+  const [reveal, setReveal] = (0, import_react30.useState)({});
+  const [explains, setExplains] = (0, import_react30.useState)({});
+  const reportRef = (0, import_react30.useRef)(null);
+  const reportGenRef = (0, import_react30.useRef)(0);
   const { active, popPos, popRef, termRefs, cancelClose, closePopover, termHandlers } = useReportWordPopover({
     report,
     reportRef
   });
   const reportKey = report ? report.id || `${report.date || ""}|${report.title || ""}|${report.body || ""}` : "";
-  (0, import_react29.useEffect)(() => {
+  (0, import_react30.useEffect)(() => {
     reportGenRef.current += 1;
     setReveal({});
     setExplains({});
   }, [reportKey]);
   const body = report ? String(report.body || "") : "";
   const highlights = report && Array.isArray(report.highlights) ? report.highlights : [];
-  const paragraphs = (0, import_react29.useMemo)(() => body.split(/\n{2,}/).filter(Boolean), [body]);
-  const { segmentsByParagraph, matchedCount } = (0, import_react29.useMemo)(
+  const paragraphs = (0, import_react30.useMemo)(() => body.split(/\n{2,}/).filter(Boolean), [body]);
+  const { segmentsByParagraph, matchedCount } = (0, import_react30.useMemo)(
     () => segmentReportParagraphs(paragraphs, highlights),
     [paragraphs, highlights]
   );
-  const structure = (0, import_react29.useMemo)(() => {
+  const structure = (0, import_react30.useMemo)(() => {
     const list = report && Array.isArray(report.paragraphs) ? report.paragraphs : [];
     if (!list.length || list.length !== paragraphs.length) return null;
     let base = 0;
@@ -4544,7 +5187,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     });
     return revealable || items.some((it) => it.gist) || enriching && items.some((it) => it.groups) ? { items, revealable } : null;
   }, [report, paragraphs, segmentsByParagraph, enriching]);
-  const toggleGist = (0, import_react29.useCallback)((key) => {
+  const toggleGist = (0, import_react30.useCallback)((key) => {
     setReveal((prev) => {
       const next = { ...prev };
       if (next[key]) delete next[key];
@@ -4552,7 +5195,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       return next;
     });
   }, []);
-  const toggleSentence = (0, import_react29.useCallback)(
+  const toggleSentence = (0, import_react30.useCallback)(
     (key) => {
       const wasOpen = !!reveal[key];
       setReveal((prev) => {
@@ -4570,7 +5213,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     },
     [reveal]
   );
-  const handleExplainToggle = (0, import_react29.useCallback)(
+  const handleExplainToggle = (0, import_react30.useCallback)(
     async ({ key, pIdx, sIdx, sentence, paragraphText, retry = false }) => {
       const cur = explains[key];
       if (!retry && cur && cur.loading) return;
@@ -4615,10 +5258,10 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     [explains, report]
   );
   if (loading && !report) {
-    return /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-spin" }), "正在生成今日文章…");
+    return /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-spin" }), "正在生成今日文章…");
   }
   if (!report) {
-    return /* @__PURE__ */ import_react29.default.createElement("div", null, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-loading" }, error ? /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-err" }, error) : "暂无文章。"), /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-actions" }, /* @__PURE__ */ import_react29.default.createElement("button", { className: "eg-btn primary", onClick: onRefresh }, "生成今日文章")));
+    return /* @__PURE__ */ import_react30.default.createElement("div", null, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-loading" }, error ? /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-err" }, error) : "暂无文章。"), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-actions" }, /* @__PURE__ */ import_react30.default.createElement("button", { className: "eg-btn primary", onClick: onRefresh }, "生成今日文章")));
   }
   const questions = report.questions || [];
   const wordCount = (body.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
@@ -4628,7 +5271,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     0
   ) : 0;
   const footHint = enriching ? "中文译文、段意与翻译小题生成中…" : structure ? revealedCount ? `已看 ${revealedCount}/${structure.revealable} 句译文 · 点「为什么？」看语法与译法讲解` : "读不懂时点句子看译文，点「段意」看段落大意" : matchedCount ? "标黄词可悬停或点击查译，可随时换一篇" : "按当前内容方向生成，可随时换一篇";
-  return /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-report", ref: reportRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "r-top" }, /* @__PURE__ */ import_react29.default.createElement("h2", { className: "eg-rtitle" }, report.title || "Daily Report")), /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rmeta-row" }, meta || enriching ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rmeta-left" }, meta ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rmeta" }, meta) : null, enriching ? /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-renrich-pill", role: "status", "aria-live": "polite" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-spin" }), "中文译文生成中…") : null) : /* @__PURE__ */ import_react29.default.createElement("span", null), /* @__PURE__ */ import_react29.default.createElement(
+  return /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-report", ref: reportRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "r-top" }, /* @__PURE__ */ import_react30.default.createElement("h2", { className: "eg-rtitle" }, report.title || "Daily Report")), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-rmeta-row" }, meta || enriching ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-rmeta-left" }, meta ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-rmeta" }, meta) : null, enriching ? /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-renrich-pill", role: "status", "aria-live": "polite" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-spin" }), "中文译文生成中…") : null) : /* @__PURE__ */ import_react30.default.createElement("span", null), /* @__PURE__ */ import_react30.default.createElement(
     "button",
     {
       type: "button",
@@ -4638,7 +5281,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       title: "重新生成一篇今日文章"
     },
     loading ? "生成中…" : "↻ 换一篇"
-  )), report.fallback ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rnotice" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rnotice-text" }, "生成未成功，当前显示内置示例文章", report.fallbackReason ? `（${report.fallbackReason}）` : ""), /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRefresh, disabled: loading }, "重试")) : null, enrichError && !enriching && !report.fallback ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rnotice is-err" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rnotice-text" }, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : null, error ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rnotice is-err" }, error) : null, report.summary_zh ? /* @__PURE__ */ import_react29.default.createElement("p", { className: "eg-rsum" }, report.summary_zh) : null, segmentsByParagraph.map((segs, i) => /* @__PURE__ */ import_react29.default.createElement(
+  )), report.fallback ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-rnotice" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-rnotice-text" }, "生成未成功，当前显示内置示例文章", report.fallbackReason ? `（${report.fallbackReason}）` : ""), /* @__PURE__ */ import_react30.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRefresh, disabled: loading }, "重试")) : null, enrichError && !enriching && !report.fallback ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-rnotice is-err" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-rnotice-text" }, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react30.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : null, error ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-rnotice is-err" }, error) : null, report.summary_zh ? /* @__PURE__ */ import_react30.default.createElement("p", { className: "eg-rsum" }, report.summary_zh) : null, segmentsByParagraph.map((segs, i) => /* @__PURE__ */ import_react30.default.createElement(
     ReportParagraph,
     {
       key: i,
@@ -4656,7 +5299,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       onExplainToggle: handleExplainToggle,
       termHandlers
     }
-  )), /* @__PURE__ */ import_react29.default.createElement(
+  )), /* @__PURE__ */ import_react30.default.createElement(
     ReportWordPopover,
     {
       active,
@@ -4666,7 +5309,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       onLeave: termHandlers.onLeave,
       onClose: closePopover
     }
-  ), /* @__PURE__ */ import_react29.default.createElement(
+  ), /* @__PURE__ */ import_react30.default.createElement(
     ReportPractice,
     {
       report,
@@ -4675,23 +5318,23 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       enrichError,
       onRetryEnrich
     }
-  ), /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-report-foot" }, enrichError && !enriching ? /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-report-foot-err" }, /* @__PURE__ */ import_react29.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-report-foot-hint" }, footHint), /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "eg-btn", onClick: onRefresh, onPointerDown: bounceButton, disabled: loading }, loading ? "生成中…" : "↻ 换一篇")));
+  ), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-report-foot" }, enrichError && !enriching ? /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-report-foot-err" }, /* @__PURE__ */ import_react30.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react30.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-report-foot-hint" }, footHint), /* @__PURE__ */ import_react30.default.createElement("button", { type: "button", className: "eg-btn", onClick: onRefresh, onPointerDown: bounceButton, disabled: loading }, loading ? "生成中…" : "↻ 换一篇")));
 }
 
 // src/client/features/coach/CoachView.jsx
-var import_react31 = __toESM(require("react"), 1);
+var import_react32 = __toESM(require("react"), 1);
 
 // src/client/features/coach/CoachCard.jsx
-var import_react30 = __toESM(require("react"), 1);
+var import_react31 = __toESM(require("react"), 1);
 function renderStressedEnglish(text) {
   const src = String(text || "");
   if (!src) return null;
   const parts = src.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
-      return /* @__PURE__ */ import_react30.default.createElement("strong", { className: "eg-coach-stress", key: idx }, part.slice(2, -2));
+      return /* @__PURE__ */ import_react31.default.createElement("strong", { className: "eg-coach-stress", key: idx }, part.slice(2, -2));
     }
-    return /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, { key: idx }, part);
+    return /* @__PURE__ */ import_react31.default.createElement(import_react31.default.Fragment, { key: idx }, part);
   });
 }
 function stripStress(text) {
@@ -4721,7 +5364,7 @@ function scoreTone(score) {
 }
 function CoachCard({ entry, busy, onDelete }) {
   const { copied, copy } = useCopyFeedback(1500);
-  const [expanded, setExpanded] = (0, import_react30.useState)(false);
+  const [expanded, setExpanded] = (0, import_react31.useState)(false);
   const isZh2En = entry.mode === "zh2en";
   const plainSpoken = stripStress(entry.spokenEn);
   const highlights = Array.isArray(entry.highlights) ? entry.highlights : [];
@@ -4730,7 +5373,7 @@ function CoachCard({ entry, busy, onDelete }) {
   const handleCopy = () => {
     if (plainSpoken) copy(plainSpoken);
   };
-  return /* @__PURE__ */ import_react30.default.createElement("article", { className: "eg-coach-card " + (isZh2En ? "is-zh2en" : "is-en2zh") }, /* @__PURE__ */ import_react30.default.createElement("header", { className: "eg-coach-card-head" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-card-meta" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-dir " + (isZh2En ? "zh2en" : "en2zh") }, isZh2En ? "中→英" : entry.mixed ? "中英补全" : "英→中"), !isZh2En && entry.score !== null && entry.score !== void 0 ? /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-score " + scoreTone(entry.score) }, entry.score + " 分") : null, !isZh2En && entry.verdict ? /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-verdict" }, entry.verdict) : null, entry.createdAt ? /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-time" }, formatRelTime(entry.createdAt)) : null), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-card-actions" }, plainSpoken ? /* @__PURE__ */ import_react30.default.createElement(
+  return /* @__PURE__ */ import_react31.default.createElement("article", { className: "eg-coach-card " + (isZh2En ? "is-zh2en" : "is-en2zh") }, /* @__PURE__ */ import_react31.default.createElement("header", { className: "eg-coach-card-head" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-card-meta" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-dir " + (isZh2En ? "zh2en" : "en2zh") }, isZh2En ? "中→英" : entry.mixed ? "中英补全" : "英→中"), !isZh2En && entry.score !== null && entry.score !== void 0 ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-score " + scoreTone(entry.score) }, entry.score + " 分") : null, !isZh2En && entry.verdict ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-verdict" }, entry.verdict) : null, entry.createdAt ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-time" }, formatRelTime(entry.createdAt)) : null), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-card-actions" }, plainSpoken ? /* @__PURE__ */ import_react31.default.createElement(
     "button",
     {
       type: "button",
@@ -4739,7 +5382,7 @@ function CoachCard({ entry, busy, onDelete }) {
       title: isZh2En ? "复制口语英文" : "复制地道改写"
     },
     copied ? "已复制 ✓" : "复制"
-  ) : null, /* @__PURE__ */ import_react30.default.createElement(
+  ) : null, /* @__PURE__ */ import_react31.default.createElement(
     "button",
     {
       type: "button",
@@ -4750,7 +5393,7 @@ function CoachCard({ entry, busy, onDelete }) {
       onClick: () => onDelete && onDelete(entry.id)
     },
     "×"
-  ))), isZh2En ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-lbl" }, "原指令"), /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-orig-txt" }, orig), isLongOrig ? /* @__PURE__ */ import_react30.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react30.default.createElement("span", null, "地道口语"), /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为句内重读词")), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.casualEn ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-casual" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-lbl" }, "更随口"), /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-casual-txt" }, renderStressedEnglish(entry.casualEn))) : null) : /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-lbl" }, "你说的"), /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-orig-txt is-en" }, orig), isLongOrig ? /* @__PURE__ */ import_react30.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-back" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-lbl" }, "对方听来（中文回译）"), /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-back-txt" }, entry.summaryZh)), entry.asrHint ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-asr" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-asr-tag" }, "语音识别提醒"), /* @__PURE__ */ import_react30.default.createElement("span", null, entry.asrHint)) : null, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react30.default.createElement("span", null, "地道口语"), entry.score >= 92 ? /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-nat-tag" }, "表达很自然") : /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为重读词")), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.tip ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-tip" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-coach-tip-lbl" }, "点评"), /* @__PURE__ */ import_react30.default.createElement("span", null, entry.tip)) : null), highlights.length ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-coach-hl" }, highlights.map((item, idx) => /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-hl-chip", key: idx }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react30.default.createElement("span", { className: "zh" }, item.zh)))) : null);
+  ))), isZh2En ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-lbl" }, "原指令"), /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-orig-txt" }, orig), isLongOrig ? /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react31.default.createElement("span", null, "地道口语"), /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为句内重读词")), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.casualEn ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-casual" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-lbl" }, "更随口"), /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-casual-txt" }, renderStressedEnglish(entry.casualEn))) : null) : /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-lbl" }, "你说的"), /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-orig-txt is-en" }, orig), isLongOrig ? /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-back" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-lbl" }, "对方听来（中文回译）"), /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-back-txt" }, entry.summaryZh)), entry.asrHint ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-asr" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-asr-tag" }, "语音识别提醒"), /* @__PURE__ */ import_react31.default.createElement("span", null, entry.asrHint)) : null, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react31.default.createElement("span", null, "地道口语"), entry.score >= 92 ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-nat-tag" }, "表达很自然") : /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为重读词")), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.tip ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-tip" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-tip-lbl" }, "点评"), /* @__PURE__ */ import_react31.default.createElement("span", null, entry.tip)) : null), highlights.length ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-hl" }, highlights.map((item, idx) => /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-hl-chip", key: idx }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react31.default.createElement("span", { className: "zh" }, item.zh)))) : null);
 }
 
 // src/client/features/coach/CoachView.jsx
@@ -4765,18 +5408,20 @@ var FILTER_OPTIONS = [
   { id: "en2zh", label: "英→中" }
 ];
 function ModeSegmented({ value, busy, onChange }) {
-  return /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-mode-seg", role: "group", "aria-label": "伴随方向" }, MODE_OPTIONS.map((opt) => /* @__PURE__ */ import_react31.default.createElement(
-    "button",
+  return /* @__PURE__ */ import_react32.default.createElement(
+    SlidingTabs,
     {
-      type: "button",
-      key: opt.id,
-      className: "eg-coach-mode-opt" + (value === opt.id ? " active" : ""),
-      "aria-pressed": value === opt.id ? "true" : "false",
-      disabled: busy,
-      onClick: () => onChange(opt.id)
-    },
-    opt.label
-  )));
+      items: MODE_OPTIONS,
+      value,
+      onChange,
+      role: "group",
+      ariaLabel: "伴随方向",
+      className: "eg-coach-mode-seg",
+      itemClassName: "eg-coach-mode-opt",
+      indicatorClassName: "eg-seg-indicator eg-coach-mode-ind",
+      disabled: busy
+    }
+  );
 }
 function CoachView({ open, active, sessionId }) {
   const {
@@ -4797,21 +5442,67 @@ function CoachView({ open, active, sessionId }) {
     deleteItem,
     clearAll
   } = useCoachFeed({ open, active, sessionId });
+  const [confirmClear, setConfirmClear] = (0, import_react32.useState)(false);
+  const [removingIds, setRemovingIds] = (0, import_react32.useState)({});
+  const removeTimersRef = (0, import_react32.useRef)({});
+  (0, import_react32.useEffect)(() => {
+    setConfirmClear(false);
+  }, [scope, modeFilter, entries.length]);
+  (0, import_react32.useEffect)(() => {
+    if (!confirmClear) return void 0;
+    const timer = setTimeout(() => setConfirmClear(false), 3500);
+    return () => clearTimeout(timer);
+  }, [confirmClear]);
+  (0, import_react32.useEffect)(() => {
+    return () => {
+      const timers = removeTimersRef.current;
+      for (const k of Object.keys(timers)) clearTimeout(timers[k]);
+    };
+  }, []);
+  const handleClearClick = () => {
+    if (busy) return;
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
+    }
+    setConfirmClear(false);
+    clearAll();
+  };
+  const handleDelete = (id) => {
+    if (!id || busy || removingIds[id]) return;
+    if (prefersReducedMotion()) {
+      deleteItem(id);
+      return;
+    }
+    setRemovingIds((prev) => ({ ...prev, [id]: true }));
+    removeTimersRef.current[id] = setTimeout(() => {
+      delete removeTimersRef.current[id];
+      deleteItem(id);
+      setRemovingIds((prev) => {
+        if (!prev[id]) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }, 190);
+  };
   const hasEntries = entries.length > 0;
   const isFilteredEmpty = !hasEntries && !loading && !analyzing && modeFilter !== "all";
   const showFullBar = hasEntries || analyzing || isFilteredEmpty;
   const showMinimalBar = enabled && !showFullBar && !loading;
-  return /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach" }, showFullBar ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-segs", role: "group", "aria-label": "方向筛选" }, FILTER_OPTIONS.map((opt) => /* @__PURE__ */ import_react31.default.createElement(
-    "button",
+  return /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach" }, showFullBar ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-bar" }, /* @__PURE__ */ import_react32.default.createElement(
+    SlidingTabs,
     {
-      type: "button",
-      key: opt.id,
-      className: "eg-coach-seg" + (modeFilter === opt.id ? " active" : ""),
-      "aria-pressed": modeFilter === opt.id ? "true" : "false",
-      onClick: () => setModeFilter(opt.id)
-    },
-    opt.label
-  ))), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react31.default.createElement(
+      items: FILTER_OPTIONS,
+      value: modeFilter,
+      onChange: setModeFilter,
+      role: "group",
+      ariaLabel: "方向筛选",
+      className: "eg-coach-segs",
+      itemClassName: "eg-coach-seg",
+      indicatorClassName: "eg-seg-indicator eg-coach-seg-ind"
+    }
+  ), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -4821,17 +5512,17 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setScope(scope === "session" ? "all" : "session")
     },
     "仅本会话"
-  ) : null, hasEntries ? /* @__PURE__ */ import_react31.default.createElement(
+  ) : null, hasEntries ? /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
-      className: "eg-coach-clear",
+      className: "eg-coach-clear" + (confirmClear ? " is-confirm" : ""),
       disabled: busy,
-      onClick: clearAll,
-      title: "清空当前列表记录"
+      onClick: handleClearClick,
+      title: confirmClear ? "再次点击确认清空当前列表记录" : "清空当前列表记录"
     },
-    "清空"
-  ) : null, /* @__PURE__ */ import_react31.default.createElement(
+    confirmClear ? "确认清空？" : "清空"
+  ) : null, /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -4843,7 +5534,7 @@ function CoachView({ open, active, sessionId }) {
       disabled: busy,
       onClick: () => toggleEnabled()
     }
-  ))) : showMinimalBar ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar is-minimal" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-status" }, /* @__PURE__ */ import_react31.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react31.default.createElement("span", null, "伴随中")), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react31.default.createElement(
+  ))) : showMinimalBar ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-bar is-minimal" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-status" }, /* @__PURE__ */ import_react32.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react32.default.createElement("span", null, "伴随中")), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -4853,7 +5544,7 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setScope(scope === "session" ? "all" : "session")
     },
     "仅本会话"
-  ) : null, /* @__PURE__ */ import_react31.default.createElement(
+  ) : null, /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -4865,7 +5556,7 @@ function CoachView({ open, active, sessionId }) {
       disabled: busy,
       onClick: () => toggleEnabled(false)
     }
-  ))) : null, error ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-err" }, error) : null, !enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-eyebrow" }, "真实工作流 · 静音伴随"), /* @__PURE__ */ import_react31.default.createElement("h2", { className: "eg-coach-title" }, "边干活，边练地道口语"), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-hints" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-dir zh2en" }, "中→英"), /* @__PURE__ */ import_react31.default.createElement("span", null, "发中文指令，提炼地道口语英文与重读节奏")), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-coach-dir en2zh" }, "英→中"), /* @__PURE__ */ import_react31.default.createElement("span", null, "发英文指令，静默评分、中文回译核对与改写"))), /* @__PURE__ */ import_react31.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), /* @__PURE__ */ import_react31.default.createElement(
+  ))) : null, error ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-err" }, error) : null, !enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-eyebrow" }, "真实工作流 · 静音伴随"), /* @__PURE__ */ import_react32.default.createElement("h2", { className: "eg-coach-title" }, "边干活，边练地道口语"), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-hints" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-dir zh2en" }, "中→英"), /* @__PURE__ */ import_react32.default.createElement("span", null, "发中文指令，提炼地道口语英文与重读节奏")), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-dir en2zh" }, "英→中"), /* @__PURE__ */ import_react32.default.createElement("span", null, "发英文指令，静默评分、中文回译核对与改写"))), /* @__PURE__ */ import_react32.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -4874,7 +5565,7 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => toggleEnabled(true)
     },
     "开启口语伴随"
-  ), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-footnote" }, "仅分析开启后的新消息 · 自动跳过代码与短口水话 · 不纳入复习队列")) : null, enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-listen-pill" }, /* @__PURE__ */ import_react31.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react31.default.createElement("span", null, "正在静默伴随")), /* @__PURE__ */ import_react31.default.createElement("p", { className: "eg-coach-sub" }, "直接在 DSH 对话框发中文或英文（含语音输入）即可，结果会静默出现在底部胶囊和这里。"), /* @__PURE__ */ import_react31.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), hasSession && scope === "session" ? /* @__PURE__ */ import_react31.default.createElement(
+  ), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-footnote" }, "仅分析开启后的新消息 · 自动跳过代码与短口水话 · 不纳入复习队列")) : null, enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-listen-pill" }, /* @__PURE__ */ import_react32.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react32.default.createElement("span", null, "正在静默伴随")), /* @__PURE__ */ import_react32.default.createElement("p", { className: "eg-coach-sub" }, "直接在 DSH 对话框发中文或英文（含语音输入）即可，结果会静默出现在底部胶囊和这里。"), /* @__PURE__ */ import_react32.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), hasSession && scope === "session" ? /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -4882,7 +5573,7 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setScope("all")
     },
     "查看全部会话历史记录"
-  ) : null, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-footnote" }, "自动跳过代码、日志与极短确认语 · 不追溯历史消息")) : null, isFilteredEmpty ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-stage is-compact" }, /* @__PURE__ */ import_react31.default.createElement("p", { className: "eg-coach-sub" }, "当前筛选条件下暂无口语记录。"), /* @__PURE__ */ import_react31.default.createElement(
+  ) : null, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-footnote" }, "自动跳过代码、日志与极短确认语 · 不追溯历史消息")) : null, isFilteredEmpty ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-stage is-compact" }, /* @__PURE__ */ import_react32.default.createElement("p", { className: "eg-coach-sub" }, "当前筛选条件下暂无口语记录。"), /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -4890,11 +5581,22 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setModeFilter("all")
     },
     "显示全部方向"
-  )) : null, loading && !hasEntries ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-spin" }), "正在加载口语复盘流…") : null, analyzing ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-analyzing" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-spin" }), /* @__PURE__ */ import_react31.default.createElement("span", null, "正在分析刚才发出的指令…")) : null, hasEntries ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-coach-list" }, entries.map((entry) => /* @__PURE__ */ import_react31.default.createElement(CoachCard, { key: entry.id, entry, busy, onDelete: deleteItem }))) : null);
+  )) : null, loading && !hasEntries ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-spin" }), "正在加载口语复盘流…") : null, analyzing ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-analyzing" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-spin" }), /* @__PURE__ */ import_react32.default.createElement("span", null, "正在分析刚才发出的指令…")) : null, hasEntries ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-list" }, entries.map((entry) => {
+    const removing = Boolean(removingIds[entry.id]);
+    return /* @__PURE__ */ import_react32.default.createElement(
+      "div",
+      {
+        key: entry.id,
+        className: "eg-collapse eg-coach-item-collapse" + (removing ? "" : " open"),
+        "aria-hidden": removing ? "true" : "false"
+      },
+      /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react32.default.createElement(CoachCard, { entry, busy: busy || removing, onDelete: handleDelete }))
+    );
+  })) : null);
 }
 
 // src/client/features/dashboard/DashboardView.jsx
-var import_react38 = __toESM(require("react"), 1);
+var import_react39 = __toESM(require("react"), 1);
 
 // src/client/features/dashboard/dashboardHeatmap.js
 function pad2(n) {
@@ -5015,12 +5717,12 @@ function getPageItems(totalPages, currentPage) {
 }
 
 // src/client/features/dashboard/DashboardHeatmapCard.jsx
-var import_react32 = __toESM(require("react"), 1);
+var import_react33 = __toESM(require("react"), 1);
 var DOW_LABELS = ["", "一", "", "三", "", "五", ""];
 function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
-  const [tip, setTip] = (0, import_react32.useState)(null);
-  const cardRef = (0, import_react32.useRef)(null);
-  const scrollRef = (0, import_react32.useRef)(null);
+  const [tip, setTip] = (0, import_react33.useState)(null);
+  const cardRef = (0, import_react33.useRef)(null);
+  const scrollRef = (0, import_react33.useRef)(null);
   useIsoLayoutEffect(() => {
     setTip(null);
     const el = scrollRef.current;
@@ -5042,15 +5744,15 @@ function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
   const tipCell = tip ? tip.cell : null;
   const tipAct = tipCell && tipCell.activity;
   const tipText = tipCell ? tipAct ? tipCell.key + " · 单词 " + tipAct.words + " · 句子 " + tipAct.phrases : tipCell.key + " · 无学习记录" : "";
-  return /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-cal-card", ref: cardRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-head" }, rangeLabel + "共完成 " + grid.rangeTotal + " 项练习 · " + grid.rangeDays + " 天"), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-wrap" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-dows", "aria-hidden": "true" }, DOW_LABELS.map((lbl, i) => /* @__PURE__ */ import_react32.default.createElement("span", { key: i }, lbl))), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-scroll", ref: scrollRef }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-inner" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-months", style: { width: grid.weeks.length * 11 - 2 + "px" } }, grid.monthLabels.map((m) => /* @__PURE__ */ import_react32.default.createElement("span", { key: m.col, className: "eg-gh-month", style: { left: m.col * 11 + "px" } }, m.label))), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-grid", role: "grid", "aria-label": rangeLabel + "学习热力图" }, grid.weeks.map((week, ci) => /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-col", key: ci }, week.map((cell, ri) => {
+  return /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-cal-card", ref: cardRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-head" }, rangeLabel + "共完成 " + grid.rangeTotal + " 项练习 · " + grid.rangeDays + " 天"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-wrap" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-dows", "aria-hidden": "true" }, DOW_LABELS.map((lbl, i) => /* @__PURE__ */ import_react33.default.createElement("span", { key: i }, lbl))), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-scroll", ref: scrollRef }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-inner" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-months", style: { width: grid.weeks.length * 11 - 2 + "px" } }, grid.monthLabels.map((m) => /* @__PURE__ */ import_react33.default.createElement("span", { key: m.col, className: "eg-gh-month", style: { left: m.col * 11 + "px" } }, m.label))), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-grid", role: "grid", "aria-label": rangeLabel + "学习热力图" }, grid.weeks.map((week, ci) => /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-col", key: ci }, week.map((cell, ri) => {
     if (cell.out) {
-      return /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-gh-cell out", key: ri, "aria-hidden": "true" });
+      return /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-gh-cell out", key: ri, "aria-hidden": "true" });
     }
     const has = Boolean(cell.activity && cell.activity.total > 0);
     const cls = ["eg-gh-cell", "l" + cell.level];
     if (has) cls.push("has");
     if (cell.isToday) cls.push("today");
-    return /* @__PURE__ */ import_react32.default.createElement(
+    return /* @__PURE__ */ import_react33.default.createElement(
       "button",
       {
         key: cell.key,
@@ -5064,11 +5766,11 @@ function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
         onClick: has ? () => onSelectDay(cell.key) : void 0
       }
     );
-  }))))))), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-foot" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-gh-hint" }, "点击绿色方块定位当日记录"), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-dash-legend" }, "少", /* @__PURE__ */ import_react32.default.createElement("i", { className: "l0" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l1" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l2" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l3" }), /* @__PURE__ */ import_react32.default.createElement("i", { className: "l4" }), "多")), tip ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-gh-tip", role: "tooltip", style: { left: tip.x + "px", top: tip.y + "px" } }, tipText) : null);
+  }))))))), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-foot" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-gh-hint" }, "点击绿色方块定位当日记录"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-dash-legend" }, "少", /* @__PURE__ */ import_react33.default.createElement("i", { className: "l0" }), /* @__PURE__ */ import_react33.default.createElement("i", { className: "l1" }), /* @__PURE__ */ import_react33.default.createElement("i", { className: "l2" }), /* @__PURE__ */ import_react33.default.createElement("i", { className: "l3" }), /* @__PURE__ */ import_react33.default.createElement("i", { className: "l4" }), "多")), tip ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-gh-tip", role: "tooltip", style: { left: tip.x + "px", top: tip.y + "px" } }, tipText) : null);
 }
 
 // src/client/features/dashboard/DashboardHistoryList.jsx
-var import_react33 = __toESM(require("react"), 1);
+var import_react34 = __toESM(require("react"), 1);
 var WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 var WORD_LIMIT = 5;
 var PHRASE_LIMIT = 3;
@@ -5082,12 +5784,17 @@ function DashboardHistoryList({
   histHeadRef,
   onGoPage
 }) {
-  const [expanded, setExpanded] = (0, import_react33.useState)({});
-  const closeTimersRef = (0, import_react33.useRef)({});
-  (0, import_react33.useEffect)(() => {
+  const [expanded, setExpanded] = (0, import_react34.useState)({});
+  const closeTimersRef = (0, import_react34.useRef)({});
+  const openRafsRef = (0, import_react34.useRef)({});
+  (0, import_react34.useEffect)(() => {
     return () => {
       const timers = closeTimersRef.current;
       for (const k of Object.keys(timers)) clearTimeout(timers[k]);
+      const rafs = openRafsRef.current;
+      if (typeof cancelAnimationFrame === "function") {
+        for (const k of Object.keys(rafs)) cancelAnimationFrame(rafs[k]);
+      }
     };
   }, []);
   const toggleGroup = (key, extraCount = 0) => {
@@ -5096,7 +5803,13 @@ function DashboardHistoryList({
       clearTimeout(timers[key]);
       delete timers[key];
     }
-    if (expanded[key] === "open") {
+    const rafs = openRafsRef.current;
+    if (rafs[key]) {
+      if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafs[key]);
+      delete rafs[key];
+    }
+    const cur = expanded[key];
+    if (cur === "open" || cur === "opening") {
       if (prefersReducedMotion()) {
         setExpanded((prev) => {
           const next = { ...prev };
@@ -5117,22 +5830,32 @@ function DashboardHistoryList({
         });
       }, delay);
     } else {
-      setExpanded((prev) => ({ ...prev, [key]: "open" }));
+      if (prefersReducedMotion() || typeof requestAnimationFrame !== "function") {
+        setExpanded((prev) => ({ ...prev, [key]: "open" }));
+        return;
+      }
+      setExpanded((prev) => ({ ...prev, [key]: "opening" }));
+      rafs[key] = requestAnimationFrame(() => {
+        rafs[key] = requestAnimationFrame(() => {
+          delete rafs[key];
+          setExpanded((prev) => prev[key] === "opening" ? { ...prev, [key]: "open" } : prev);
+        });
+      });
     }
   };
-  const renderWordChip = (w, key, animCls, animStyle) => /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-wchip " + (w.ok ? "ok" : "bad") + animCls, style: animStyle, key, title: w.ok ? "拼对了" : "没拼对" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "w" }, w.en), w.zh ? /* @__PURE__ */ import_react33.default.createElement("span", { className: "m" }, w.zh) : null);
-  const renderPhraseRow = (p, key, animCls, animStyle) => /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-sent " + (p.ok ? "ok" : "bad") + animCls, style: animStyle, key }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "mark" }, p.ok ? "✓" : "✗"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "body" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "zh" }, p.zh), p.en ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "en" }, p.en) : null));
-  const renderMoreBtn = (key, total, limit, state) => total > limit ? /* @__PURE__ */ import_react33.default.createElement(
+  const renderWordChip = (w, key, animCls, animStyle) => /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-wchip " + (w.ok ? "ok" : "bad") + animCls, style: animStyle, key, title: w.ok ? "拼对了" : "没拼对" }, /* @__PURE__ */ import_react34.default.createElement("span", { className: "w" }, w.en), w.zh ? /* @__PURE__ */ import_react34.default.createElement("span", { className: "m" }, w.zh) : null);
+  const renderPhraseRow = (p, key, animCls, animStyle) => /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-sent " + (p.ok ? "ok" : "bad") + animCls, style: animStyle, key }, /* @__PURE__ */ import_react34.default.createElement("span", { className: "mark" }, p.ok ? "✓" : "✗"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "body" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "zh" }, p.zh), p.en ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "en" }, p.en) : null));
+  const renderMoreBtn = (key, total, limit, state) => total > limit ? /* @__PURE__ */ import_react34.default.createElement(
     "button",
     {
       className: "eg-more",
       key: "more",
-      "aria-expanded": state === "open" ? "true" : "false",
+      "aria-expanded": state === "open" || state === "opening" ? "true" : "false",
       onClick: () => toggleGroup(key, total - limit)
     },
-    state === "open" ? "收起" : "展开全部 · 共 " + total + " 条"
+    state === "open" || state === "opening" ? "收起" : "展开全部 · 共 " + total + " 条"
   ) : null;
-  return /* @__PURE__ */ import_react33.default.createElement("div", null, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-bar", ref: histHeadRef }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-title" }, "每日学习记录"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-meta" }, "共 " + totalFilteredCount + " 天" + (totalPages > 1 ? " · 第 " + safePage + " / " + totalPages + " 页" : ""))), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist" }, pageRecords.map((rec) => {
+  return /* @__PURE__ */ import_react34.default.createElement("div", null, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-bar", ref: histHeadRef }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-title" }, "每日学习记录"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-meta" }, "共 " + totalFilteredCount + " 天" + (totalPages > 1 ? " · 第 " + safePage + " / " + totalPages + " 页" : ""))), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist" }, pageRecords.map((rec) => {
     const dt = /* @__PURE__ */ new Date(rec.day + "T00:00:00");
     const wd = WEEKDAYS[dt.getDay()];
     const t = rec.totals || {};
@@ -5146,31 +5869,31 @@ function DashboardHistoryList({
     const extraWords = allWords.slice(WORD_LIMIT);
     const headPhrases = allPhrases.slice(0, PHRASE_LIMIT);
     const extraPhrases = allPhrases.slice(PHRASE_LIMIT);
-    return /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-day" + (flashDay === rec.day ? " is-flash" : ""), id: "eg-hist-" + rec.day, key: rec.day }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-head" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-date" }, dt.getMonth() + 1 + "月" + dt.getDate() + "日", /* @__PURE__ */ import_react33.default.createElement("span", { className: "wd" }, "周" + wd)), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-count" }, "单词 " + (t.words || 0) + " · 句子 " + (t.phrases || 0))), allWords.length ? /* @__PURE__ */ import_react33.default.createElement("div", null, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-sub" }, "单词"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-wchips" }, headWords.map((w, i) => renderWordChip(w, "w" + i, "", void 0))), extraWords.length && (wState === "open" || wState === "closing") ? /* @__PURE__ */ import_react33.default.createElement(
+    return /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-day" + (flashDay === rec.day ? " is-flash" : ""), id: "eg-hist-" + rec.day, key: rec.day }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-head" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-date" }, dt.getMonth() + 1 + "月" + dt.getDate() + "日", /* @__PURE__ */ import_react34.default.createElement("span", { className: "wd" }, "周" + wd)), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-count" }, "单词 " + (t.words || 0) + " · 句子 " + (t.phrases || 0))), allWords.length ? /* @__PURE__ */ import_react34.default.createElement("div", null, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-sub" }, "单词"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wchips" }, headWords.map((w, i) => renderWordChip(w, "w" + i, "", void 0))), extraWords.length && (wState === "opening" || wState === "open" || wState === "closing") ? /* @__PURE__ */ import_react34.default.createElement(
       "div",
       {
         className: "eg-extra-collapse" + (wState === "open" ? " open" : ""),
         "aria-hidden": wState === "open" ? "false" : "true"
       },
-      /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-wchips eg-extra-wchips" }, extraWords.map((w, idx) => {
-        const animCls = wState === "open" ? " is-enter" : " is-leave";
-        const animStyle = wState === "open" ? { "--i": Math.min(idx, 18) } : { "--ri": Math.min(extraWords.length - 1 - idx, 8) };
+      /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wchips eg-extra-wchips" }, extraWords.map((w, idx) => {
+        const animCls = wState === "closing" ? " is-leave" : " is-enter";
+        const animStyle = wState === "closing" ? { "--ri": Math.min(extraWords.length - 1 - idx, 8) } : { "--i": Math.min(idx, 18) };
         return renderWordChip(w, "we" + idx, animCls, animStyle);
       })))
-    ) : null, renderMoreBtn(wKey, allWords.length, WORD_LIMIT, wState)) : null, allPhrases.length ? /* @__PURE__ */ import_react33.default.createElement("div", null, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-hist-sub" }, "句子"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-sents" }, headPhrases.map((p, i) => renderPhraseRow(p, "p" + i, "", void 0))), extraPhrases.length && (pState === "open" || pState === "closing") ? /* @__PURE__ */ import_react33.default.createElement(
+    ) : null, renderMoreBtn(wKey, allWords.length, WORD_LIMIT, wState)) : null, allPhrases.length ? /* @__PURE__ */ import_react34.default.createElement("div", null, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-hist-sub" }, "句子"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-sents" }, headPhrases.map((p, i) => renderPhraseRow(p, "p" + i, "", void 0))), extraPhrases.length && (pState === "opening" || pState === "open" || pState === "closing") ? /* @__PURE__ */ import_react34.default.createElement(
       "div",
       {
         className: "eg-extra-collapse" + (pState === "open" ? " open" : ""),
         "aria-hidden": pState === "open" ? "false" : "true"
       },
-      /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-sents eg-extra-sents" }, extraPhrases.map((p, idx) => {
-        const animCls = pState === "open" ? " is-enter" : " is-leave";
-        const animStyle = pState === "open" ? { "--i": Math.min(idx, 12) } : { "--ri": Math.min(extraPhrases.length - 1 - idx, 8) };
+      /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-sents eg-extra-sents" }, extraPhrases.map((p, idx) => {
+        const animCls = pState === "closing" ? " is-leave" : " is-enter";
+        const animStyle = pState === "closing" ? { "--ri": Math.min(extraPhrases.length - 1 - idx, 8) } : { "--i": Math.min(idx, 12) };
         return renderPhraseRow(p, "pe" + idx, animCls, animStyle);
       })))
     ) : null, renderMoreBtn(pKey, allPhrases.length, PHRASE_LIMIT, pState)) : null);
-  })), totalPages > 1 ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-pager", role: "navigation", "aria-label": "学习记录分页" }, /* @__PURE__ */ import_react33.default.createElement("button", { type: "button", className: "eg-pagebtn", disabled: safePage <= 1, onClick: () => onGoPage(safePage - 1) }, "‹ 上一页"), pageItems.map(
-    (it, i) => it === "..." ? /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-page-dots", key: "dots-" + i }, "…") : /* @__PURE__ */ import_react33.default.createElement(
+  })), totalPages > 1 ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-pager", role: "navigation", "aria-label": "学习记录分页" }, /* @__PURE__ */ import_react34.default.createElement("button", { type: "button", className: "eg-pagebtn", disabled: safePage <= 1, onClick: () => onGoPage(safePage - 1) }, "‹ 上一页"), pageItems.map(
+    (it, i) => it === "..." ? /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-page-dots", key: "dots-" + i }, "…") : /* @__PURE__ */ import_react34.default.createElement(
       "button",
       {
         type: "button",
@@ -5181,7 +5904,7 @@ function DashboardHistoryList({
       },
       String(it)
     )
-  ), /* @__PURE__ */ import_react33.default.createElement(
+  ), /* @__PURE__ */ import_react34.default.createElement(
     "button",
     {
       type: "button",
@@ -5194,41 +5917,41 @@ function DashboardHistoryList({
 }
 
 // src/client/features/weekly/WeeklyView.jsx
-var import_react37 = __toESM(require("react"), 1);
+var import_react38 = __toESM(require("react"), 1);
 
 // src/client/features/weekly/WeeklyCharts.jsx
-var import_react34 = __toESM(require("react"), 1);
+var import_react35 = __toESM(require("react"), 1);
 function shortDate(day) {
   if (!day || typeof day !== "string") return "";
   return day.slice(5).replace("-", "/");
 }
 function DeltaPill({ value, unit = "" }) {
   if (value === null || value === void 0) return null;
-  if (value === 0) return /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-wk-delta is-flat" }, "持平");
+  if (value === 0) return /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-wk-delta is-flat" }, "持平");
   const cls = value > 0 ? "is-up" : "is-down";
   const sign = value > 0 ? "+" : "";
-  return /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-wk-delta " + cls }, sign, value, unit);
+  return /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-wk-delta " + cls }, sign, value, unit);
 }
 function DailyMiniChart({ breakdown }) {
   const days = Array.isArray(breakdown) ? breakdown : [];
   if (!days.length) return null;
   const maxTotal = Math.max(1, ...days.map((d) => Number(d.total) || 0));
-  return /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-chart-card" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-chart-head" }, /* @__PURE__ */ import_react34.default.createElement("span", null, "7 天活跃分布"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-legend" }, /* @__PURE__ */ import_react34.default.createElement("span", null, /* @__PURE__ */ import_react34.default.createElement("i", { className: "is-word" }), "单词"), /* @__PURE__ */ import_react34.default.createElement("span", null, /* @__PURE__ */ import_react34.default.createElement("i", { className: "is-phrase" }), "短语"), /* @__PURE__ */ import_react34.default.createElement("span", null, /* @__PURE__ */ import_react34.default.createElement("i", { className: "is-coach" }), "口语"))), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-bars" }, days.map((d) => {
+  return /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-chart-card" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-chart-head" }, /* @__PURE__ */ import_react35.default.createElement("span", null, "7 天活跃分布"), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-legend" }, /* @__PURE__ */ import_react35.default.createElement("span", null, /* @__PURE__ */ import_react35.default.createElement("i", { className: "is-word" }), "单词"), /* @__PURE__ */ import_react35.default.createElement("span", null, /* @__PURE__ */ import_react35.default.createElement("i", { className: "is-phrase" }), "短语"), /* @__PURE__ */ import_react35.default.createElement("span", null, /* @__PURE__ */ import_react35.default.createElement("i", { className: "is-coach" }), "口语"))), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-bars" }, days.map((d) => {
     const total = Number(d.total) || 0;
     const wPct = total ? (Number(d.words) || 0) / maxTotal * 100 : 0;
     const pPct = total ? (Number(d.phrases) || 0) / maxTotal * 100 : 0;
     const cPct = total ? (Number(d.coach) || 0) / maxTotal * 100 : 0;
     const tip = `${d.day} · 共 ${total} 项（单词 ${d.words} · 短语 ${d.phrases} · 口语 ${d.coach}）`;
-    return /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-bar-col", key: d.day, title: tip }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-bar-track" }, total > 0 ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-bar-stack" }, d.coach > 0 ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-seg is-coach", style: { height: cPct + "%" } }) : null, d.phrases > 0 ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-seg is-phrase", style: { height: pPct + "%" } }) : null, d.words > 0 ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-seg is-word", style: { height: wPct + "%" } }) : null) : /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-bar-empty" })), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-bar-val" }, total || "·"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-wk-bar-day" }, shortDate(d.day)));
+    return /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-bar-col", key: d.day, title: tip }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-bar-track" }, total > 0 ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-bar-stack" }, d.coach > 0 ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-seg is-coach", style: { height: cPct + "%" } }) : null, d.phrases > 0 ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-seg is-phrase", style: { height: pPct + "%" } }) : null, d.words > 0 ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-seg is-word", style: { height: wPct + "%" } }) : null) : /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-bar-empty" })), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-bar-val" }, total || "·"), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-bar-day" }, shortDate(d.day)));
   })));
 }
 function SourceTag({ source }) {
   const label = source === "word" ? "单词训练" : source === "phrase" ? "短语训练" : source === "coach" ? "口语伴随" : "综合";
-  return /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-wk-src is-" + (source || "cross") }, label);
+  return /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-wk-src is-" + (source || "cross") }, label);
 }
 
 // src/client/features/weekly/WeeklyHeader.jsx
-var import_react35 = __toESM(require("react"), 1);
+var import_react36 = __toESM(require("react"), 1);
 function WeeklyHeader({
   weekly,
   reports,
@@ -5245,7 +5968,26 @@ function WeeklyHeader({
 }) {
   const enabled = Boolean(weekly && weekly.enabled);
   const generating = Boolean(weekly && weekly.generating);
-  return /* @__PURE__ */ import_react35.default.createElement(import_react35.default.Fragment, null, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-subbar" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-subinfo" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-subrow" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-wk-status-dot" + (enabled ? " is-on" : ""), "aria-hidden": "true" }), /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-wk-sublabel" }, enabled ? formatDshStatusLabel(weekly.dshStatus) + " · " + formatScheduleLabel(weekly) : "周报订阅未开启（开启后创建 DSH 每 7 天定时任务）"))), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-subactions" }, /* @__PURE__ */ import_react35.default.createElement(
+  const [confirmDelId, setConfirmDelId] = (0, import_react36.useState)("");
+  (0, import_react36.useEffect)(() => {
+    setConfirmDelId("");
+  }, [selectedId]);
+  (0, import_react36.useEffect)(() => {
+    if (!confirmDelId) return void 0;
+    const timer = setTimeout(() => setConfirmDelId(""), 3500);
+    return () => clearTimeout(timer);
+  }, [confirmDelId]);
+  const isConfirming = Boolean(selected && confirmDelId === selected.id);
+  const handleDeleteClick = () => {
+    if (!selected || busy) return;
+    if (!isConfirming) {
+      setConfirmDelId(selected.id);
+      return;
+    }
+    setConfirmDelId("");
+    onDeleteReport(selected.id);
+  };
+  return /* @__PURE__ */ import_react36.default.createElement(import_react36.default.Fragment, null, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subbar" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subinfo" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subrow" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-status-dot" + (enabled ? " is-on" : ""), "aria-hidden": "true" }), /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-sublabel" }, enabled ? formatDshStatusLabel(weekly.dshStatus) + " · " + formatScheduleLabel(weekly) : "周报订阅未开启（开启后创建 DSH 每 7 天定时任务）"))), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subactions" }, /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5254,7 +5996,7 @@ function WeeklyHeader({
       onClick: onGenerateManual
     },
     busy || generating ? "生成中…" : "立即生成近 7 天"
-  ), /* @__PURE__ */ import_react35.default.createElement(
+  ), /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5265,11 +6007,11 @@ function WeeklyHeader({
       disabled: subBusy,
       onClick: onToggleSubscription
     }
-  ))), notice ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-notice" }, notice) : null, error ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-dash-error" }, error) : null, reports.length > 0 ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-archive" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wk-pills", role: "tablist", "aria-label": "历史周报期数" }, reports.map((r) => {
+  ))), notice ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-notice" }, notice) : null, error ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-dash-error" }, error) : null, reports.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-archive" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-pills", role: "tablist", "aria-label": "历史周报期数" }, reports.map((r) => {
     const isSel = r.id === selectedId;
     const label = `${shortDate(r.startDay)}–${shortDate(r.endDay)}`;
     const tag = r.trigger === "scheduled" ? "定时" : "预览";
-    return /* @__PURE__ */ import_react35.default.createElement(
+    return /* @__PURE__ */ import_react36.default.createElement(
       "button",
       {
         type: "button",
@@ -5279,33 +6021,35 @@ function WeeklyHeader({
         className: "eg-wk-pill" + (isSel ? " active" : ""),
         onClick: () => onSelectId(r.id)
       },
-      /* @__PURE__ */ import_react35.default.createElement("span", null, label),
-      /* @__PURE__ */ import_react35.default.createElement("em", { className: "eg-wk-pill-tag" }, tag)
+      /* @__PURE__ */ import_react36.default.createElement("span", null, label),
+      /* @__PURE__ */ import_react36.default.createElement("em", { className: "eg-wk-pill-tag" }, tag)
     );
-  })), selected ? /* @__PURE__ */ import_react35.default.createElement(
+  })), selected ? /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
-      className: "eg-wk-del",
+      className: "eg-wk-del" + (isConfirming ? " is-confirm" : ""),
       disabled: busy,
-      onClick: () => onDeleteReport(selected.id),
-      title: "删除本期周报"
+      onClick: handleDeleteClick,
+      title: isConfirming ? "再次点击确认删除本期周报" : "删除本期周报"
     },
-    "删除"
+    isConfirming ? "确认删除？" : "删除"
   ) : null) : null);
 }
 
 // src/client/features/weekly/WeeklyCards.jsx
-var import_react36 = __toESM(require("react"), 1);
+var import_react37 = __toESM(require("react"), 1);
 function WeeklyWordCard({ word, ai }) {
   const bankProg = word.bankProgress || {};
   const bankTotal = Number(bankProg.total) || 0;
-  const masteredPct = bankTotal ? Math.round((Number(bankProg.mastered) || 0) / bankTotal * 100) : 0;
-  const learningPct = bankTotal ? Math.round((Number(bankProg.learning) || 0) / bankTotal * 100) : 0;
+  const masteredCount = Number(bankProg.mastered) || 0;
+  const learningCount = Number(bankProg.learning) || 0;
+  const masteredPct = bankTotal ? masteredCount / bankTotal * 100 : 0;
+  const learningPct = bankTotal ? learningCount / bankTotal * 100 : 0;
   const forecast = word.reviewForecast || {};
   const forecastDaily = Array.isArray(forecast.daily) ? forecast.daily : [];
   const maxForecast = Math.max(1, ...forecastDaily.map((d) => Number(d.count) || 0));
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-title" }, "单词训练"), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-meta" }, word.count > 0 ? `正确率 ${word.accuracy ?? 0}%${word.newlyMasteredCount ? ` · 新掌握 ${word.newlyMasteredCount} 词` : ""}` : "本周暂无拼写记录")), bankTotal > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bankprog" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bankprog-text" }, /* @__PURE__ */ import_react36.default.createElement("span", null, bankProg.bankName || "当前词库"), /* @__PURE__ */ import_react36.default.createElement("span", null, "已掌握 ", bankProg.mastered || 0, " · 学习中 ", bankProg.learning || 0, " / ", bankTotal)), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-progbar" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-prog-mastered", style: { width: masteredPct + "%" } }), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-prog-learning", style: { width: learningPct + "%" } }))) : null, word.weakWords && word.weakWords.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "顽固 / 易错词（Top ", word.weakWords.length, "）"), /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-title" }, "单词训练"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-meta" }, word.count > 0 ? `正确率 ${word.accuracy ?? 0}%${word.newlyMasteredCount ? ` · 新掌握 ${word.newlyMasteredCount} 词` : ""}` : "本周暂无拼写记录")), bankTotal > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-bankprog" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-bankprog-text" }, /* @__PURE__ */ import_react37.default.createElement("span", null, bankProg.bankName || "当前词库"), /* @__PURE__ */ import_react37.default.createElement("span", null, "已掌握 ", bankProg.mastered || 0, " · 学习中 ", bankProg.learning || 0, " / ", bankTotal)), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-progbar" }, masteredCount > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-prog-mastered", style: { width: masteredPct.toFixed(2) + "%" } }) : null, learningCount > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-prog-learning", style: { width: learningPct.toFixed(2) + "%" } }) : null)) : null, word.weakWords && word.weakWords.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "顽固 / 易错词（Top ", word.weakWords.length, "）"), /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",
@@ -5313,31 +6057,32 @@ function WeeklyWordCard({ word, ai }) {
       onClick: () => store.openWordReview()
     },
     "去复习 →"
-  )), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-chips" }, word.weakWords.map((w) => /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-chip" + (!w.ok ? " is-bad" : ""), key: w.en }, /* @__PURE__ */ import_react36.default.createElement("b", null, w.en), w.zh ? /* @__PURE__ */ import_react36.default.createElement("span", null, w.zh) : null, w.lapses > 0 ? /* @__PURE__ */ import_react36.default.createElement("em", null, "错", w.lapses) : null)))) : null, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "FSRS 复习预告"), /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-muted" }, "已到期 ", forecast.overdueNow || 0, " 词 · 未来 7 天 ", forecast.dueNext7Days || 0, " 词")), forecastDaily.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-forecast" }, forecastDaily.map((d) => /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-fc-col", key: d.day, title: `${d.day}：${d.count} 词到期` }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-fc-track" }, /* @__PURE__ */ import_react36.default.createElement(
+  )), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-chips" }, word.weakWords.map((w) => /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-chip" + (!w.ok ? " is-bad" : ""), key: w.en }, /* @__PURE__ */ import_react37.default.createElement("b", null, w.en), w.zh ? /* @__PURE__ */ import_react37.default.createElement("span", null, w.zh) : null, w.lapses > 0 ? /* @__PURE__ */ import_react37.default.createElement("em", null, "错", w.lapses) : null)))) : null, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "FSRS 复习预告"), /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-muted" }, "已到期 ", forecast.overdueNow || 0, " 词 · 未来 7 天 ", forecast.dueNext7Days || 0, " 词")), forecastDaily.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-forecast" }, forecastDaily.map((d) => /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-fc-col", key: d.day, title: `${d.day}：${d.count} 词到期` }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-fc-track" }, /* @__PURE__ */ import_react37.default.createElement(
     "div",
     {
       className: "eg-wk-fc-fill",
       style: { height: d.count ? Math.max(12, Math.round(d.count / maxForecast * 100)) + "%" : "0%" }
     }
-  )), /* @__PURE__ */ import_react36.default.createElement("span", null, d.count || "·")))) : null), ai && ai.wordInsight ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-insight" }, ai.wordInsight) : null);
+  )), /* @__PURE__ */ import_react37.default.createElement("span", null, d.count || "·")))) : null), ai && ai.wordInsight ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-insight" }, ai.wordInsight) : null);
 }
 function WeeklyPhraseCard({ phrase, ai }) {
-  const [samplesOpen, setSamplesOpen] = (0, import_react36.useState)(false);
+  const [samplesOpen, setSamplesOpen] = (0, import_react37.useState)(false);
   const buckets = phrase.scoreBuckets || { high: 0, mid: 0, low: 0 };
   const bucketTotal = buckets.high + buckets.mid + buckets.low;
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-title" }, "短语训练"), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-meta" }, phrase.count > 0 ? `均分 ${phrase.avgScore ?? 0} · 通过率 ${phrase.accuracy ?? 0}%` : "本周暂无造句记录")), phrase.count > 0 ? /* @__PURE__ */ import_react36.default.createElement(import_react36.default.Fragment, null, bucketTotal > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-buckets" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bucket-bar" }, buckets.high > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "is-high", style: { width: buckets.high / bucketTotal * 100 + "%" } }) : null, buckets.mid > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "is-mid", style: { width: buckets.mid / bucketTotal * 100 + "%" } }) : null, buckets.low > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "is-low", style: { width: buckets.low / bucketTotal * 100 + "%" } }) : null), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bucket-labels" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "优秀(≥85)：", buckets.high), /* @__PURE__ */ import_react36.default.createElement("span", null, "良好(65-84)：", buckets.mid), /* @__PURE__ */ import_react36.default.createElement("span", null, "待巩固(<65)：", buckets.low))) : null, phrase.weakSamples && phrase.weakSamples.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-title" }, "短语训练"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-meta" }, phrase.count > 0 ? `均分 ${phrase.avgScore ?? 0} · 通过率 ${phrase.accuracy ?? 0}%` : "本周暂无造句记录")), phrase.count > 0 ? /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, null, bucketTotal > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-buckets" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-bucket-bar" }, buckets.high > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "is-high", style: { width: buckets.high / bucketTotal * 100 + "%" } }) : null, buckets.mid > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "is-mid", style: { width: buckets.mid / bucketTotal * 100 + "%" } }) : null, buckets.low > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "is-low", style: { width: buckets.low / bucketTotal * 100 + "%" } }) : null), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-bucket-labels" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "优秀(≥85)：", buckets.high), /* @__PURE__ */ import_react37.default.createElement("span", null, "良好(65-84)：", buckets.mid), /* @__PURE__ */ import_react37.default.createElement("span", null, "待巩固(<65)：", buckets.low))) : null, phrase.weakSamples && phrase.weakSamples.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",
       className: "eg-wk-toggle-samples",
+      "aria-expanded": samplesOpen ? "true" : "false",
       onClick: () => setSamplesOpen((v) => !v)
     },
-    /* @__PURE__ */ import_react36.default.createElement("span", null, "待巩固译句对照（", phrase.weakSamples.length, " 条）"),
-    /* @__PURE__ */ import_react36.default.createElement("span", null, samplesOpen ? "收起 ▲" : "展开 ▼")
-  ), samplesOpen ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-samples" }, phrase.weakSamples.map((s, idx) => /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-sample", key: idx }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-sample-head" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-sample-zh" }, s.zh), /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-score" + (s.score < 65 ? " is-low" : "") }, s.score, "分")), s.answer ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-sample-ans" }, "你的作答：", s.answer) : null, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-sample-ref" }, "参考译文：", s.en)))) : null) : null, ai && ai.phraseInsight ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-insight" }, ai.phraseInsight) : null) : /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-empty-inline" }, "在「短语训练」完成几句翻译后，这里会统计均分趋势与低分句复盘。"));
+    /* @__PURE__ */ import_react37.default.createElement("span", null, "待巩固译句对照（", phrase.weakSamples.length, " 条）"),
+    /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-caret" + (samplesOpen ? " open" : ""), "aria-hidden": "true" }, "▸")
+  ), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-collapse" + (samplesOpen ? " open" : ""), "aria-hidden": samplesOpen ? "false" : "true" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-samples" }, phrase.weakSamples.map((s, idx) => /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-sample", key: idx }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-sample-head" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-sample-zh" }, s.zh), /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-score" + (s.score < 65 ? " is-low" : "") }, s.score, "分")), s.answer ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-sample-ans" }, "你的作答：", s.answer) : null, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-sample-ref" }, "参考译文：", s.en))))))) : null, ai && ai.phraseInsight ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-insight" }, ai.phraseInsight) : null) : /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-empty-inline" }, "在「短语训练」完成几句翻译后，这里会统计均分趋势与低分句复盘。"));
 }
 function WeeklyCoachCard({ coach, ai, copiedKey, onCopy }) {
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-title" }, "口语伴随"), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-meta" }, coach.total > 0 ? `中→英 ${coach.zh2enCount || 0} · 英→中 ${coach.en2zhCount || 0}${coach.en2zhAvgScore !== null && coach.en2zhAvgScore !== void 0 ? ` · 实战均分 ${coach.en2zhAvgScore}` : ""}` : "本周暂无伴随记录")), coach.total > 0 ? /* @__PURE__ */ import_react36.default.createElement(import_react36.default.Fragment, null, coach.verdictDistribution && coach.verdictDistribution.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-chips" }, coach.verdictDistribution.map((v) => /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-chip", key: v.verdict }, /* @__PURE__ */ import_react36.default.createElement("b", null, v.verdict), /* @__PURE__ */ import_react36.default.createElement("em", null, "×", v.count))), coach.mixedCount > 0 ? /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-chip" }, /* @__PURE__ */ import_react36.default.createElement("b", null, "中英夹杂"), /* @__PURE__ */ import_react36.default.createElement("em", null, "×", coach.mixedCount)) : null) : null, coach.topHighlights && coach.topHighlights.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "高频地道表达")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-chips" }, coach.topHighlights.map((h) => /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-title" }, "口语伴随"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-meta" }, coach.total > 0 ? `中→英 ${coach.zh2enCount || 0} · 英→中 ${coach.en2zhCount || 0}${coach.en2zhAvgScore !== null && coach.en2zhAvgScore !== void 0 ? ` · 实战均分 ${coach.en2zhAvgScore}` : ""}` : "本周暂无伴随记录")), coach.total > 0 ? /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, null, coach.verdictDistribution && coach.verdictDistribution.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-chips" }, coach.verdictDistribution.map((v) => /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-chip", key: v.verdict }, /* @__PURE__ */ import_react37.default.createElement("b", null, v.verdict), /* @__PURE__ */ import_react37.default.createElement("em", null, "×", v.count))), coach.mixedCount > 0 ? /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-chip" }, /* @__PURE__ */ import_react37.default.createElement("b", null, "中英夹杂"), /* @__PURE__ */ import_react37.default.createElement("em", null, "×", coach.mixedCount)) : null) : null, coach.topHighlights && coach.topHighlights.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "高频地道表达")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-chips" }, coach.topHighlights.map((h) => /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",
@@ -5346,14 +6091,14 @@ function WeeklyCoachCard({ coach, ai, copiedKey, onCopy }) {
       title: "点击复制表达",
       onClick: () => onCopy(h.en)
     },
-    /* @__PURE__ */ import_react36.default.createElement("b", null, h.en),
-    /* @__PURE__ */ import_react36.default.createElement("span", null, copiedKey === h.en ? "已复制" : h.zh),
-    h.count > 1 ? /* @__PURE__ */ import_react36.default.createElement("em", null, "×", h.count) : null
-  )))) : null, coach.asrHints && coach.asrHints.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "语音识别同音提醒")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-asr-list" }, coach.asrHints.map((a, idx) => /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-asr-item", key: idx }, /* @__PURE__ */ import_react36.default.createElement("span", null, a.asrHint))))) : null, ai && ai.coachInsight ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-insight" }, ai.coachInsight) : null) : /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-empty-inline" }, "开启「口语实战伴随」后，你在日常工作流中发出的中英文指令会自动沉淀为口语表达与评分复盘。"));
+    /* @__PURE__ */ import_react37.default.createElement("b", null, h.en),
+    /* @__PURE__ */ import_react37.default.createElement("span", null, copiedKey === h.en ? "已复制" : h.zh),
+    h.count > 1 ? /* @__PURE__ */ import_react37.default.createElement("em", null, "×", h.count) : null
+  )))) : null, coach.asrHints && coach.asrHints.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "语音识别同音提醒")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-asr-list" }, coach.asrHints.map((a, idx) => /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-asr-item", key: idx }, /* @__PURE__ */ import_react37.default.createElement("span", null, a.asrHint))))) : null, ai && ai.coachInsight ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-insight" }, ai.coachInsight) : null) : /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-empty-inline" }, "开启「口语实战伴随」后，你在日常工作流中发出的中英文指令会自动沉淀为口语表达与评分复盘。"));
 }
 function WeeklyAiReviewCard({ ai, copiedKey, onCopy }) {
   if (!ai) return null;
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card is-ai" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-card-title" }, "AI 深度复盘 & 下周行动处方")), ai.weakPatterns && ai.weakPatterns.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "共性薄弱模式")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-patterns" }, ai.weakPatterns.map((p, idx) => /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-pattern", key: idx }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-pattern-top" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-pattern-tag" }, p.tag), /* @__PURE__ */ import_react36.default.createElement(SourceTag, { source: p.source })), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-pattern-detail" }, p.detail), p.example ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-pattern-ex" }, p.example) : null)))) : null, ai.topExpressions && ai.topExpressions.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "本周精选地道表达（点击复制）")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-exprs" }, ai.topExpressions.map((ex, idx) => /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card is-ai" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-card-title" }, "AI 深度复盘 & 下周行动处方")), ai.weakPatterns && ai.weakPatterns.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "共性薄弱模式")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-patterns" }, ai.weakPatterns.map((p, idx) => /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-pattern", key: idx }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-pattern-top" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-pattern-tag" }, p.tag), /* @__PURE__ */ import_react37.default.createElement(SourceTag, { source: p.source })), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-pattern-detail" }, p.detail), p.example ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-pattern-ex" }, p.example) : null)))) : null, ai.topExpressions && ai.topExpressions.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "本周精选地道表达（点击复制）")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-exprs" }, ai.topExpressions.map((ex, idx) => /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",
@@ -5361,10 +6106,10 @@ function WeeklyAiReviewCard({ ai, copiedKey, onCopy }) {
       key: idx,
       onClick: () => onCopy(ex.en)
     },
-    /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-expr-top" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-expr-en" }, ex.en), /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-expr-copy" }, copiedKey === ex.en ? "已复制" : "复制")),
-    /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-expr-zh" }, ex.zh),
-    ex.note ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-expr-note" }, ex.note) : null
-  )))) : null, ai.nextWeekPlan && ai.nextWeekPlan.length > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "下周练习处方")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-plan" }, ai.nextWeekPlan.map((step, idx) => /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-plan-item", key: idx }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-plan-num" }, idx + 1), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-plan-body" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-plan-title" }, step.title), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-plan-detail" }, step.detail)))))) : null);
+    /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-expr-top" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-expr-en" }, ex.en), /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-expr-copy" }, copiedKey === ex.en ? "已复制" : "复制")),
+    /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-expr-zh" }, ex.zh),
+    ex.note ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-expr-note" }, ex.note) : null
+  )))) : null, ai.nextWeekPlan && ai.nextWeekPlan.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "下周练习处方")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-plan" }, ai.nextWeekPlan.map((step, idx) => /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-plan-item", key: idx }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-plan-num" }, idx + 1), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-plan-body" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-plan-title" }, step.title), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-plan-detail" }, step.detail)))))) : null);
 }
 
 // src/client/features/weekly/WeeklyView.jsx
@@ -5397,7 +6142,10 @@ function WeeklyView({ open, active }) {
   const phrase = stats.phrase || {};
   const coach = stats.coach || {};
   const ai = selected && selected.ai || null;
-  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk" }, /* @__PURE__ */ import_react37.default.createElement(
+  const periodDays = Number(period.days) || 7;
+  const activeDays = Number(ov.activeDays) || 0;
+  const denomDays = Math.max(periodDays, activeDays);
+  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk" }, /* @__PURE__ */ import_react38.default.createElement(
     WeeklyHeader,
     {
       weekly,
@@ -5413,7 +6161,7 @@ function WeeklyView({ open, active }) {
       onDeleteReport: deleteReport,
       onToggleSubscription: toggleSubscription
     }
-  ), loading && !reports.length ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-spin" }), "正在加载学习周报…") : !selected ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-empty" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-empty-title" }, "还没有学习周报"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-empty-desc" }, "开启右上角订阅后，插件会在 DSH 内置定时任务中创建每 7 天一次的推送任务；你也可以随时点击「立即生成近 7 天」先行预览复盘。")) : /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-content" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-hero" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-hero-top" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-period" }, period.startDay || selected.startDay, " ～ ", period.endDay || selected.endDay), /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-badge " + (selected.trigger === "scheduled" ? "is-sched" : "is-manual") }, selected.trigger === "scheduled" ? "定时推送" : "手动预览")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-headline" }, selected.headline || "本周学习复盘"), ai && ai.overallSummary ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-summary" }, ai.overallSummary) : null, selected.aiStatus === "fallback" ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-fallback-bar" }, /* @__PURE__ */ import_react37.default.createElement("span", null, "当前为纯统计基础周报（未生成 AI 深度点评）。"), /* @__PURE__ */ import_react37.default.createElement(
+  ), loading && !reports.length ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-spin" }), "正在加载学习周报…") : !selected ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-empty" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-empty-title" }, "还没有学习周报"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-empty-desc" }, "开启右上角订阅后，插件会在 DSH 内置定时任务中创建每 7 天一次的推送任务；你也可以随时点击「立即生成近 7 天」先行预览复盘。")) : /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-content" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-hero" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-hero-top" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-period" }, period.startDay || selected.startDay, " ～ ", period.endDay || selected.endDay), /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-badge " + (selected.trigger === "scheduled" ? "is-sched" : "is-manual") }, selected.trigger === "scheduled" ? "定时推送" : "手动预览")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-headline" }, selected.headline || "本周学习复盘"), ai && ai.overallSummary ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-summary" }, ai.overallSummary) : null, selected.aiStatus === "fallback" ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-fallback-bar" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "当前为纯统计基础周报（未生成 AI 深度点评）。"), /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -5422,7 +6170,7 @@ function WeeklyView({ open, active }) {
       onClick: enrichCurrent
     },
     enriching ? "分析中…" : "补全 AI 复盘"
-  )) : null), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpis" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-label" }, "活跃天数"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-val" }, ov.activeDays || 0, /* @__PURE__ */ import_react37.default.createElement("small", null, "/", period.days || 7, "天")), /* @__PURE__ */ import_react37.default.createElement(DeltaPill, { value: ov.activeDaysDelta, unit: "天" })), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-label" }, "单词训练"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-val" }, word.count || 0, /* @__PURE__ */ import_react37.default.createElement("small", null, "词")), /* @__PURE__ */ import_react37.default.createElement(DeltaPill, { value: word.countDelta, unit: "词" })), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-label" }, "短语训练"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-val" }, phrase.count || 0, /* @__PURE__ */ import_react37.default.createElement("small", null, "句")), /* @__PURE__ */ import_react37.default.createElement(DeltaPill, { value: phrase.countDelta, unit: "句" })), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-label" }, "口语伴随"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-kpi-val" }, coach.total || 0, /* @__PURE__ */ import_react37.default.createElement("small", null, "条")), /* @__PURE__ */ import_react37.default.createElement(DeltaPill, { value: coach.totalDelta, unit: "条" }))), /* @__PURE__ */ import_react37.default.createElement(DailyMiniChart, { breakdown: ov.dailyBreakdown }), /* @__PURE__ */ import_react37.default.createElement(WeeklyWordCard, { word, ai }), /* @__PURE__ */ import_react37.default.createElement(WeeklyPhraseCard, { phrase, ai }), /* @__PURE__ */ import_react37.default.createElement(WeeklyCoachCard, { coach, ai, copiedKey, onCopy: copyText }), /* @__PURE__ */ import_react37.default.createElement(WeeklyAiReviewCard, { ai, copiedKey, onCopy: copyText })));
+  )) : null), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpis" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-label" }, "活跃天数"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-val" }, activeDays, /* @__PURE__ */ import_react38.default.createElement("small", null, "/", denomDays, "天")), /* @__PURE__ */ import_react38.default.createElement(DeltaPill, { value: ov.activeDaysDelta, unit: "天" })), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-label" }, "单词训练"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-val" }, word.count || 0, /* @__PURE__ */ import_react38.default.createElement("small", null, "词")), /* @__PURE__ */ import_react38.default.createElement(DeltaPill, { value: word.countDelta, unit: "词" })), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-label" }, "短语训练"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-val" }, phrase.count || 0, /* @__PURE__ */ import_react38.default.createElement("small", null, "句")), /* @__PURE__ */ import_react38.default.createElement(DeltaPill, { value: phrase.countDelta, unit: "句" })), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-label" }, "口语伴随"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-kpi-val" }, coach.total || 0, /* @__PURE__ */ import_react38.default.createElement("small", null, "条")), /* @__PURE__ */ import_react38.default.createElement(DeltaPill, { value: coach.totalDelta, unit: "条" }))), /* @__PURE__ */ import_react38.default.createElement(DailyMiniChart, { breakdown: ov.dailyBreakdown }), /* @__PURE__ */ import_react38.default.createElement(WeeklyWordCard, { word, ai }), /* @__PURE__ */ import_react38.default.createElement(WeeklyPhraseCard, { phrase, ai }), /* @__PURE__ */ import_react38.default.createElement(WeeklyCoachCard, { coach, ai, copiedKey, onCopy: copyText }), /* @__PURE__ */ import_react38.default.createElement(WeeklyAiReviewCard, { ai, copiedKey, onCopy: copyText })));
 }
 
 // src/client/features/dashboard/DashboardView.jsx
@@ -5440,27 +6188,27 @@ function DashboardView({ open = true, active = true }) {
     }),
     shallowEqual
   );
-  const [view, setView] = (0, import_react38.useState)(() => openWeeklyRequest ? "weekly" : "heatmap");
-  const lastWeeklyTickRef = (0, import_react38.useRef)(openWeeklyRequest ? openWeeklyRequest.tick : 0);
-  const [data, setData] = (0, import_react38.useState)(() => cachedDashboard);
-  const [loading, setLoading] = (0, import_react38.useState)(() => !cachedDashboard);
-  const [error, setError] = (0, import_react38.useState)("");
-  const [range, setRange] = (0, import_react38.useState)("last-year");
-  const [page, setPage] = (0, import_react38.useState)(1);
-  const [flashDay, setFlashDay] = (0, import_react38.useState)("");
-  const flashTimerRef = (0, import_react38.useRef)(null);
-  const pendingJumpRef = (0, import_react38.useRef)("");
-  const histHeadRef = (0, import_react38.useRef)(null);
-  (0, import_react38.useEffect)(() => {
+  const [view, setView] = (0, import_react39.useState)(() => openWeeklyRequest ? "weekly" : "heatmap");
+  const lastWeeklyTickRef = (0, import_react39.useRef)(openWeeklyRequest ? openWeeklyRequest.tick : 0);
+  const [data, setData] = (0, import_react39.useState)(() => cachedDashboard);
+  const [loading, setLoading] = (0, import_react39.useState)(() => !cachedDashboard);
+  const [error, setError] = (0, import_react39.useState)("");
+  const [range, setRange] = (0, import_react39.useState)("last-year");
+  const [page, setPage] = (0, import_react39.useState)(1);
+  const [flashDay, setFlashDay] = (0, import_react39.useState)("");
+  const flashTimerRef = (0, import_react39.useRef)(null);
+  const pendingJumpRef = (0, import_react39.useRef)("");
+  const histHeadRef = (0, import_react39.useRef)(null);
+  (0, import_react39.useEffect)(() => {
     const req = openWeeklyRequest;
     if (!req || !req.tick || req.tick === lastWeeklyTickRef.current) return;
     lastWeeklyTickRef.current = req.tick;
     setView("weekly");
   }, [openWeeklyRequest]);
-  (0, import_react38.useEffect)(() => {
+  (0, import_react39.useEffect)(() => {
     return () => clearTimeout(flashTimerRef.current);
   }, []);
-  const load = (0, import_react38.useCallback)(async () => {
+  const load = (0, import_react39.useCallback)(async () => {
     if (!cachedDashboard) setLoading(true);
     setError("");
     try {
@@ -5473,11 +6221,11 @@ function DashboardView({ open = true, active = true }) {
       setLoading(false);
     }
   }, []);
-  (0, import_react38.useEffect)(() => {
+  (0, import_react39.useEffect)(() => {
     if (dataRev > 0) invalidateDashboardCache();
     load();
   }, [dataRev, load]);
-  const activity = (0, import_react38.useMemo)(() => {
+  const activity = (0, import_react39.useMemo)(() => {
     const map = {};
     if (data && Array.isArray(data.activity)) {
       for (const a of data.activity) map[a.day] = a;
@@ -5487,7 +6235,7 @@ function DashboardView({ open = true, active = true }) {
   const today = data ? data.today : null;
   const streak = data ? data.streak || 0 : 0;
   const totals = data && data.totals ? data.totals : { days: 0, words: 0, phrases: 0 };
-  const years = (0, import_react38.useMemo)(() => {
+  const years = (0, import_react39.useMemo)(() => {
     const set = /* @__PURE__ */ new Set();
     const currentYear = (today || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)).slice(0, 4);
     if (/^\d{4}$/.test(currentYear)) set.add(currentYear);
@@ -5497,12 +6245,12 @@ function DashboardView({ open = true, active = true }) {
     }
     return Array.from(set).sort((a, b) => b.localeCompare(a)).slice(0, 4);
   }, [activity, today]);
-  const grid = (0, import_react38.useMemo)(
+  const grid = (0, import_react39.useMemo)(
     () => buildContributionGrid({ todayStr: today, range, activityMap: activity }),
     [today, range, activity]
   );
-  const records = (0, import_react38.useMemo)(() => data && Array.isArray(data.days) ? data.days : [], [data]);
-  const filteredRecords = (0, import_react38.useMemo)(
+  const records = (0, import_react39.useMemo)(() => data && Array.isArray(data.days) ? data.days : [], [data]);
+  const filteredRecords = (0, import_react39.useMemo)(
     () => records.filter((r) => {
       const day = String(r && r.day || "");
       return day >= grid.startKey && day <= grid.endKey;
@@ -5511,15 +6259,15 @@ function DashboardView({ open = true, active = true }) {
   );
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
   const safePage = Math.max(1, Math.min(page, totalPages));
-  const pageRecords = (0, import_react38.useMemo)(
+  const pageRecords = (0, import_react39.useMemo)(
     () => filteredRecords.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
     [filteredRecords, safePage]
   );
-  const pageItems = (0, import_react38.useMemo)(() => getPageItems(totalPages, safePage), [totalPages, safePage]);
+  const pageItems = (0, import_react39.useMemo)(() => getPageItems(totalPages, safePage), [totalPages, safePage]);
   useIsoLayoutEffect(() => {
     setPage(1);
   }, [range, data]);
-  const scrollAndFlash = (0, import_react38.useCallback)((day) => {
+  const scrollAndFlash = (0, import_react39.useCallback)((day) => {
     try {
       const el = document.getElementById("eg-hist-" + day);
       if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -5532,7 +6280,7 @@ function DashboardView({ open = true, active = true }) {
       flashTimerRef.current = setTimeout(() => setFlashDay(""), 1200);
     }, 20);
   }, []);
-  (0, import_react38.useEffect)(() => {
+  (0, import_react39.useEffect)(() => {
     const pendingDay = pendingJumpRef.current;
     if (!pendingDay) return;
     if (!pageRecords.some((r) => r.day === pendingDay)) return;
@@ -5564,52 +6312,40 @@ function DashboardView({ open = true, active = true }) {
     }
   };
   if (loading && !data) {
-    return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-spin" }), "正在加载看板…"));
+    return /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react39.default.createElement("span", { className: "eg-spin" }), "正在加载看板…"));
   }
   const rangeLabel = range === "last-year" ? "近一年" : range + " 年";
-  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-top" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-subtabs", role: "tablist", "aria-label": "看板视图" }, /* @__PURE__ */ import_react38.default.createElement(
-    "button",
+  const subtabItems = [
+    { id: "heatmap", label: "学习看板" },
+    { id: "weekly", label: "学习周报", dot: weeklyUnread > 0, dotLabel: "有未读周报" }
+  ];
+  const rangeItems = [
+    { id: "last-year", label: "近一年" },
+    ...years.map((y) => ({ id: y, label: y }))
+  ];
+  return /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash-top" }, /* @__PURE__ */ import_react39.default.createElement(
+    SlidingTabs,
     {
-      type: "button",
-      role: "tab",
-      "aria-selected": view === "heatmap" ? "true" : "false",
-      className: "eg-dash-subtab" + (view === "heatmap" ? " active" : ""),
-      onClick: () => setView("heatmap")
-    },
-    "学习看板"
-  ), /* @__PURE__ */ import_react38.default.createElement(
-    "button",
+      items: subtabItems,
+      value: view,
+      onChange: setView,
+      ariaLabel: "看板视图",
+      className: "eg-dash-subtabs",
+      itemClassName: "eg-dash-subtab",
+      measureDeps: [weeklyUnread]
+    }
+  ), view === "heatmap" ? /* @__PURE__ */ import_react39.default.createElement(
+    SlidingTabs,
     {
-      type: "button",
-      role: "tab",
-      "aria-selected": view === "weekly" ? "true" : "false",
-      className: "eg-dash-subtab" + (view === "weekly" ? " active" : ""),
-      onClick: () => setView("weekly")
-    },
-    /* @__PURE__ */ import_react38.default.createElement("span", null, "学习周报"),
-    weeklyUnread > 0 ? /* @__PURE__ */ import_react38.default.createElement("i", { className: "eg-weekly-dot", "aria-label": "有未读周报" }) : null
-  )), view === "heatmap" ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-ranges", role: "tablist", "aria-label": "统计范围" }, /* @__PURE__ */ import_react38.default.createElement(
-    "button",
-    {
-      type: "button",
-      role: "tab",
-      "aria-selected": range === "last-year" ? "true" : "false",
-      className: "eg-rangebtn" + (range === "last-year" ? " active" : ""),
-      onClick: () => setRange("last-year")
-    },
-    "近一年"
-  ), years.map((y) => /* @__PURE__ */ import_react38.default.createElement(
-    "button",
-    {
-      key: y,
-      type: "button",
-      role: "tab",
-      "aria-selected": range === y ? "true" : "false",
-      className: "eg-rangebtn" + (range === y ? " active" : ""),
-      onClick: () => setRange(y)
-    },
-    y
-  ))) : null), view === "weekly" ? /* @__PURE__ */ import_react38.default.createElement(WeeklyView, { open, active: active && view === "weekly" }) : /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, null, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-sum" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react38.default.createElement("b", null, streak), /* @__PURE__ */ import_react38.default.createElement("span", { title: "连续学习天数" }, "连续")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react38.default.createElement("b", null, totals.words || 0), /* @__PURE__ */ import_react38.default.createElement("span", { title: "累计单词" }, "单词")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react38.default.createElement("b", null, totals.phrases || 0), /* @__PURE__ */ import_react38.default.createElement("span", { title: "累计句子" }, "句子")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react38.default.createElement("b", null, totals.days || 0), /* @__PURE__ */ import_react38.default.createElement("span", { title: "累计学习天数" }, "累计"))), /* @__PURE__ */ import_react38.default.createElement(DashboardHeatmapCard, { range, rangeLabel, grid, onSelectDay: jumpTo }), error ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-error" }, error) : null, filteredRecords.length ? /* @__PURE__ */ import_react38.default.createElement(
+      items: rangeItems,
+      value: range,
+      onChange: setRange,
+      ariaLabel: "统计范围",
+      className: "eg-dash-ranges",
+      itemClassName: "eg-rangebtn",
+      measureDeps: [years.length]
+    }
+  ) : null), view === "weekly" ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash-panel", key: "weekly" }, /* @__PURE__ */ import_react39.default.createElement(WeeklyView, { open, active: active && view === "weekly" })) : /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash-panel", key: "heatmap" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash-sum" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react39.default.createElement("b", null, streak), /* @__PURE__ */ import_react39.default.createElement("span", { title: "连续学习天数" }, "连续")), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react39.default.createElement("b", null, totals.words || 0), /* @__PURE__ */ import_react39.default.createElement("span", { title: "累计单词" }, "单词")), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react39.default.createElement("b", null, totals.phrases || 0), /* @__PURE__ */ import_react39.default.createElement("span", { title: "累计句子" }, "句子")), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react39.default.createElement("b", null, totals.days || 0), /* @__PURE__ */ import_react39.default.createElement("span", { title: "累计学习天数" }, "累计"))), /* @__PURE__ */ import_react39.default.createElement(DashboardHeatmapCard, { range, rangeLabel, grid, onSelectDay: jumpTo }), error ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash-error" }, error) : null, filteredRecords.length ? /* @__PURE__ */ import_react39.default.createElement(
     DashboardHistoryList,
     {
       pageRecords,
@@ -5621,24 +6357,24 @@ function DashboardView({ open = true, active = true }) {
       histHeadRef,
       onGoPage: goPage
     }
-  ) : /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-dash-empty" }, loading ? "正在加载…" : records.length ? rangeLabel + "还没有详细学习记录。" : "还没有学习记录，去练几题吧。")));
+  ) : /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-dash-empty" }, loading ? "正在加载…" : records.length ? rangeLabel + "还没有详细学习记录。" : "还没有学习记录，去练几题吧。")));
 }
 
 // src/client/features/settings/SettingsView.jsx
-var import_react49 = __toESM(require("react"), 1);
+var import_react50 = __toESM(require("react"), 1);
 
 // src/client/features/settings/SettingsWordBankImport.jsx
-var import_react39 = __toESM(require("react"), 1);
+var import_react40 = __toESM(require("react"), 1);
 function SettingsWordBankImport({ onClose, onImported }) {
-  const [name, setName] = (0, import_react39.useState)("");
-  const [filename, setFilename] = (0, import_react39.useState)("");
-  const [content, setContent] = (0, import_react39.useState)("");
-  const [preview, setPreview] = (0, import_react39.useState)(null);
-  const [busy, setBusy] = (0, import_react39.useState)(false);
-  const [error, setError] = (0, import_react39.useState)("");
-  const [over, setOver] = (0, import_react39.useState)(false);
-  const fileRef = (0, import_react39.useRef)(null);
-  const readFile = (0, import_react39.useCallback)(async (file) => {
+  const [name, setName] = (0, import_react40.useState)("");
+  const [filename, setFilename] = (0, import_react40.useState)("");
+  const [content, setContent] = (0, import_react40.useState)("");
+  const [preview, setPreview] = (0, import_react40.useState)(null);
+  const [busy, setBusy] = (0, import_react40.useState)(false);
+  const [error, setError] = (0, import_react40.useState)("");
+  const [over, setOver] = (0, import_react40.useState)(false);
+  const fileRef = (0, import_react40.useRef)(null);
+  const readFile = (0, import_react40.useCallback)(async (file) => {
     if (!file) return;
     setError("");
     try {
@@ -5657,7 +6393,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       setError("读取文件失败：" + (e.message || e));
     }
   }, []);
-  const doPreview = (0, import_react39.useCallback)(async () => {
+  const doPreview = (0, import_react40.useCallback)(async () => {
     if (!content.trim() || busy) return;
     setBusy(true);
     setError("");
@@ -5669,7 +6405,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       setBusy(false);
     }
   }, [content, filename, busy]);
-  const doImport = (0, import_react39.useCallback)(async () => {
+  const doImport = (0, import_react40.useCallback)(async () => {
     if (!preview || !preview.valid || busy) return;
     setBusy(true);
     setError("");
@@ -5689,7 +6425,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (file) readFile(file);
   };
-  return /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-import", "data-nodrag": "true" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-import-head" }, /* @__PURE__ */ import_react39.default.createElement("div", null, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-import-title" }, "导入词库"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-import-sub" }, "CSV/TSV/TXT/JSON")), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-import-actions" }, /* @__PURE__ */ import_react39.default.createElement(
+  return /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-import", "data-nodrag": "true" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-import-head" }, /* @__PURE__ */ import_react40.default.createElement("div", null, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-import-title" }, "导入词库"), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-import-sub" }, "CSV/TSV/TXT/JSON")), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-import-actions" }, /* @__PURE__ */ import_react40.default.createElement(
     "button",
     {
       className: "eg-filebtn",
@@ -5701,7 +6437,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       }
     },
     filename ? "换文件" : "选择文件"
-  ), /* @__PURE__ */ import_react39.default.createElement("button", { className: "eg-import-back", onClick: onClose }, "← 返回"))), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-field" }, /* @__PURE__ */ import_react39.default.createElement("label", { htmlFor: "eg-bank-name" }, "词库名称"), /* @__PURE__ */ import_react39.default.createElement(
+  ), /* @__PURE__ */ import_react40.default.createElement("button", { className: "eg-import-back", onClick: onClose }, "← 返回"))), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-field" }, /* @__PURE__ */ import_react40.default.createElement("label", { htmlFor: "eg-bank-name" }, "词库名称"), /* @__PURE__ */ import_react40.default.createElement(
     "input",
     {
       id: "eg-bank-name",
@@ -5711,7 +6447,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       placeholder: "例如：CET-6 核心词",
       onChange: (e) => setName(e.target.value)
     }
-  )), /* @__PURE__ */ import_react39.default.createElement(
+  )), /* @__PURE__ */ import_react40.default.createElement(
     "div",
     {
       className: "eg-textarea-wrap" + (over ? " over" : ""),
@@ -5726,7 +6462,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       onDragLeave: () => setOver(false),
       onDrop
     },
-    /* @__PURE__ */ import_react39.default.createElement(
+    /* @__PURE__ */ import_react40.default.createElement(
       "textarea",
       {
         className: "eg-textarea",
@@ -5739,7 +6475,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
         }
       }
     ),
-    /* @__PURE__ */ import_react39.default.createElement(
+    /* @__PURE__ */ import_react40.default.createElement(
       "input",
       {
         ref: fileRef,
@@ -5753,25 +6489,25 @@ function SettingsWordBankImport({ onClose, onImported }) {
         }
       }
     )
-  ), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-import-foot" }, /* @__PURE__ */ import_react39.default.createElement("button", { className: "eg-btn primary", onClick: doPreview, disabled: busy || !content.trim() }, busy ? "解析中…" : "解析预览"), /* @__PURE__ */ import_react39.default.createElement("button", { className: "eg-btn ghost", onClick: doImport, disabled: busy || !preview || !preview.valid }, preview && preview.valid ? "导入 " + preview.valid + " 条" : "导入")), error ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-err" }, error) : null, preview ? /* @__PURE__ */ import_react39.default.createElement("div", null, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-preview" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-preview-top" }, /* @__PURE__ */ import_react39.default.createElement("strong", null, "识别到 " + preview.valid + " 条"), /* @__PURE__ */ import_react39.default.createElement("span", null, String(preview.format || "").toUpperCase() + (preview.hasHeader ? " · 含表头" : "") + (preview.skippedCount ? " · 跳过 " + preview.skippedCount + " 行" : ""))), (preview.sample || []).map((item, i) => {
+  ), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-import-foot" }, /* @__PURE__ */ import_react40.default.createElement("button", { className: "eg-btn primary", onClick: doPreview, disabled: busy || !content.trim() }, busy ? "解析中…" : "解析预览"), /* @__PURE__ */ import_react40.default.createElement("button", { className: "eg-btn ghost", onClick: doImport, disabled: busy || !preview || !preview.valid }, preview && preview.valid ? "导入 " + preview.valid + " 条" : "导入")), error ? /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-err" }, error) : null, preview ? /* @__PURE__ */ import_react40.default.createElement("div", null, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-preview" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-preview-top" }, /* @__PURE__ */ import_react40.default.createElement("strong", null, "识别到 " + preview.valid + " 条"), /* @__PURE__ */ import_react40.default.createElement("span", null, String(preview.format || "").toUpperCase() + (preview.hasHeader ? " · 含表头" : "") + (preview.skippedCount ? " · 跳过 " + preview.skippedCount + " 行" : ""))), (preview.sample || []).map((item, i) => {
     const ph = item.uk || item.us ? [item.uk ? "英 /" + item.uk + "/" : "", item.us ? "美 /" + item.us + "/" : ""].filter(Boolean).join(" · ") : item.phonetic ? "/" + item.phonetic + "/" : "";
-    return /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-preview-row", key: i }, /* @__PURE__ */ import_react39.default.createElement("span", { className: "w" }, item.word, ph ? /* @__PURE__ */ import_react39.default.createElement("span", { className: "ph" }, ph) : null), /* @__PURE__ */ import_react39.default.createElement("span", { className: "m" }, item.meaning), item.example ? /* @__PURE__ */ import_react39.default.createElement("span", { className: "ex" }, item.example) : null);
-  })), preview.errors && preview.errors.length ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-preview-errors" }, preview.errors.map((e, i) => /* @__PURE__ */ import_react39.default.createElement("div", { className: "er", key: i }, "第 " + e.line + " 行：" + e.reason))) : null) : null);
+    return /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-preview-row", key: i }, /* @__PURE__ */ import_react40.default.createElement("span", { className: "w" }, item.word, ph ? /* @__PURE__ */ import_react40.default.createElement("span", { className: "ph" }, ph) : null), /* @__PURE__ */ import_react40.default.createElement("span", { className: "m" }, item.meaning), item.example ? /* @__PURE__ */ import_react40.default.createElement("span", { className: "ex" }, item.example) : null);
+  })), preview.errors && preview.errors.length ? /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-preview-errors" }, preview.errors.map((e, i) => /* @__PURE__ */ import_react40.default.createElement("div", { className: "er", key: i }, "第 " + e.line + " 行：" + e.reason))) : null) : null);
 }
 
 // src/client/features/settings/useSettings.js
-var import_react41 = require("react");
+var import_react42 = require("react");
 
 // src/client/features/settings/useSettingsWordBanks.js
-var import_react40 = require("react");
+var import_react41 = require("react");
 var cachedBanks = null;
 function useSettingsWordBanks({ setError, onWordBankChange }) {
-  const [bankData, setBankData] = (0, import_react40.useState)(() => cachedBanks);
-  const [bankNotice, setBankNotice] = (0, import_react40.useState)("");
-  const bankQueueRef = (0, import_react40.useRef)(Promise.resolve());
-  const bankSeqRef = (0, import_react40.useRef)(0);
-  const lastConfirmedBanksRef = (0, import_react40.useRef)(cachedBanks);
-  const syncBanks = (0, import_react40.useCallback)((banksRes) => {
+  const [bankData, setBankData] = (0, import_react41.useState)(() => cachedBanks);
+  const [bankNotice, setBankNotice] = (0, import_react41.useState)("");
+  const bankQueueRef = (0, import_react41.useRef)(Promise.resolve());
+  const bankSeqRef = (0, import_react41.useRef)(0);
+  const lastConfirmedBanksRef = (0, import_react41.useRef)(cachedBanks);
+  const syncBanks = (0, import_react41.useCallback)((banksRes) => {
     if (banksRes && Array.isArray(banksRes.banks)) {
       cachedBanks = banksRes;
       lastConfirmedBanksRef.current = banksRes;
@@ -5783,7 +6519,7 @@ function useSettingsWordBanks({ setError, onWordBankChange }) {
   const builtinBanks = banks.filter((b) => b.builtin !== false);
   const customBanks = banks.filter((b) => b.builtin === false);
   const activeBankObj = banks.find((b) => b.id === activeBankId);
-  const chooseBank = (0, import_react40.useCallback)(
+  const chooseBank = (0, import_react41.useCallback)(
     (id) => {
       if (!id || id === activeBankId) return void 0;
       const seq = ++bankSeqRef.current;
@@ -5827,7 +6563,7 @@ function useSettingsWordBanks({ setError, onWordBankChange }) {
     },
     [activeBankId, setError, onWordBankChange]
   );
-  const removeBank = (0, import_react40.useCallback)(
+  const removeBank = (0, import_react41.useCallback)(
     async (id) => {
       const wasActive = id === activeBankId;
       setError("");
@@ -5849,7 +6585,7 @@ function useSettingsWordBanks({ setError, onWordBankChange }) {
     },
     [activeBankId, banks, setError, onWordBankChange]
   );
-  const handleBankImported = (0, import_react40.useCallback)(
+  const handleBankImported = (0, import_react41.useCallback)(
     async (res) => {
       setBankNotice("已导入「" + res.bank.name + "」" + res.bank.count + " 条");
       try {
@@ -5893,14 +6629,14 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
     }),
     shallowEqual
   );
-  const [data, setData] = (0, import_react41.useState)(() => cachedSettings);
-  const [weeklyBusy, setWeeklyBusy] = (0, import_react41.useState)(false);
-  const [error, setError] = (0, import_react41.useState)("");
-  const [loading, setLoading] = (0, import_react41.useState)(() => !cachedSettings);
-  const queueRef = (0, import_react41.useRef)(Promise.resolve());
-  const seqRef = (0, import_react41.useRef)(0);
-  const lastConfirmedRef = (0, import_react41.useRef)(cachedSettings);
-  const customTopicsRef = (0, import_react41.useRef)(
+  const [data, setData] = (0, import_react42.useState)(() => cachedSettings);
+  const [weeklyBusy, setWeeklyBusy] = (0, import_react42.useState)(false);
+  const [error, setError] = (0, import_react42.useState)("");
+  const [loading, setLoading] = (0, import_react42.useState)(() => !cachedSettings);
+  const queueRef = (0, import_react42.useRef)(Promise.resolve());
+  const seqRef = (0, import_react42.useRef)(0);
+  const lastConfirmedRef = (0, import_react42.useRef)(cachedSettings);
+  const customTopicsRef = (0, import_react42.useRef)(
     cachedSettings && cachedSettings.settings && cachedSettings.settings.customTopics || []
   );
   const {
@@ -5916,7 +6652,7 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
     removeBank,
     handleBankImported
   } = useSettingsWordBanks({ setError, onWordBankChange });
-  const load = (0, import_react41.useCallback)(async () => {
+  const load = (0, import_react42.useCallback)(async () => {
     if (!cachedSettings) setLoading(true);
     try {
       const [settingsRes, banksRes, weeklyRes] = await Promise.all([
@@ -5940,10 +6676,10 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
       setLoading(false);
     }
   }, [syncBanks]);
-  (0, import_react41.useEffect)(() => {
+  (0, import_react42.useEffect)(() => {
     load();
   }, [load]);
-  const save = (0, import_react41.useCallback)(
+  const save = (0, import_react42.useCallback)(
     (patchOrBuilder, changeScope, optimisticOverride) => {
       const seq = ++seqRef.current;
       setError("");
@@ -6166,10 +6902,10 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
 }
 
 // src/client/features/settings/SettingsPracticeSection.jsx
-var import_react44 = __toESM(require("react"), 1);
+var import_react45 = __toESM(require("react"), 1);
 
 // src/client/components/SegmentedChoice.jsx
-var import_react42 = __toESM(require("react"), 1);
+var import_react43 = __toESM(require("react"), 1);
 function SegmentedChoice({
   className = "eg-effort-list",
   items,
@@ -6182,7 +6918,7 @@ function SegmentedChoice({
   showDetail = true,
   children
 }) {
-  const [hovered, setHovered] = (0, import_react42.useState)(null);
+  const [hovered, setHovered] = (0, import_react43.useState)(null);
   const list = Array.isArray(items) ? items : [];
   const activeObj = list.find((item) => item.id === value) || list[0] || null;
   const shownObj = (hovered ? list.find((item) => item.id === hovered) : null) || activeObj;
@@ -6190,9 +6926,9 @@ function SegmentedChoice({
     setHovered(id);
     if (onHoverChange) onHoverChange(id);
   };
-  return /* @__PURE__ */ import_react42.default.createElement(import_react42.default.Fragment, null, /* @__PURE__ */ import_react42.default.createElement("div", { className, onMouseLeave: () => setHover(null) }, list.map((item) => {
+  return /* @__PURE__ */ import_react43.default.createElement(import_react43.default.Fragment, null, /* @__PURE__ */ import_react43.default.createElement("div", { className, onMouseLeave: () => setHover(null) }, list.map((item) => {
     const isActive = item.id === value;
-    return /* @__PURE__ */ import_react42.default.createElement(
+    return /* @__PURE__ */ import_react43.default.createElement(
       "button",
       {
         type: "button",
@@ -6210,14 +6946,14 @@ function SegmentedChoice({
         },
         onClick: () => onSelect && onSelect(item.id)
       },
-      /* @__PURE__ */ import_react42.default.createElement("span", { className: "eg-effort-label" }, item.label),
-      item.desc ? /* @__PURE__ */ import_react42.default.createElement("span", { className: "eg-effort-desc" }, item.desc) : null
+      /* @__PURE__ */ import_react43.default.createElement("span", { className: "eg-effort-label" }, item.label),
+      item.desc ? /* @__PURE__ */ import_react43.default.createElement("span", { className: "eg-effort-desc" }, item.desc) : null
     );
-  })), typeof children === "function" ? children(shownObj, activeObj) : children, showDetail && shownObj && shownObj.detail ? /* @__PURE__ */ import_react42.default.createElement("div", { className: detailClassName }, shownObj.detail) : null);
+  })), typeof children === "function" ? children(shownObj, activeObj) : children, showDetail && shownObj && shownObj.detail ? /* @__PURE__ */ import_react43.default.createElement("div", { className: detailClassName }, shownObj.detail) : null);
 }
 
 // src/client/components/SwitchRow.jsx
-var import_react43 = __toESM(require("react"), 1);
+var import_react44 = __toESM(require("react"), 1);
 function SwitchRow({
   title,
   desc,
@@ -6228,7 +6964,7 @@ function SwitchRow({
   onToggle,
   children
 }) {
-  return /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-setting-title" }, title), desc ? /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-setting-desc" }, desc) : null, note ? /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-setting-note" }, note) : null), /* @__PURE__ */ import_react43.default.createElement(
+  return /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-title" }, title), desc ? /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-desc" }, desc) : null, note ? /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-note" }, note) : null), /* @__PURE__ */ import_react44.default.createElement(
     "button",
     {
       type: "button",
@@ -6265,7 +7001,7 @@ function SettingsPracticeSection({
   const selectableEfforts = effortOptions.filter((item) => item.id !== "off");
   const currentEffort = activeReasoningEffort || "off";
   const thinkingOn = currentEffort !== "off";
-  const lastEnabledRef = (0, import_react44.useRef)("low");
+  const lastEnabledRef = (0, import_react45.useRef)("low");
   const phoneticOptions = Array.isArray(phoneticModes) ? phoneticModes : [];
   const currentPhoneticMode = activePhoneticMode || "ipa";
   const coachOptions = Array.isArray(liveCoachModes) ? liveCoachModes : [];
@@ -6275,13 +7011,13 @@ function SettingsPracticeSection({
   const weeklyOn = Boolean(weekly ? weekly.enabled : settings && settings.weeklyReport);
   const weeklySchedLabel = formatScheduleLabel(weekly);
   const weeklyDshStatus = formatDshStatusLabel(weekly && weekly.dshStatus);
-  (0, import_react44.useEffect)(() => {
+  (0, import_react45.useEffect)(() => {
     if (currentEffort && currentEffort !== "off") {
       lastEnabledRef.current = currentEffort;
     }
   }, [currentEffort]);
   const activeEffortObj = selectableEfforts.find((item) => item.id === currentEffort) || selectableEfforts[0] || null;
-  return /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-section-label" }, "练习偏好")), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react44.default.createElement(
+  return /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-section-label" }, "练习偏好")), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react45.default.createElement(
     SwitchRow,
     {
       title: "庆祝效果",
@@ -6290,7 +7026,7 @@ function SettingsPracticeSection({
       checked: Boolean(settings.confetti),
       onToggle: () => onSave({ confetti: !settings.confetti }, false)
     }
-  ), /* @__PURE__ */ import_react44.default.createElement(
+  ), /* @__PURE__ */ import_react45.default.createElement(
     SwitchRow,
     {
       title: "单词首字母提醒",
@@ -6298,7 +7034,7 @@ function SettingsPracticeSection({
       checked: Boolean(settings.wordFirstLetterHint),
       onToggle: () => onSave({ wordFirstLetterHint: !settings.wordFirstLetterHint }, false)
     }
-  ), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-title" }, "发音标注"), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-desc" }, "控制单词拼写反馈中的读音展示方式（静音工作场景推荐开启通俗拼读）。")), /* @__PURE__ */ import_react44.default.createElement(
+  ), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-title" }, "发音标注"), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-desc" }, "控制单词拼写反馈中的读音展示方式（静音工作场景推荐开启通俗拼读）。")), /* @__PURE__ */ import_react45.default.createElement(
     SegmentedChoice,
     {
       className: "eg-phonetic-mode-list",
@@ -6309,9 +7045,9 @@ function SettingsPracticeSection({
     },
     (shown) => {
       const previewMode = shown && shown.id || currentPhoneticMode;
-      return /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-phonetic-preview", "aria-label": "发音标注示例" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-phonetic-preview-word" }, "accommodate"), previewMode === "ipa" || previewMode === "both" ? /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-phonetic-preview-ipa" }, "/əˈkɑməˌdeɪt/") : null, previewMode === "respelling" || previewMode === "both" ? /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-phonetic-preview-respell" }, "e-", /* @__PURE__ */ import_react44.default.createElement("strong", null, "KA"), "-me-deit") : null);
+      return /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-phonetic-preview", "aria-label": "发音标注示例" }, /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-phonetic-preview-word" }, "accommodate"), previewMode === "ipa" || previewMode === "both" ? /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-phonetic-preview-ipa" }, "/əˈkɑməˌdeɪt/") : null, previewMode === "respelling" || previewMode === "both" ? /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-phonetic-preview-respell" }, "e-", /* @__PURE__ */ import_react45.default.createElement("strong", null, "KA"), "-me-deit") : null);
     }
-  )), /* @__PURE__ */ import_react44.default.createElement(
+  )), /* @__PURE__ */ import_react45.default.createElement(
     SwitchRow,
     {
       title: "深度思考",
@@ -6319,7 +7055,7 @@ function SettingsPracticeSection({
       checked: thinkingOn,
       onToggle: () => onChooseReasoningEffort(thinkingOn ? "off" : lastEnabledRef.current || "low")
     },
-    /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-collapse" + (thinkingOn ? " open" : ""), "aria-hidden": thinkingOn ? "false" : "true" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-sub-title" }, "思考强度"), activeEffortObj ? /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-effort-badge" }, activeEffortObj.label + (activeEffortObj.desc ? " · " + activeEffortObj.desc : "")) : null), /* @__PURE__ */ import_react44.default.createElement(
+    /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-collapse" + (thinkingOn ? " open" : ""), "aria-hidden": thinkingOn ? "false" : "true" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-sub-title" }, "思考强度"), activeEffortObj ? /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-effort-badge" }, activeEffortObj.label + (activeEffortObj.desc ? " · " + activeEffortObj.desc : "")) : null), /* @__PURE__ */ import_react45.default.createElement(
       SegmentedChoice,
       {
         className: "eg-effort-list",
@@ -6329,7 +7065,7 @@ function SettingsPracticeSection({
         onSelect: onChooseReasoningEffort
       }
     ))))
-  ), /* @__PURE__ */ import_react44.default.createElement(
+  ), /* @__PURE__ */ import_react45.default.createElement(
     SwitchRow,
     {
       title: "口语实战伴随",
@@ -6337,7 +7073,7 @@ function SettingsPracticeSection({
       checked: liveCoachOn,
       onToggle: () => onSave({ liveCoach: !liveCoachOn }, false)
     },
-    /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-collapse" + (liveCoachOn ? " open" : ""), "aria-hidden": liveCoachOn ? "false" : "true" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-sub-title" }, "监听方向"), activeCoachObj ? /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-effort-badge" }, activeCoachObj.label + (activeCoachObj.desc ? " · " + activeCoachObj.desc : "")) : null), /* @__PURE__ */ import_react44.default.createElement(
+    /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-collapse" + (liveCoachOn ? " open" : ""), "aria-hidden": liveCoachOn ? "false" : "true" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-sub-title" }, "监听方向"), activeCoachObj ? /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-effort-badge" }, activeCoachObj.label + (activeCoachObj.desc ? " · " + activeCoachObj.desc : "")) : null), /* @__PURE__ */ import_react45.default.createElement(
       SegmentedChoice,
       {
         className: "eg-phonetic-mode-list",
@@ -6347,7 +7083,7 @@ function SettingsPracticeSection({
         onSelect: onChooseLiveCoachMode
       }
     ))))
-  ), /* @__PURE__ */ import_react44.default.createElement(
+  ), /* @__PURE__ */ import_react45.default.createElement(
     SwitchRow,
     {
       title: "学习周报订阅",
@@ -6356,7 +7092,7 @@ function SettingsPracticeSection({
       disabled: weeklyBusy,
       onToggle: () => onToggleWeekly && onToggleWeekly()
     },
-    /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-collapse" + (weeklyOn ? " open" : ""), "aria-hidden": weeklyOn ? "false" : "true" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-sub-title" }, weeklyDshStatus + " · " + weeklySchedLabel), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-desc" }, "可在 DSH「定时任务」页面统一查看、暂停或修改推送时间；周报正文与历史归档同步保存在「看板 → 学习周报」。")), typeof onOpenWeekly === "function" ? /* @__PURE__ */ import_react44.default.createElement(
+    /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-collapse" + (weeklyOn ? " open" : ""), "aria-hidden": weeklyOn ? "false" : "true" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-sub-title" }, weeklyDshStatus + " · " + weeklySchedLabel), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-desc" }, "可在 DSH「定时任务」页面统一查看、暂停或修改推送时间；周报正文与历史归档同步保存在「看板 → 学习周报」。")), typeof onOpenWeekly === "function" ? /* @__PURE__ */ import_react45.default.createElement(
       "button",
       {
         type: "button",
@@ -6366,7 +7102,7 @@ function SettingsPracticeSection({
       },
       "查看周报"
     ) : null)))
-  ), /* @__PURE__ */ import_react44.default.createElement(
+  ), /* @__PURE__ */ import_react45.default.createElement(
     SwitchRow,
     {
       title: "会话关联",
@@ -6374,7 +7110,7 @@ function SettingsPracticeSection({
       checked: Boolean(settings.sessionLink),
       onToggle: () => onSave({ sessionLink: !settings.sessionLink }, "phrase")
     }
-  ), /* @__PURE__ */ import_react44.default.createElement(
+  ), /* @__PURE__ */ import_react45.default.createElement(
     SwitchRow,
     {
       title: "词库关联",
@@ -6383,13 +7119,13 @@ function SettingsPracticeSection({
       checked: Boolean(settings.bankLink),
       onToggle: () => onSave({ bankLink: !settings.bankLink }, true)
     },
-    /* @__PURE__ */ import_react44.default.createElement(
+    /* @__PURE__ */ import_react45.default.createElement(
       "div",
       {
         className: "eg-collapse" + (settings.bankLink ? " open" : ""),
         "aria-hidden": settings.bankLink ? "false" : "true"
       },
-      /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-sub-title" }, "重试次数"), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-setting-desc" }, "生成的句子或文章没用到词库词时，再试几次（0–5）。")), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-stepper" }, /* @__PURE__ */ import_react44.default.createElement(
+      /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-sub-title" }, "重试次数"), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-desc" }, "生成的句子或文章没用到词库词时，再试几次（0–5）。")), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-stepper" }, /* @__PURE__ */ import_react45.default.createElement(
         "button",
         {
           type: "button",
@@ -6400,7 +7136,7 @@ function SettingsPracticeSection({
           onClick: () => onSetRetries(settings.bankRetries - 1)
         },
         "−"
-      ), /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-stepper-value" }, String(settings.bankRetries)), /* @__PURE__ */ import_react44.default.createElement(
+      ), /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-stepper-value" }, String(settings.bankRetries)), /* @__PURE__ */ import_react45.default.createElement(
         "button",
         {
           type: "button",
@@ -6417,7 +7153,7 @@ function SettingsPracticeSection({
 }
 
 // src/client/features/settings/SettingsWordBankSection.jsx
-var import_react45 = __toESM(require("react"), 1);
+var import_react46 = __toESM(require("react"), 1);
 function SettingsWordBankSection({
   activeBankId,
   activeBankObj,
@@ -6428,7 +7164,7 @@ function SettingsWordBankSection({
   onRemoveBank,
   onStartImport
 }) {
-  return /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-section-label" }, "单词词库"), activeBankObj ? /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-active-badge", title: "当前词库：" + activeBankObj.name }, /* @__PURE__ */ import_react45.default.createElement("span", null, shortBankName(activeBankObj.name) + " · " + activeBankObj.count + " 词")) : null), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "选择单词训练与词库关联使用的词库；记忆进度跨词库通用。"), builtinBanks.length ? /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-bank-list" }, builtinBanks.map((b) => /* @__PURE__ */ import_react45.default.createElement(
+  return /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-section-label" }, "单词词库"), activeBankObj ? /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-active-badge", title: "当前词库：" + activeBankObj.name }, /* @__PURE__ */ import_react46.default.createElement("span", null, shortBankName(activeBankObj.name) + " · " + activeBankObj.count + " 词")) : null), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "选择单词训练与词库关联使用的词库；记忆进度跨词库通用。"), builtinBanks.length ? /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-bank-list" }, builtinBanks.map((b) => /* @__PURE__ */ import_react46.default.createElement(
     "button",
     {
       type: "button",
@@ -6438,9 +7174,9 @@ function SettingsWordBankSection({
       title: b.name + "（" + b.count + " 词）",
       onClick: () => onChooseBank(b.id)
     },
-    /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-bank-name" }, shortBankName(b.name)),
-    /* @__PURE__ */ import_react45.default.createElement("span", { className: "eg-bank-cnt" }, b.count + " 词")
-  ))) : null), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-sub-title" }, "自定义词库"), /* @__PURE__ */ import_react45.default.createElement("button", { type: "button", className: "eg-bankbtn", onClick: onStartImport }, "+ 导入词库")), /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-desc" }, "支持导入 CSV / TSV / TXT / JSON 词表，导入后自动切换，不影响内置词库。"), bankNotice ? /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-notice eg-bank-notice" }, bankNotice) : null, customBanks.length ? /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-custom-chips" }, customBanks.map((b) => /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-custom-chip" + (b.id === activeBankId ? " active" : ""), key: b.id }, /* @__PURE__ */ import_react45.default.createElement(
+    /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-bank-name" }, shortBankName(b.name)),
+    /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-bank-cnt" }, b.count + " 词")
+  ))) : null), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-sub-title" }, "自定义词库"), /* @__PURE__ */ import_react46.default.createElement("button", { type: "button", className: "eg-bankbtn", onClick: onStartImport }, "+ 导入词库")), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-desc" }, "支持导入 CSV / TSV / TXT / JSON 词表，导入后自动切换，不影响内置词库。"), bankNotice ? /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-notice eg-bank-notice" }, bankNotice) : null, customBanks.length ? /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-custom-chips" }, customBanks.map((b) => /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-custom-chip" + (b.id === activeBankId ? " active" : ""), key: b.id }, /* @__PURE__ */ import_react46.default.createElement(
     "button",
     {
       type: "button",
@@ -6450,7 +7186,7 @@ function SettingsWordBankSection({
       onClick: () => onChooseBank(b.id)
     },
     b.name + "（" + b.count + "）"
-  ), /* @__PURE__ */ import_react45.default.createElement(
+  ), /* @__PURE__ */ import_react46.default.createElement(
     "button",
     {
       type: "button",
@@ -6464,7 +7200,7 @@ function SettingsWordBankSection({
 }
 
 // src/client/features/settings/SettingsChoiceSection.jsx
-var import_react46 = __toESM(require("react"), 1);
+var import_react47 = __toESM(require("react"), 1);
 function SettingsChoiceSection({
   title,
   badgePrefix,
@@ -6475,17 +7211,17 @@ function SettingsChoiceSection({
   fallbackActiveItem,
   onSelect
 }) {
-  const [hoverId, setHoverId] = (0, import_react46.useState)(null);
+  const [hoverId, setHoverId] = (0, import_react47.useState)(null);
   const activeItem = items.find((item) => item.id === activeId) || fallbackActiveItem;
   const shownItem = (hoverId !== null ? items.find((item) => item.id === hoverId) : null) || activeItem;
-  return /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-section-label" }, title), activeItem ? /* @__PURE__ */ import_react46.default.createElement(
+  return /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-section-label" }, title), activeItem ? /* @__PURE__ */ import_react47.default.createElement(
     "div",
     {
       className: "eg-active-badge",
       title: badgePrefix + "：" + activeItem.label + (activeItem.desc ? " · " + activeItem.desc : "")
     },
-    /* @__PURE__ */ import_react46.default.createElement("span", null, activeItem.label + (activeItem.desc ? " · " + activeItem.desc : ""))
-  ) : null), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-desc eg-lead" }, lead), /* @__PURE__ */ import_react46.default.createElement("div", { className: listClassName, onMouseLeave: () => setHoverId(null) }, items.map((item) => /* @__PURE__ */ import_react46.default.createElement(
+    /* @__PURE__ */ import_react47.default.createElement("span", null, activeItem.label + (activeItem.desc ? " · " + activeItem.desc : ""))
+  ) : null), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-desc eg-lead" }, lead), /* @__PURE__ */ import_react47.default.createElement("div", { className: listClassName, onMouseLeave: () => setHoverId(null) }, items.map((item) => /* @__PURE__ */ import_react47.default.createElement(
     "button",
     {
       type: "button",
@@ -6498,13 +7234,13 @@ function SettingsChoiceSection({
       onBlur: () => setHoverId((prev) => prev === item.id ? null : prev),
       onClick: () => onSelect(item.id)
     },
-    /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-level-code" }, item.label),
-    item.desc ? /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-level-desc" }, item.desc) : null
-  ))), shownItem && shownItem.detail ? /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-level-detail" }, /* @__PURE__ */ import_react46.default.createElement("strong", null, shownItem.label + (shownItem.desc ? " " + shownItem.desc : "")), /* @__PURE__ */ import_react46.default.createElement("span", null, shownItem.detail)) : null)));
+    /* @__PURE__ */ import_react47.default.createElement("span", { className: "eg-level-code" }, item.label),
+    item.desc ? /* @__PURE__ */ import_react47.default.createElement("span", { className: "eg-level-desc" }, item.desc) : null
+  ))), shownItem && shownItem.detail ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-level-detail" }, /* @__PURE__ */ import_react47.default.createElement("strong", null, shownItem.label + (shownItem.desc ? " " + shownItem.desc : "")), /* @__PURE__ */ import_react47.default.createElement("span", null, shownItem.detail)) : null)));
 }
 
 // src/client/features/settings/SettingsDirectionSection.jsx
-var import_react47 = __toESM(require("react"), 1);
+var import_react48 = __toESM(require("react"), 1);
 function SettingsDirectionSection({
   sessionLink,
   activeId,
@@ -6516,8 +7252,8 @@ function SettingsDirectionSection({
   onAddCustom,
   onRemoveCustom
 }) {
-  const [draft, setDraft] = (0, import_react47.useState)("");
-  const [adding, setAdding] = (0, import_react47.useState)(false);
+  const [draft, setDraft] = (0, import_react48.useState)("");
+  const [adding, setAdding] = (0, import_react48.useState)(false);
   const handleAdd = async () => {
     const label = draft.trim();
     if (!label || adding) return;
@@ -6529,7 +7265,7 @@ function SettingsDirectionSection({
       setAdding(false);
     }
   };
-  return /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-section-label" }, "内容方向"), activeDirection ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-active-badge", title: "当前方向：" + activeDirection.label }, /* @__PURE__ */ import_react47.default.createElement("span", null, activeDirection.label)) : null), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-desc eg-lead" }, sessionLink ? "已开启会话关联，短语训练优先按当前会话出题；内容方向用于今日文章及无可用会话时兜底。" : "用于生成短语和今日文章；切换后下一题、下一篇生效。"), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-direction-list" }, builtinDirections.map((item) => /* @__PURE__ */ import_react47.default.createElement(
+  return /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-section-label" }, "内容方向"), activeDirection ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-active-badge", title: "当前方向：" + activeDirection.label }, /* @__PURE__ */ import_react48.default.createElement("span", null, activeDirection.label)) : null), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-desc eg-lead" }, sessionLink ? "已开启会话关联，短语训练优先按当前会话出题；内容方向用于今日文章及无可用会话时兜底。" : "用于生成短语和今日文章；切换后下一题、下一篇生效。"), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-direction-list" }, builtinDirections.map((item) => /* @__PURE__ */ import_react48.default.createElement(
     "button",
     {
       type: "button",
@@ -6540,7 +7276,7 @@ function SettingsDirectionSection({
       onClick: () => onChooseDirection(item.id)
     },
     item.label
-  )))), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-sub-title" }, "自定义方向"), /* @__PURE__ */ import_react47.default.createElement("span", { className: "eg-custom-count" }, customTopicsCount ? customTopicsCount + " / 40" : "最多 40 个")), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-desc" }, "添加你自己的主题，点击即可切换，与内置方向一样用于生成内容。"), customDirections.length ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-custom-chips" }, customDirections.map((item) => /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-custom-chip" + (item.id === activeId ? " active" : ""), key: item.id }, /* @__PURE__ */ import_react47.default.createElement(
+  )))), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-sub-title" }, "自定义方向"), /* @__PURE__ */ import_react48.default.createElement("span", { className: "eg-custom-count" }, customTopicsCount ? customTopicsCount + " / 40" : "最多 40 个")), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-desc" }, "添加你自己的主题，点击即可切换，与内置方向一样用于生成内容。"), customDirections.length ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-custom-chips" }, customDirections.map((item) => /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-custom-chip" + (item.id === activeId ? " active" : ""), key: item.id }, /* @__PURE__ */ import_react48.default.createElement(
     "button",
     {
       type: "button",
@@ -6550,7 +7286,7 @@ function SettingsDirectionSection({
       onClick: () => onChooseDirection(item.id)
     },
     item.label
-  ), /* @__PURE__ */ import_react47.default.createElement(
+  ), /* @__PURE__ */ import_react48.default.createElement(
     "button",
     {
       type: "button",
@@ -6560,7 +7296,7 @@ function SettingsDirectionSection({
       onClick: () => onRemoveCustom(item.id)
     },
     "×"
-  )))) : null, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-addrow" }, /* @__PURE__ */ import_react47.default.createElement(
+  )))) : null, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-addrow" }, /* @__PURE__ */ import_react48.default.createElement(
     "input",
     {
       className: "eg-text",
@@ -6573,17 +7309,33 @@ function SettingsDirectionSection({
         if (e.key === "Enter") handleAdd();
       }
     }
-  ), /* @__PURE__ */ import_react47.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: adding || !draft.trim(), onClick: handleAdd }, "添加")))));
+  ), /* @__PURE__ */ import_react48.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: adding || !draft.trim(), onClick: handleAdd }, "添加")))));
 }
 
 // src/client/features/settings/SettingsCleanupSection.jsx
-var import_react48 = __toESM(require("react"), 1);
+var import_react49 = __toESM(require("react"), 1);
 function SettingsCleanupSection({ onDataCleared, onError }) {
-  const [cleanRange, setCleanRange] = (0, import_react48.useState)("30d");
-  const [clearMemory, setClearMemory] = (0, import_react48.useState)(false);
-  const [cleanPreview, setCleanPreview] = (0, import_react48.useState)(null);
-  const [cleanBusy, setCleanBusy] = (0, import_react48.useState)(false);
-  const [cleanNotice, setCleanNotice] = (0, import_react48.useState)("");
+  const [cleanRange, setCleanRange] = (0, import_react49.useState)("30d");
+  const [clearMemory, setClearMemory] = (0, import_react49.useState)(false);
+  const [cleanPreview, setCleanPreview] = (0, import_react49.useState)(null);
+  const [displayPreview, setDisplayPreview] = (0, import_react49.useState)(null);
+  const [cleanBusy, setCleanBusy] = (0, import_react49.useState)(false);
+  const [cleanNotice, setCleanNotice] = (0, import_react49.useState)("");
+  const previewClearTimerRef = (0, import_react49.useRef)(null);
+  (0, import_react49.useEffect)(() => {
+    clearTimeout(previewClearTimerRef.current);
+    if (cleanPreview) {
+      setDisplayPreview(cleanPreview);
+      return void 0;
+    }
+    if (prefersReducedMotion()) {
+      setDisplayPreview(null);
+      return void 0;
+    }
+    previewClearTimerRef.current = setTimeout(() => setDisplayPreview(null), 240);
+    return () => clearTimeout(previewClearTimerRef.current);
+  }, [cleanPreview]);
+  (0, import_react49.useEffect)(() => () => clearTimeout(previewClearTimerRef.current), []);
   const startCleanupPreview = async () => {
     if (cleanBusy) return;
     setCleanBusy(true);
@@ -6627,17 +7379,18 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
       setCleanBusy(false);
     }
   };
-  const totalItems = cleanPreview ? (cleanPreview.recordDays || 0) + (cleanPreview.reports || 0) + (cleanPreview.coachEntries || 0) + (cleanPreview.weeklyReports || 0) + (cleanPreview.memoryWords || 0) : 0;
-  const rangeObj = cleanPreview ? CLEANUP_RANGES.find((r) => r.id === cleanPreview.range) : null;
+  const activePreview = cleanPreview || displayPreview;
+  const totalItems = activePreview ? (activePreview.recordDays || 0) + (activePreview.reports || 0) + (activePreview.coachEntries || 0) + (activePreview.weeklyReports || 0) + (activePreview.memoryWords || 0) : 0;
+  const rangeObj = activePreview ? CLEANUP_RANGES.find((r) => r.id === activePreview.range) : null;
   const summaryParts = [];
-  if (cleanPreview) {
-    if (cleanPreview.recordDays) summaryParts.push(cleanPreview.recordDays + " 天学习记录");
-    if (cleanPreview.reports) summaryParts.push(cleanPreview.reports + " 篇缓存文章");
-    if (cleanPreview.coachEntries) summaryParts.push(cleanPreview.coachEntries + " 条口语实战记录");
-    if (cleanPreview.weeklyReports) summaryParts.push(cleanPreview.weeklyReports + " 份学习周报");
-    if (cleanPreview.memoryWords) summaryParts.push(cleanPreview.memoryWords + " 个单词记忆进度");
+  if (activePreview) {
+    if (activePreview.recordDays) summaryParts.push(activePreview.recordDays + " 天学习记录");
+    if (activePreview.reports) summaryParts.push(activePreview.reports + " 篇缓存文章");
+    if (activePreview.coachEntries) summaryParts.push(activePreview.coachEntries + " 条口语实战记录");
+    if (activePreview.weeklyReports) summaryParts.push(activePreview.weeklyReports + " 份学习周报");
+    if (activePreview.memoryWords) summaryParts.push(activePreview.memoryWords + " 个单词记忆进度");
   }
-  return /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-section-label" }, "数据管理")), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "按时间清理历史学习记录与文章缓存；不会删除你的偏好设置和自定义词库。"), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-clean-ranges" }, CLEANUP_RANGES.map((item) => /* @__PURE__ */ import_react48.default.createElement(
+  return /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-section-label" }, "数据管理")), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "按时间清理历史学习记录与文章缓存；不会删除你的偏好设置和自定义词库。"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-clean-ranges" }, CLEANUP_RANGES.map((item) => /* @__PURE__ */ import_react49.default.createElement(
     "button",
     {
       type: "button",
@@ -6652,7 +7405,7 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
       }
     },
     item.label
-  ))), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-clean-foot" }, /* @__PURE__ */ import_react48.default.createElement("label", { className: "eg-clean-check" }, /* @__PURE__ */ import_react48.default.createElement(
+  ))), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-clean-foot" }, /* @__PURE__ */ import_react49.default.createElement("label", { className: "eg-clean-check" }, /* @__PURE__ */ import_react49.default.createElement(
     "input",
     {
       type: "checkbox",
@@ -6664,12 +7417,39 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
         setCleanNotice("");
       }
     }
-  ), /* @__PURE__ */ import_react48.default.createElement("span", null, "同时清除对应时间段内学习中的记忆进度（已掌握单词仅在「全部记录」时清除）")), !cleanPreview ? /* @__PURE__ */ import_react48.default.createElement("button", { type: "button", className: "eg-btn danger", disabled: cleanBusy, onClick: startCleanupPreview }, cleanBusy ? "统计中…" : "清理数据") : null), cleanPreview ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-clean-confirm" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-clean-confirm-text" }, totalItems > 0 ? "将清除「" + (rangeObj ? rangeObj.label : cleanPreview.range) + "」范围内：" + summaryParts.join("、") + "，操作不可恢复。" : "所选范围内暂无可清理的学习记录或缓存文章。"), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-clean-confirm-actions" }, /* @__PURE__ */ import_react48.default.createElement("button", { type: "button", className: "eg-btn", disabled: cleanBusy, onClick: () => setCleanPreview(null) }, "取消"), totalItems > 0 ? /* @__PURE__ */ import_react48.default.createElement("button", { type: "button", className: "eg-btn danger", disabled: cleanBusy, onClick: confirmCleanup }, cleanBusy ? "清理中…" : "确认清理") : null)) : null, cleanNotice ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-notice eg-clean-notice" }, cleanNotice) : null)));
+  ), /* @__PURE__ */ import_react49.default.createElement("span", null, "同时清除对应时间段内学习中的记忆进度（已掌握单词仅在「全部记录」时清除）")), !cleanPreview ? /* @__PURE__ */ import_react49.default.createElement("button", { type: "button", className: "eg-btn danger", disabled: cleanBusy, onClick: startCleanupPreview }, cleanBusy ? "统计中…" : "清理数据") : null), /* @__PURE__ */ import_react49.default.createElement(
+    "div",
+    {
+      className: "eg-collapse eg-clean-confirm-collapse" + (cleanPreview ? " open" : ""),
+      "aria-hidden": cleanPreview ? "false" : "true"
+    },
+    /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse-inner" }, activePreview ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-clean-confirm" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-clean-confirm-text" }, totalItems > 0 ? "将清除「" + (rangeObj ? rangeObj.label : activePreview.range) + "」范围内：" + summaryParts.join("、") + "，操作不可恢复。" : "所选范围内暂无可清理的学习记录或缓存文章。"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-clean-confirm-actions" }, /* @__PURE__ */ import_react49.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "eg-btn",
+        tabIndex: cleanPreview ? void 0 : -1,
+        disabled: cleanBusy,
+        onClick: () => setCleanPreview(null)
+      },
+      "取消"
+    ), totalItems > 0 ? /* @__PURE__ */ import_react49.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "eg-btn danger",
+        tabIndex: cleanPreview ? void 0 : -1,
+        disabled: cleanBusy,
+        onClick: confirmCleanup
+      },
+      cleanBusy ? "清理中…" : "确认清理"
+    ) : null)) : null)
+  ), cleanNotice ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-notice eg-clean-notice" }, cleanNotice) : null)));
 }
 
 // src/client/features/settings/SettingsView.jsx
 function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChange, onWordBankChange, onDataCleared, onOpenWeekly }) {
-  const [importing, setImporting] = (0, import_react49.useState)(false);
+  const [importing, setImporting] = (0, import_react50.useState)(false);
   const {
     data,
     loading,
@@ -6713,10 +7493,10 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
     handleBankImported
   } = useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange, onWordBankChange });
   if (loading && !data) {
-    return /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-settings-loading" }, /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-spin" }), "正在加载设置…"), error ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-settings-error" }, error) : null);
+    return /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-settings-loading" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "eg-spin" }), "正在加载设置…"), error ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-settings-error" }, error) : null);
   }
   if (importing) {
-    return /* @__PURE__ */ import_react49.default.createElement(
+    return /* @__PURE__ */ import_react50.default.createElement(
       SettingsWordBankImport,
       {
         onClose: () => setImporting(false),
@@ -6732,7 +7512,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
   const activeDirection = directions.find((item) => item.id === activeId);
   const fallbackLevel = levels[2] || { id: activeLevel, label: activeLevel, desc: "", detail: "" };
   const fallbackRetention = retentions.find((item) => item.id === 0.9) || { id: activeRetention, label: Math.round(activeRetention * 100) + "%", desc: "自定义", detail: "目标记忆保留率越高，复习安排越紧密。" };
-  return /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react49.default.createElement(
+  return /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react50.default.createElement(
     SettingsPracticeSection,
     {
       settings,
@@ -6752,7 +7532,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       onChoosePhoneticMode: choosePhoneticMode,
       onChooseLiveCoachMode: chooseLiveCoachMode
     }
-  ), /* @__PURE__ */ import_react49.default.createElement(
+  ), /* @__PURE__ */ import_react50.default.createElement(
     SettingsWordBankSection,
     {
       activeBankId,
@@ -6767,7 +7547,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
         setImporting(true);
       }
     }
-  ), /* @__PURE__ */ import_react49.default.createElement(
+  ), /* @__PURE__ */ import_react50.default.createElement(
     SettingsChoiceSection,
     {
       title: "记忆调度（FSRS）",
@@ -6779,7 +7559,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       fallbackActiveItem: fallbackRetention,
       onSelect: chooseRetention
     }
-  ), /* @__PURE__ */ import_react49.default.createElement(
+  ), /* @__PURE__ */ import_react50.default.createElement(
     SettingsChoiceSection,
     {
       title: "文章难度",
@@ -6791,7 +7571,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       fallbackActiveItem: fallbackLevel,
       onSelect: chooseReportLevel
     }
-  ), /* @__PURE__ */ import_react49.default.createElement(
+  ), /* @__PURE__ */ import_react50.default.createElement(
     SettingsDirectionSection,
     {
       sessionLink: settings.sessionLink,
@@ -6804,7 +7584,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       onAddCustom: addCustom,
       onRemoveCustom: removeCustom
     }
-  ), /* @__PURE__ */ import_react49.default.createElement(SettingsCleanupSection, { onDataCleared, onError: setError }), error ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-settings-error" }, error) : null);
+  ), /* @__PURE__ */ import_react50.default.createElement(SettingsCleanupSection, { onDataCleared, onError: setError }), error ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-settings-error" }, error) : null);
 }
 
 // src/client/shell/EnglishGymBoard.jsx
@@ -6818,7 +7598,21 @@ var TABS = [
 ];
 function EnglishGymBoard() {
   useStyle();
-  const { open, burst, wordModeRequest, openCoachRequest, openWeeklyRequest, sessionId, wordBankRev } = useSharedSelector(
+  const {
+    open,
+    burst,
+    wordModeRequest,
+    openCoachRequest,
+    openWeeklyRequest,
+    sessionId,
+    wordBankRev,
+    reviewCount,
+    liveCoachOn,
+    coachUnread,
+    coachAnalyzing,
+    weeklyUnread,
+    weeklyGenerating
+  } = useSharedSelector(
     (s) => ({
       open: s.open,
       burst: s.burst || 0,
@@ -6826,24 +7620,42 @@ function EnglishGymBoard() {
       openCoachRequest: s.openCoachRequest,
       openWeeklyRequest: s.openWeeklyRequest,
       sessionId: s.sessionId,
-      wordBankRev: s.wordBankRev
+      wordBankRev: s.wordBankRev,
+      reviewCount: Number(s.stats && s.stats.reviewCount) || 0,
+      liveCoachOn: Boolean(s.settings && s.settings.liveCoach),
+      coachUnread: Number(s.coach && s.coach.unread) || 0,
+      coachAnalyzing: Boolean(s.coach && s.coach.analyzing),
+      weeklyUnread: Number(s.weekly && s.weekly.unread) || 0,
+      weeklyGenerating: Boolean(s.weekly && s.weekly.generating)
     }),
     shallowEqual
   );
-  const [tab, setTab] = (0, import_react50.useState)("word");
-  const [mounted, setMounted] = (0, import_react50.useState)(open);
-  const [closing, setClosing] = (0, import_react50.useState)(false);
-  const tabRefs = (0, import_react50.useRef)({});
-  const bodyRef = (0, import_react50.useRef)(null);
-  const [slider, setSlider] = (0, import_react50.useState)({ left: 0, width: 0, ready: false });
-  const [confettiKey, setConfettiKey] = (0, import_react50.useState)(0);
-  const lastBurstRef = (0, import_react50.useRef)(burst);
-  const lastWordReqTickRef = (0, import_react50.useRef)(0);
-  const lastCoachReqTickRef = (0, import_react50.useRef)(0);
-  const lastWeeklyReqTickRef = (0, import_react50.useRef)(0);
-  const settingsLoadedRef = (0, import_react50.useRef)(false);
+  const [tab, setTab] = (0, import_react51.useState)("word");
+  const [mounted, setMounted] = (0, import_react51.useState)(open);
+  const [closing, setClosing] = (0, import_react51.useState)(false);
+  const tabsRef = (0, import_react51.useRef)(null);
+  const tabRefs = (0, import_react51.useRef)({});
+  const bodyRef = (0, import_react51.useRef)(null);
+  const prevTabRef = (0, import_react51.useRef)(tab);
+  const tabDirRef = (0, import_react51.useRef)("none");
+  const [slider, setSlider] = (0, import_react51.useState)({ left: 0, width: 0, ready: false });
+  const [confettiKey, setConfettiKey] = (0, import_react51.useState)(0);
+  const lastBurstRef = (0, import_react51.useRef)(burst);
+  const lastWordReqTickRef = (0, import_react51.useRef)(0);
+  const lastCoachReqTickRef = (0, import_react51.useRef)(0);
+  const lastWeeklyReqTickRef = (0, import_react51.useRef)(0);
+  const settingsLoadedRef = (0, import_react51.useRef)(false);
+  const selectTab = (0, import_react51.useCallback)((nextId) => {
+    const prevIdx = TABS.findIndex((item) => item.id === prevTabRef.current);
+    const nextIdx = TABS.findIndex((item) => item.id === nextId);
+    tabDirRef.current = prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx ? nextIdx > prevIdx ? "next" : "prev" : "none";
+    prevTabRef.current = nextId;
+    setTab(nextId);
+  }, []);
   const {
     geom,
+    dragging,
+    resizing,
     onPanelDown,
     onPanelMove,
     onPanelUp,
@@ -6851,9 +7663,14 @@ function EnglishGymBoard() {
     onResizeMove,
     onResizeUp
   } = useBoardGeom(open);
+  const tabsFade = useScrollFade(
+    tabsRef,
+    [mounted, geom.w, reviewCount, liveCoachOn, coachUnread, coachAnalyzing, weeklyUnread, weeklyGenerating],
+    "x"
+  );
   const drill = usePhraseDrill({ open, active: tab === "drill" });
   const dailyReport = useReport({ open, active: tab === "report" });
-  (0, import_react50.useEffect)(() => {
+  (0, import_react51.useEffect)(() => {
     if (open) {
       setMounted(true);
       setClosing(false);
@@ -6883,48 +7700,56 @@ function EnglishGymBoard() {
       setSlider((prev) => prev.ready && prev.left === left && prev.width === width ? prev : { left, width, ready: true });
     };
     measure();
-    const raf = requestAnimationFrame(measure);
-    return () => cancelAnimationFrame(raf);
-  }, [tab, mounted, geom.w]);
+    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
+    let ro = null;
+    if (typeof ResizeObserver === "function" && tabsRef.current) {
+      ro = new ResizeObserver(measure);
+      ro.observe(tabsRef.current);
+    }
+    return () => {
+      if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+    };
+  }, [tab, mounted, geom.w, reviewCount, liveCoachOn, coachUnread, coachAnalyzing, weeklyUnread, weeklyGenerating]);
   useIsoLayoutEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [tab]);
-  (0, import_react50.useEffect)(() => {
+  (0, import_react51.useEffect)(() => {
     if (!open || settingsLoadedRef.current) return;
     settingsLoadedRef.current = true;
     api("/settings").then((result) => store.setSettings(result.settings)).catch(() => {
       settingsLoadedRef.current = false;
     });
   }, [open]);
-  (0, import_react50.useEffect)(() => {
+  (0, import_react51.useEffect)(() => {
     if (!burst || burst === lastBurstRef.current) return;
     lastBurstRef.current = burst;
     setConfettiKey(burst);
     const timer = setTimeout(() => setConfettiKey(0), 1400);
     return () => clearTimeout(timer);
   }, [burst]);
-  (0, import_react50.useEffect)(() => {
+  (0, import_react51.useEffect)(() => {
     const req = wordModeRequest;
     if (!req || !req.tick || req.tick === lastWordReqTickRef.current) return;
     lastWordReqTickRef.current = req.tick;
-    setTab("word");
-  }, [wordModeRequest]);
-  (0, import_react50.useEffect)(() => {
+    selectTab("word");
+  }, [wordModeRequest, selectTab]);
+  (0, import_react51.useEffect)(() => {
     const req = openCoachRequest;
     if (!req || !req.tick || req.tick === lastCoachReqTickRef.current) return;
     lastCoachReqTickRef.current = req.tick;
-    setTab("coach");
-  }, [openCoachRequest]);
-  (0, import_react50.useEffect)(() => {
+    selectTab("coach");
+  }, [openCoachRequest, selectTab]);
+  (0, import_react51.useEffect)(() => {
     const req = openWeeklyRequest;
     if (!req || !req.tick || req.tick === lastWeeklyReqTickRef.current) return;
     lastWeeklyReqTickRef.current = req.tick;
-    setTab("dashboard");
-  }, [openWeeklyRequest]);
-  (0, import_react50.useEffect)(() => {
+    selectTab("dashboard");
+  }, [openWeeklyRequest, selectTab]);
+  (0, import_react51.useEffect)(() => {
     if (open || !store.stats) refreshStats();
   }, [open]);
-  (0, import_react50.useEffect)(() => {
+  (0, import_react51.useEffect)(() => {
     if (!open) return;
     const onKey = (e) => {
       if (e.key === "Escape" && !e.defaultPrevented) store.setOpen(false);
@@ -6933,10 +7758,10 @@ function EnglishGymBoard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   if (!mounted) return null;
-  return /* @__PURE__ */ import_react50.default.createElement(
+  return /* @__PURE__ */ import_react51.default.createElement(
     "div",
     {
-      className: "eg-panel" + (closing ? " is-closing" : ""),
+      className: "eg-panel" + (closing ? " is-closing" : "") + (dragging ? " is-dragging" : "") + (resizing ? " is-resizing" : ""),
       role: "dialog",
       "aria-label": "English Gym",
       style: { left: geom.x, top: geom.y, width: geom.w, height: geom.h },
@@ -6945,26 +7770,37 @@ function EnglishGymBoard() {
       onPointerUp: onPanelUp,
       onPointerCancel: onPanelUp
     },
-    /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-head" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "eg-grip", "aria-hidden": "true" }, "⠿"), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-tabs" + (slider.ready ? " has-slider" : "") }, TABS.map((t) => /* @__PURE__ */ import_react50.default.createElement(
-      "button",
+    /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-head" }, /* @__PURE__ */ import_react51.default.createElement("span", { className: "eg-grip", "aria-hidden": "true" }, "⠿"), /* @__PURE__ */ import_react51.default.createElement(
+      "div",
       {
-        key: t.id,
-        ref: (el) => {
-          tabRefs.current[t.id] = el;
-        },
-        className: "eg-tab" + (tab === t.id ? " active" : ""),
-        onClick: () => setTab(t.id)
+        ref: tabsRef,
+        className: "eg-tabs" + (slider.ready ? " has-slider" : "") + (tabsFade.left ? " has-fade-left" : "") + (tabsFade.right ? " has-fade-right" : "")
       },
-      t.label
-    )), slider.ready ? /* @__PURE__ */ import_react50.default.createElement(
-      "span",
-      {
-        className: "eg-tab-indicator",
-        "aria-hidden": "true",
-        style: { transform: "translateX(" + slider.left + "px)", width: slider.width + "px" }
-      }
-    ) : null), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-head-right" }, /* @__PURE__ */ import_react50.default.createElement("button", { className: "eg-close", onClick: () => store.setOpen(false), title: "收起" }, "✕"))),
-    /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-body", ref: bodyRef }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-view", key: tab }, tab === "drill" ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-drill" }, /* @__PURE__ */ import_react50.default.createElement(
+      TABS.map((t) => /* @__PURE__ */ import_react51.default.createElement(
+        "button",
+        {
+          key: t.id,
+          ref: (el) => {
+            tabRefs.current[t.id] = el;
+          },
+          className: "eg-tab" + (tab === t.id ? " active" : ""),
+          onClick: () => selectTab(t.id)
+        },
+        /* @__PURE__ */ import_react51.default.createElement("span", null, t.label),
+        t.id === "word" && reviewCount > 0 ? /* @__PURE__ */ import_react51.default.createElement("span", { className: "eg-tab-badge", "aria-label": "待复习 " + reviewCount + " 词" }, reviewCount > 99 ? "99+" : reviewCount) : null,
+        t.id === "coach" && liveCoachOn && (coachAnalyzing || coachUnread > 0) ? /* @__PURE__ */ import_react51.default.createElement("i", { className: "eg-tab-dot" + (coachAnalyzing ? " is-pulse" : ""), "aria-hidden": "true" }) : null,
+        t.id === "dashboard" && (weeklyGenerating || weeklyUnread > 0) ? /* @__PURE__ */ import_react51.default.createElement("i", { className: "eg-tab-dot" + (weeklyGenerating ? " is-pulse" : ""), "aria-hidden": "true" }) : null
+      )),
+      slider.ready ? /* @__PURE__ */ import_react51.default.createElement(
+        "span",
+        {
+          className: "eg-tab-indicator",
+          "aria-hidden": "true",
+          style: { transform: "translateX(" + slider.left + "px)", width: slider.width + "px" }
+        }
+      ) : null
+    ), /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-head-right" }, /* @__PURE__ */ import_react51.default.createElement("button", { className: "eg-close", onClick: () => store.setOpen(false), title: "收起" }, "✕"))),
+    /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-body", ref: bodyRef }, /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-view", key: tab, "data-dir": tabDirRef.current }, tab === "drill" ? /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-drill" }, /* @__PURE__ */ import_react51.default.createElement(
       PhraseView,
       {
         key: drill.card ? drill.card.turnKey || drill.card.id : drill.feedback ? "fb" : "loading",
@@ -6983,7 +7819,7 @@ function EnglishGymBoard() {
         onRetry: drill.retry,
         onNext: drill.next
       }
-    )) : tab === "word" ? /* @__PURE__ */ import_react50.default.createElement(WordView, { key: "word", bankRev: wordBankRev }) : tab === "coach" ? /* @__PURE__ */ import_react50.default.createElement(CoachView, { open, active: tab === "coach", sessionId }) : tab === "report" ? /* @__PURE__ */ import_react50.default.createElement(
+    )) : tab === "word" ? /* @__PURE__ */ import_react51.default.createElement(WordView, { key: "word", bankRev: wordBankRev }) : tab === "coach" ? /* @__PURE__ */ import_react51.default.createElement(CoachView, { open, active: tab === "coach", sessionId }) : tab === "report" ? /* @__PURE__ */ import_react51.default.createElement(
       ReportView,
       {
         report: dailyReport.report,
@@ -6994,7 +7830,7 @@ function EnglishGymBoard() {
         onRefresh: () => dailyReport.refresh(true),
         onRetryEnrich: dailyReport.retryEnrich
       }
-    ) : tab === "dashboard" ? /* @__PURE__ */ import_react50.default.createElement(DashboardView, { key: "dashboard", open, active: tab === "dashboard" }) : /* @__PURE__ */ import_react50.default.createElement(
+    ) : tab === "dashboard" ? /* @__PURE__ */ import_react51.default.createElement(DashboardView, { key: "dashboard", open, active: tab === "dashboard" }) : /* @__PURE__ */ import_react51.default.createElement(
       SettingsView,
       {
         onPhraseConfigChange: drill.reset,
@@ -7023,8 +7859,8 @@ function EnglishGymBoard() {
         }
       }
     ))),
-    confettiKey ? /* @__PURE__ */ import_react50.default.createElement(Confetti, { key: confettiKey }) : null,
-    /* @__PURE__ */ import_react50.default.createElement(
+    confettiKey ? /* @__PURE__ */ import_react51.default.createElement(Confetti, { key: confettiKey }) : null,
+    /* @__PURE__ */ import_react51.default.createElement(
       "div",
       {
         className: "eg-resize",

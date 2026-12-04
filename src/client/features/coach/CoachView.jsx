@@ -1,4 +1,6 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from '#client/components/motion.js'
+import { SlidingTabs } from '#client/components/SlidingTabs.jsx'
 import { CoachCard } from './CoachCard.jsx'
 import { useCoachFeed } from './useCoachStream.js'
 
@@ -16,20 +18,17 @@ const FILTER_OPTIONS = [
 
 function ModeSegmented({ value, busy, onChange }) {
   return (
-    <div className="eg-coach-mode-seg" role="group" aria-label="伴随方向">
-      {MODE_OPTIONS.map((opt) => (
-        <button
-          type="button"
-          key={opt.id}
-          className={'eg-coach-mode-opt' + (value === opt.id ? ' active' : '')}
-          aria-pressed={value === opt.id ? 'true' : 'false'}
-          disabled={busy}
-          onClick={() => onChange(opt.id)}
-        >
-          {opt.label}
-        </button>
-      ))}
-    </div>
+    <SlidingTabs
+      items={MODE_OPTIONS}
+      value={value}
+      onChange={onChange}
+      role="group"
+      ariaLabel="伴随方向"
+      className="eg-coach-mode-seg"
+      itemClassName="eg-coach-mode-opt"
+      indicatorClassName="eg-seg-indicator eg-coach-mode-ind"
+      disabled={busy}
+    />
   )
 }
 
@@ -53,6 +52,56 @@ export function CoachView({ open, active, sessionId }) {
     clearAll,
   } = useCoachFeed({ open, active, sessionId })
 
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [removingIds, setRemovingIds] = useState({})
+  const removeTimersRef = useRef({})
+
+  useEffect(() => {
+    setConfirmClear(false)
+  }, [scope, modeFilter, entries.length])
+
+  useEffect(() => {
+    if (!confirmClear) return undefined
+    const timer = setTimeout(() => setConfirmClear(false), 3500)
+    return () => clearTimeout(timer)
+  }, [confirmClear])
+
+  useEffect(() => {
+    return () => {
+      const timers = removeTimersRef.current
+      for (const k of Object.keys(timers)) clearTimeout(timers[k])
+    }
+  }, [])
+
+  const handleClearClick = () => {
+    if (busy) return
+    if (!confirmClear) {
+      setConfirmClear(true)
+      return
+    }
+    setConfirmClear(false)
+    clearAll()
+  }
+
+  const handleDelete = (id) => {
+    if (!id || busy || removingIds[id]) return
+    if (prefersReducedMotion()) {
+      deleteItem(id)
+      return
+    }
+    setRemovingIds((prev) => ({ ...prev, [id]: true }))
+    removeTimersRef.current[id] = setTimeout(() => {
+      delete removeTimersRef.current[id]
+      deleteItem(id)
+      setRemovingIds((prev) => {
+        if (!prev[id]) return prev
+        const next = { ...prev }
+        delete next[id]
+        return next
+      })
+    }, 190)
+  }
+
   const hasEntries = entries.length > 0
   const isFilteredEmpty = !hasEntries && !loading && !analyzing && modeFilter !== 'all'
   const showFullBar = hasEntries || analyzing || isFilteredEmpty
@@ -62,19 +111,16 @@ export function CoachView({ open, active, sessionId }) {
     <div className="eg-coach">
       {showFullBar ? (
         <div className="eg-coach-bar">
-          <div className="eg-coach-segs" role="group" aria-label="方向筛选">
-            {FILTER_OPTIONS.map((opt) => (
-              <button
-                type="button"
-                key={opt.id}
-                className={'eg-coach-seg' + (modeFilter === opt.id ? ' active' : '')}
-                aria-pressed={modeFilter === opt.id ? 'true' : 'false'}
-                onClick={() => setModeFilter(opt.id)}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <SlidingTabs
+            items={FILTER_OPTIONS}
+            value={modeFilter}
+            onChange={setModeFilter}
+            role="group"
+            ariaLabel="方向筛选"
+            className="eg-coach-segs"
+            itemClassName="eg-coach-seg"
+            indicatorClassName="eg-seg-indicator eg-coach-seg-ind"
+          />
           <div className="eg-coach-bar-right">
             {hasSession ? (
               <button
@@ -90,12 +136,12 @@ export function CoachView({ open, active, sessionId }) {
             {hasEntries ? (
               <button
                 type="button"
-                className="eg-coach-clear"
+                className={'eg-coach-clear' + (confirmClear ? ' is-confirm' : '')}
                 disabled={busy}
-                onClick={clearAll}
-                title="清空当前列表记录"
+                onClick={handleClearClick}
+                title={confirmClear ? '再次点击确认清空当前列表记录' : '清空当前列表记录'}
               >
-                清空
+                {confirmClear ? '确认清空？' : '清空'}
               </button>
             ) : null}
             <button
@@ -227,9 +273,20 @@ export function CoachView({ open, active, sessionId }) {
 
       {hasEntries ? (
         <div className="eg-coach-list">
-          {entries.map((entry) => (
-            <CoachCard key={entry.id} entry={entry} busy={busy} onDelete={deleteItem} />
-          ))}
+          {entries.map((entry) => {
+            const removing = Boolean(removingIds[entry.id])
+            return (
+              <div
+                key={entry.id}
+                className={'eg-collapse eg-coach-item-collapse' + (removing ? '' : ' open')}
+                aria-hidden={removing ? 'true' : 'false'}
+              >
+                <div className="eg-collapse-inner">
+                  <CoachCard entry={entry} busy={busy || removing} onDelete={handleDelete} />
+                </div>
+              </div>
+            )
+          })}
         </div>
       ) : null}
     </div>
