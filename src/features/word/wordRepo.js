@@ -1,9 +1,13 @@
 import {
+  deleteWordBankFromDb,
   getDb,
   getMeta,
   safeJsonParse,
+  syncBuiltinWordBanksToDb,
   upsertMeta,
+  writeAffixToDb,
   writeWordBankToDb,
+  writeWordMorphemeToDb,
 } from '#core/db.js'
 
 export function readWordBankId(dir) {
@@ -15,45 +19,96 @@ export function writeWordBankId(dir, bankId) {
   upsertMeta(getDb(dir), 'word_bank_id', typeof bankId === 'string' && bankId ? bankId : 'builtin')
 }
 
-export function listCustomWordBanks(dir) {
-  const db = getDb(dir)
-  return db
-    .prepare('SELECT bank_id, name, source, word_count, created_at FROM wordbanks ORDER BY created_at DESC')
-    .all()
-    .map((row) => ({
-      id: row.bank_id,
-      name: row.name || '未命名词库',
-      count: row.word_count,
-      source: row.source || 'import',
-      createdAt: row.created_at || null,
-      builtin: false,
-    }))
-}
-
-export function loadCustomWordBank(dir, bankId) {
-  const db = getDb(dir)
-  const row = db
-    .prepare('SELECT bank_id, name, source, created_at, entries_json FROM wordbanks WHERE bank_id = ?')
-    .get(String(bankId))
-  if (!row) return null
-  const entries = safeJsonParse(row.entries_json, null)
-  if (!Array.isArray(entries)) return null
+function mapBankMetaRow(row) {
+  const isBuiltin = row.kind === 'builtin'
   return {
     id: row.bank_id,
     name: row.name || '未命名词库',
-    source: row.source || 'import',
-    createdAt: row.created_at || null,
+    count: row.word_count,
+    source: row.source || (isBuiltin ? 'builtin' : 'import'),
+    createdAt: isBuiltin ? null : row.created_at || null,
+    builtin: isBuiltin,
+  }
+}
+
+export function listCustomWordBanks(dir) {
+  const db = getDb(dir)
+  return db
+    .prepare("SELECT bank_id, name, kind, source, word_count, created_at FROM word_banks WHERE kind = 'custom' ORDER BY created_at DESC, id DESC")
+    .all()
+    .map(mapBankMetaRow)
+}
+
+export function listAllWordBanks(dir) {
+  const db = getDb(dir)
+  return db
+    .prepare(
+      `SELECT bank_id, name, kind, source, word_count, created_at
+       FROM word_banks
+       ORDER BY CASE WHEN kind = 'builtin' THEN 0 ELSE 1 END ASC, sort_order ASC, created_at DESC, id DESC`,
+    )
+    .all()
+    .map(mapBankMetaRow)
+}
+
+export function loadWordBankFromDb(dir, bankId, { onlyCustom = false } = {}) {
+  const db = getDb(dir)
+  const metaSql = onlyCustom
+    ? "SELECT bank_id, name, kind, source, created_at FROM word_banks WHERE bank_id = ? AND kind = 'custom'"
+    : 'SELECT bank_id, name, kind, source, created_at FROM word_banks WHERE bank_id = ?'
+  const row = db.prepare(metaSql).get(String(bankId))
+  if (!row) return null
+  const entries = db
+    .prepare(
+      `SELECT
+         COALESCE(wbi.word_override, w.word) AS word,
+         COALESCE(wbi.meaning_override, w.meaning) AS meaning,
+         COALESCE(wbi.pos_override, w.pos) AS pos,
+         COALESCE(wbi.uk_override, w.uk) AS uk,
+         COALESCE(wbi.us_override, w.us) AS us,
+         COALESCE(wbi.phonetic_override, w.phonetic) AS phonetic,
+         COALESCE(wbi.example_override, w.example) AS example,
+         COALESCE(wbi.example_zh_override, w.example_zh) AS exampleZh
+       FROM word_bank_items wbi
+       JOIN words w ON w.word_key = wbi.word_key
+       WHERE wbi.bank_id = ?
+       ORDER BY wbi.sort_order ASC, wbi.id ASC`,
+    )
+    .all(row.bank_id)
+  const isBuiltin = row.kind === 'builtin'
+  return {
+    id: row.bank_id,
+    name: row.name || '未命名词库',
+    source: row.source || (isBuiltin ? 'builtin' : 'import'),
+    createdAt: isBuiltin ? null : row.created_at || null,
+    builtin: isBuiltin,
     entries,
   }
 }
 
+export function loadCustomWordBank(dir, bankId) {
+  return loadWordBankFromDb(dir, bankId, { onlyCustom: true })
+}
+
 export function saveCustomWordBank(dir, bank) {
-  writeWordBankToDb(getDb(dir), bank)
+  writeWordBankToDb(getDb(dir), bank, { kind: 'custom' })
 }
 
 export function deleteCustomWordBank(dir, bankId) {
-  const db = getDb(dir)
-  return Number(db.prepare('DELETE FROM wordbanks WHERE bank_id = ?').run(String(bankId)).changes || 0) > 0
+  return deleteWordBankFromDb(getDb(dir), bankId, { onlyCustom: true })
+}
+
+export function getBuiltinLexiconVersion(dir) {
+  return Number(getMeta(getDb(dir), 'builtin_lexicon_version', 0)) || 0
+}
+
+export function countBuiltinWordBanks(dir) {
+  const row = getDb(dir).prepare("SELECT COUNT(*) AS cnt FROM word_banks WHERE kind = 'builtin'").get()
+  return Number(row && row.cnt) || 0
+}
+
+export function syncBuiltinWordBanks(dir, banks, version) {
+  syncBuiltinWordBanksToDb(getDb(dir), banks, version)
 }
 
 export function readWordRecent(dir) {
@@ -262,4 +317,101 @@ export function prunePendingWords(dir, maxKeep = 10) {
      WHERE kind = 'word'
        AND id NOT IN (SELECT id FROM pending_items WHERE kind = 'word' ORDER BY created_at DESC, id DESC LIMIT ?)`,
   ).run(cap)
+}
+
+export function getAffix(dir, { affixKey, affixKind } = {}) {
+  const key = String(affixKey || '').trim().toLowerCase()
+  const kind = String(affixKind || '').trim().toLowerCase()
+  if (!key || !kind) return null
+  const row = getDb(dir)
+    .prepare(
+      `SELECT affix_key, affix_kind, display, variants_json, meaning_zh, origin, note, source
+       FROM affixes WHERE affix_key = ? AND affix_kind = ?`,
+    )
+    .get(key, kind)
+  if (!row) return null
+  const variants = safeJsonParse(row.variants_json, [])
+  return {
+    affixKey: row.affix_key,
+    affixKind: row.affix_kind,
+    display: row.display || row.affix_key,
+    variants: Array.isArray(variants) ? variants : [],
+    meaningZh: row.meaning_zh || '',
+    origin: row.origin || '',
+    note: row.note || '',
+    source: row.source || 'builtin',
+  }
+}
+
+export function saveAffix(dir, affix) {
+  return writeAffixToDb(getDb(dir), affix)
+}
+
+export function getWordMorpheme(dir, wordKey) {
+  const key = String(wordKey || '').trim().toLowerCase()
+  if (!key) return null
+  const row = getDb(dir)
+    .prepare(
+      `SELECT word_key, splittable, parts_json, mnemonic, etymology, source, updated_at
+       FROM word_morphemes WHERE word_key = ?`,
+    )
+    .get(key)
+  if (!row) return null
+  const parts = safeJsonParse(row.parts_json, [])
+  return {
+    wordKey: row.word_key,
+    splittable: Boolean(row.splittable),
+    parts: Array.isArray(parts) ? parts : [],
+    mnemonic: row.mnemonic || '',
+    etymology: row.etymology || '',
+    source: row.source || 'builtin',
+    updatedAt: row.updated_at || '',
+  }
+}
+
+export function saveWordMorpheme(dir, record) {
+  return writeWordMorphemeToDb(getDb(dir), record)
+}
+
+export function listWordFamilyByAffix(dir, { affixKey, affixKind = 'root', bankId = '', limit = 50 } = {}) {
+  const key = String(affixKey || '').trim().toLowerCase()
+  const kind = String(affixKind || 'root').trim().toLowerCase()
+  if (!key || !kind) return []
+  const cap = Math.max(1, Math.min(200, Math.trunc(Number(limit) || 50)))
+  const db = getDb(dir)
+  if (bankId) {
+    return db
+      .prepare(
+        `SELECT
+           wal.word_key AS wordKey,
+           COALESCE(wbi.word_override, w.word, wal.word_key) AS word,
+           COALESCE(wbi.meaning_override, w.meaning, '') AS meaning,
+           COALESCE(wbi.pos_override, w.pos, '') AS pos,
+           MIN(wal.part_text) AS partText
+         FROM word_affix_links wal
+         JOIN word_bank_items wbi ON wbi.word_key = wal.word_key AND wbi.bank_id = ?
+         JOIN words w ON w.word_key = wbi.word_key
+         WHERE wal.affix_key = ? AND wal.affix_kind = ?
+         GROUP BY wal.word_key
+         ORDER BY MIN(wbi.sort_order) ASC, MIN(wbi.id) ASC
+         LIMIT ?`,
+      )
+      .all(String(bankId), key, kind, cap)
+  }
+  return db
+    .prepare(
+      `SELECT
+         wal.word_key AS wordKey,
+         COALESCE(w.word, wal.word_key) AS word,
+         COALESCE(w.meaning, '') AS meaning,
+         COALESCE(w.pos, '') AS pos,
+         MIN(wal.part_text) AS partText
+       FROM word_affix_links wal
+       LEFT JOIN words w ON w.word_key = wal.word_key
+       WHERE wal.affix_key = ? AND wal.affix_kind = ?
+       GROUP BY wal.word_key
+       ORDER BY wal.word_key ASC
+       LIMIT ?`,
+    )
+    .all(key, kind, cap)
 }

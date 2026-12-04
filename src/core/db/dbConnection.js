@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { DB_FILENAME, SCHEMA_SQL, SCHEMA_VERSION } from './dbSchema.js'
-import { migrateLegacyJsonIfNeeded } from './dbMigrate.js'
+import { migrateLegacyJsonIfNeeded, migrateSchemaIfNeeded } from './dbMigrate.js'
 
 const dbCache = new Map()
 let exitHookRegistered = false
@@ -40,13 +40,8 @@ export function getDb(dir) {
   db.exec('PRAGMA foreign_keys = ON;')
   db.exec(SCHEMA_SQL)
 
-  const now = new Date().toISOString()
-  db.prepare(
-    `INSERT OR IGNORE INTO kv_meta (meta_key, value_json, created_at, updated_at)
-     VALUES ('schema_version', ?, ?, ?)`,
-  ).run(JSON.stringify(SCHEMA_VERSION), now, now)
-
   migrateLegacyJsonIfNeeded(db, key)
+  migrateSchemaIfNeeded(db, SCHEMA_VERSION)
 
   const stat = fs.statSync(file)
   dbCache.set(key, { db, file, ino: stat.ino, dev: stat.dev })

@@ -1,5 +1,5 @@
 export const DB_FILENAME = 'english-gym.db'
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 3
 
 export const SCHEMA_SQL = `
 -- ============================================================
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS daily_reports (
 );
 
 -- ============================================================
--- 7. 自定义词库表（对应原 wordbanks/wb-*.json）
+-- 7. 旧版自定义词库冷备表（仅作降级兼容只读保留，不再作为主读写表）
 -- ============================================================
 CREATE TABLE IF NOT EXISTS wordbanks (
   id            INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
@@ -157,4 +157,114 @@ CREATE TABLE IF NOT EXISTS weekly_reports (
 CREATE INDEX IF NOT EXISTS idx_weekly_reports_created ON weekly_reports (id DESC);
 CREATE INDEX IF NOT EXISTS idx_weekly_reports_end_day ON weekly_reports (end_day);
 CREATE INDEX IF NOT EXISTS idx_weekly_reports_seen    ON weekly_reports (seen);
+
+-- ============================================================
+-- 10. 词典主表（去重存储唯一词条的固有释义、音标与例句）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS words (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  word_key    TEXT    NOT NULL UNIQUE,           -- 小写归一化词键（与 word_memory.word_key 对齐）
+  word        TEXT    NOT NULL,                  -- 标准展示拼写
+  entry_type  TEXT    NOT NULL DEFAULT 'word',   -- 词条形态：word（单词）/ phrase（预留短语）
+  meaning     TEXT    NOT NULL DEFAULT '',       -- 默认中文释义
+  pos         TEXT    NOT NULL DEFAULT '',       -- 默认词性
+  uk          TEXT    NOT NULL DEFAULT '',       -- 默认英式音标
+  us          TEXT    NOT NULL DEFAULT '',       -- 默认美式音标
+  phonetic    TEXT    NOT NULL DEFAULT '',       -- 默认通用音标
+  example     TEXT    NOT NULL DEFAULT '',       -- 默认英文例句
+  example_zh  TEXT    NOT NULL DEFAULT '',       -- 默认例句中文翻译
+  source      TEXT    NOT NULL DEFAULT 'builtin',-- 来源：builtin（内置）/ custom（仅自定义）
+  created_at  TEXT    NOT NULL,                  -- 创建时间（ISO-8601）
+  updated_at  TEXT    NOT NULL                   -- 最近更新时间（ISO-8601）
+);
+CREATE INDEX IF NOT EXISTS idx_words_source ON words (source);
+
+-- ============================================================
+-- 11. 词库目录表（统一管理内置词库与用户自定义词库元数据）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS word_banks (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  bank_id     TEXT    NOT NULL UNIQUE,           -- 词库业务 ID（builtin / builtin-* / wb-*）
+  name        TEXT    NOT NULL,                  -- 词库显示名称
+  kind        TEXT    NOT NULL DEFAULT 'custom', -- 词库类型：builtin（内置）/ custom（自定义）
+  source      TEXT    NOT NULL DEFAULT 'import', -- 导入来源文件名、paste 或 builtin
+  sort_order  INTEGER NOT NULL DEFAULT 0,        -- 展示排序权重
+  word_count  INTEGER NOT NULL DEFAULT 0,        -- 有效词条总数
+  created_at  TEXT    NOT NULL,                  -- 创建或导入时间（ISO-8601）
+  updated_at  TEXT    NOT NULL                   -- 最近更新时间（ISO-8601）
+);
+CREATE INDEX IF NOT EXISTS idx_word_banks_kind ON word_banks (kind, sort_order);
+
+-- ============================================================
+-- 12. 词库-词语多对多关联表（支持词库内排序与词库级专属字段覆写）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS word_bank_items (
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  bank_id             TEXT    NOT NULL REFERENCES word_banks(bank_id) ON DELETE CASCADE, -- 关联 word_banks.bank_id
+  word_key            TEXT    NOT NULL REFERENCES words(word_key), -- 关联 words.word_key
+  sort_order          INTEGER NOT NULL DEFAULT 0,        -- 词条在当前词库中的顺序
+  word_override       TEXT,                              -- 词库专属拼写展示覆写（NULL 回退 words）
+  meaning_override    TEXT,                              -- 词库专属中文释义覆写（NULL 回退 words）
+  pos_override        TEXT,                              -- 词库专属词性覆写（NULL 回退 words）
+  uk_override         TEXT,                              -- 词库专属英式音标覆写（NULL 回退 words）
+  us_override         TEXT,                              -- 词库专属美式音标覆写（NULL 回退 words）
+  phonetic_override   TEXT,                              -- 词库专属通用音标覆写（NULL 回退 words）
+  example_override    TEXT,                              -- 词库专属英文例句覆写（NULL 回退 words）
+  example_zh_override TEXT,                              -- 词库专属例句中文覆写（NULL 回退 words）
+  created_at          TEXT    NOT NULL,                  -- 关联创建时间（ISO-8601）
+  UNIQUE (bank_id, word_key)
+);
+CREATE INDEX IF NOT EXISTS idx_word_bank_items_bank_order ON word_bank_items (bank_id, sort_order, id);
+CREATE INDEX IF NOT EXISTS idx_word_bank_items_word_key   ON word_bank_items (word_key);
+
+-- ============================================================
+-- 13. 词根词缀主目录表（统一存储标准词根/前缀/后缀释义、同化变体与词源说明）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS affixes (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  affix_key     TEXT    NOT NULL,                  -- 归一化标准词缀键（如 tract、con-、-tion）
+  affix_kind    TEXT    NOT NULL,                  -- 词缀类别：prefix（前缀）/ root（词根）/ suffix（后缀）
+  display       TEXT    NOT NULL DEFAULT '',       -- 展示写法（如 con- / com-、tract）
+  variants_json TEXT    NOT NULL DEFAULT '[]',     -- 同化/拼写变体数组 JSON（如 ["con-","com-","col-"]）
+  meaning_zh    TEXT    NOT NULL DEFAULT '',       -- 简明中文核心释义
+  origin        TEXT    NOT NULL DEFAULT '',       -- 词源标签（如 latin / greek / old_english / french）
+  note          TEXT    NOT NULL DEFAULT '',       -- 辨析或记忆补充说明
+  source        TEXT    NOT NULL DEFAULT 'builtin',-- 来源：builtin（预置）/ llm（按需生成）
+  created_at    TEXT    NOT NULL,                  -- 创建时间（ISO-8601）
+  updated_at    TEXT    NOT NULL,                  -- 最近更新时间（ISO-8601）
+  UNIQUE (affix_key, affix_kind)
+);
+CREATE INDEX IF NOT EXISTS idx_affixes_kind ON affixes (affix_kind, affix_key);
+
+-- ============================================================
+-- 14. 单词构词拆解表（按 word_key 存储构词部件、助记锚点与词源演变）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS word_morphemes (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  word_key    TEXT    NOT NULL UNIQUE,           -- 小写归一化词键（与 words.word_key 对齐，无硬外键以保留独立缓存）
+  splittable  INTEGER NOT NULL DEFAULT 1,        -- 是否可构词拆解（0=原生不可拆词，1=可拆解）
+  parts_json  TEXT    NOT NULL DEFAULT '[]',     -- 有序构词部件数组 JSON（[{"text","kind","affixKey","meaning"}]）
+  mnemonic    TEXT    NOT NULL DEFAULT '',       -- 1-2 句中文构词记忆锚点
+  etymology   TEXT    NOT NULL DEFAULT '',       -- 可选词源语义演变说明
+  source      TEXT    NOT NULL DEFAULT 'builtin',-- 来源：builtin（预置）/ llm（按需生成）
+  created_at  TEXT    NOT NULL,                  -- 创建时间（ISO-8601）
+  updated_at  TEXT    NOT NULL                   -- 最近更新时间（ISO-8601）
+);
+CREATE INDEX IF NOT EXISTS idx_word_morphemes_source ON word_morphemes (source);
+
+-- ============================================================
+-- 15. 单词-词缀倒排索引表（支持按词根/词缀毫秒级反查同族词）
+-- ============================================================
+CREATE TABLE IF NOT EXISTS word_affix_links (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  word_key    TEXT    NOT NULL REFERENCES word_morphemes(word_key) ON DELETE CASCADE, -- 关联 word_morphemes.word_key
+  affix_key   TEXT    NOT NULL,                  -- 逻辑关联 affixes.affix_key（不设硬外键以兼容运行时新词缀）
+  affix_kind  TEXT    NOT NULL,                  -- 词缀类别：prefix / root / suffix
+  part_text   TEXT    NOT NULL DEFAULT '',       -- 该词中的实际表面拼写片段（如 com-）
+  position    INTEGER NOT NULL DEFAULT 0,        -- 在词内的顺序位置（从 0 开始）
+  created_at  TEXT    NOT NULL,                  -- 创建时间（ISO-8601）
+  UNIQUE (word_key, affix_key, affix_kind, position)
+);
+CREATE INDEX IF NOT EXISTS idx_word_affix_links_affix ON word_affix_links (affix_kind, affix_key, word_key);
+CREATE INDEX IF NOT EXISTS idx_word_affix_links_word  ON word_affix_links (word_key, position);
 `

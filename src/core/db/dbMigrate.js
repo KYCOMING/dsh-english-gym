@@ -1,7 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {
+  getMeta,
   runInTransaction,
+  safeJsonParse,
   syncDailyStats,
   syncPendingItems,
   syncStudyLog,
@@ -21,7 +23,9 @@ function tryReadJson(filePath) {
 
 function dbHasUserData(db) {
   const metaRows = db
-    .prepare("SELECT meta_key FROM kv_meta WHERE meta_key NOT IN ('schema_version', 'legacy_json_migrated') LIMIT 1")
+    .prepare(
+      "SELECT meta_key FROM kv_meta WHERE meta_key NOT IN ('schema_version', 'legacy_json_migrated', 'builtin_lexicon_version', 'builtin_morphemes_version') LIMIT 1",
+    )
     .all()
   if (metaRows.length > 0) return true
   const tables = ['daily_stats', 'study_log', 'word_memory', 'pending_items', 'daily_reports', 'wordbanks', 'coach_entries', 'weekly_reports']
@@ -29,6 +33,8 @@ function dbHasUserData(db) {
     const row = db.prepare(`SELECT 1 AS ok FROM ${t} LIMIT 1`).get()
     if (row) return true
   }
+  const customBankRow = db.prepare("SELECT 1 AS ok FROM word_banks WHERE kind != 'builtin' LIMIT 1").get()
+  if (customBankRow) return true
   return false
 }
 
@@ -116,5 +122,42 @@ export function migrateLegacyJsonIfNeeded(db, dir) {
       },
       now,
     )
+  })
+}
+
+/**
+ * Upgrade SQLite schema data across versions inside a single transaction.
+ * Preserves legacy tables (e.g. `wordbanks`) as read-only cold backups.
+ */
+export function migrateSchemaIfNeeded(db, targetVersion) {
+  const currentVersion = Number(getMeta(db, 'schema_version', 0)) || 0
+  if (currentVersion >= targetVersion) return
+
+  const now = new Date().toISOString()
+  runInTransaction(db, () => {
+    if (currentVersion < 2) {
+      const legacyRows = db
+        .prepare('SELECT bank_id, name, source, entries_json, created_at FROM wordbanks ORDER BY id ASC')
+        .all()
+      const hasBank = db.prepare('SELECT 1 FROM word_banks WHERE bank_id = ?')
+      for (const row of legacyRows) {
+        if (!row || !row.bank_id || hasBank.get(row.bank_id)) continue
+        const entries = safeJsonParse(row.entries_json, null)
+        if (!Array.isArray(entries)) continue
+        writeWordBankToDb(
+          db,
+          {
+            id: row.bank_id,
+            name: row.name,
+            source: row.source,
+            createdAt: row.created_at,
+            entries,
+          },
+          { kind: 'custom' },
+        )
+      }
+    }
+
+    upsertMeta(db, 'schema_version', targetVersion, now)
   })
 }
