@@ -66,5 +66,30 @@ export function createPhraseRoutes({ phrase, getSummary }) {
         return sendJson(res, 200, await phrase.explainPhrase(body || {}))
       },
     },
+    {
+      method: 'POST',
+      path: '/phrase/chunk/next',
+      handler: async ({ req, res }) => {
+        const body = await readBody(req)
+        return sendJson(res, 200, phrase.nextChunk(body || {}))
+      },
+    },
+    {
+      method: 'POST',
+      path: '/phrase/chunk/check',
+      handler: async ({ req, res }) => {
+        const body = await readBody(req)
+        const result = phrase.checkChunk(body || {})
+        return sendJson(res, 200, { ...result, summary: getSummary() })
+      },
+    },
+    {
+      method: 'POST',
+      path: '/phrase/chunk/master',
+      handler: async ({ req, res }) => {
+        const body = await readBody(req)
+        return sendJson(res, 200, phrase.masterChunk(body || {}))
+      },
+    },
   ]
 }

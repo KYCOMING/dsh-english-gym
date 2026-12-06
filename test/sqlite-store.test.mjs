@@ -54,15 +54,16 @@ const EXPECTED_TABLES = [
   'affixes',
   'word_morphemes',
   'word_affix_links',
+  'chunk_memory',
 ]
 
-test('SQLite schema defines all 15 tables with auto-increment id primary keys, column comments, schema v3, and WAL mode', () => {
+test('SQLite schema defines all 16 tables with auto-increment id primary keys, column comments, schema v4, and WAL mode', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-sqlite-schema-'))
   try {
     const db = getDb(dir)
     const modeRow = db.prepare('PRAGMA journal_mode').get()
     assert.equal(String(modeRow.journal_mode).toLowerCase(), 'wal')
-    assert.equal(getMeta(db, 'schema_version'), 3)
+    assert.equal(getMeta(db, 'schema_version'), 4)
 
     const rows = db
       .prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
@@ -446,7 +447,7 @@ test('migrates v1 SQLite database to v2 with zero user data loss and preserves l
     raw.close()
 
     const db = getDb(dir)
-    assert.equal(getMeta(db, 'schema_version'), 3)
+    assert.equal(getMeta(db, 'schema_version'), 4)
 
     const allBanks = listWordBanks(dir)
     assert.equal(allBanks.filter((b) => b.builtin).length, 4)
@@ -633,7 +634,7 @@ test('morpheme tables seed from built-in JSON and support affix/morpheme round-t
     upsertMeta(db, 'schema_version', 2)
     closeDb(dir)
     const upgraded = getDb(dir)
-    assert.equal(getMeta(upgraded, 'schema_version'), 3)
+    assert.equal(getMeta(upgraded, 'schema_version'), 4)
     assert.equal(upgraded.prepare("SELECT COUNT(*) AS cnt FROM word_banks WHERE kind = 'builtin'").get().cnt, 4)
     assert.ok(getAffix(dir, { affixKey: 'tract', affixKind: 'root' }))
     assert.ok(getWordMorpheme(dir, 'pseudotract'))

@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isCleanExample, isCleanPhonetic } from '#features/word/wordText.js'
+import { CHUNK_CATEGORIES } from '#features/phrase/phraseChunkBank.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA_DIR = path.join(ROOT, 'src/features/word/data')
@@ -123,6 +124,99 @@ const overallUs = totalWords ? (totalUs / totalWords) * 100 : 0
 console.log(
   `total ${totalWords} words, ${totalExamples} examples (${overall.toFixed(1)}%), UK ${totalUk} (${overallUk.toFixed(1)}%), US ${totalUs} (${overallUs.toFixed(1)}%), ${totalErrors} errors`,
 )
+
+// Validate spokenChunks.json catalog
+const chunkFile = path.join(ROOT, 'src/features/phrase/data/spokenChunks.json')
+try {
+  const chunkData = JSON.parse(fs.readFileSync(chunkFile, 'utf8'))
+  if (!chunkData || !Array.isArray(chunkData.entries)) {
+    report('chunks', 'top-level entries array is missing')
+  } else {
+    const chunkErrors = []
+    const seenIds = new Set()
+    const validCategories = new Set(CHUNK_CATEGORIES.map((c) => c.id).filter((id) => id !== 'all'))
+    let sceneTotal = 0
+
+    chunkData.entries.forEach((entry, index) => {
+      const at = `#${index + 1}`
+      if (!entry || typeof entry !== 'object') {
+        chunkErrors.push(`${at}: not an object`)
+        return
+      }
+      const id = String(entry.id || '').trim()
+      const en = String(entry.en || '').trim()
+      const zh = String(entry.zh || '').trim()
+      const tip = String(entry.tip || '').trim()
+      const category = String(entry.category || '').trim()
+      if (!id) chunkErrors.push(`${at}: missing id`)
+      else if (seenIds.has(id)) chunkErrors.push(`${at}: duplicate id "${id}"`)
+      else seenIds.add(id)
+      if (!en) chunkErrors.push(`${at}: ${id || at} missing en`)
+      if (!zh) chunkErrors.push(`${at}: ${id || at} missing zh`)
+      if (!tip) chunkErrors.push(`${at}: ${id || at} missing tip`)
+      if (!validCategories.has(category)) chunkErrors.push(`${at}: ${id || at} invalid category "${category}"`)
+
+      if (!Array.isArray(entry.scenes) || entry.scenes.length < 2) {
+        chunkErrors.push(`${at}: ${id || at} must have >= 2 scenes`)
+        return
+      }
+
+      entry.scenes.forEach((sc, si) => {
+        const sat = `${id || at}#scene${si + 1}`
+        if (!sc || typeof sc !== 'object') {
+          chunkErrors.push(`${sat}: not an object`)
+          return
+        }
+        const before = typeof sc.before === 'string' ? sc.before : ''
+        const after = typeof sc.after === 'string' ? sc.after : ''
+        const answer = String(sc.answer || '').trim()
+        const scZh = String(sc.zh || '').trim()
+        if (!answer) chunkErrors.push(`${sat}: missing answer`)
+        if (!scZh) chunkErrors.push(`${sat}: missing zh`)
+        if (!before && !after) chunkErrors.push(`${sat}: missing before/after context`)
+
+        const joined = `${before}${answer}${after}`
+        if (/\s{2,}/.test(joined)) {
+          chunkErrors.push(`${sat}: double spaces in joined sentence "${joined}"`)
+        }
+        if (before && !/[\s'"(“—]$/.test(before)) {
+          chunkErrors.push(`${sat}: missing trailing space/quote in before "${before}"`)
+        }
+        if (after && !/^[\s,.;:!?'"”)—]/.test(after)) {
+          chunkErrors.push(`${sat}: missing leading space/punctuation in after "${after}"`)
+        }
+
+        const distractors = Array.isArray(sc.distractors) ? sc.distractors.map((d) => String(d || '').trim()).filter(Boolean) : []
+        if (distractors.length !== 3) {
+          chunkErrors.push(`${sat}: expected 3 distractors, got ${distractors.length}`)
+        }
+        const optSet = new Set([answer.toLowerCase()])
+        for (const d of distractors) {
+          const dk = d.toLowerCase()
+          if (optSet.has(dk)) {
+            chunkErrors.push(`${sat}: duplicate/answer-colliding distractor "${d}"`)
+          }
+          optSet.add(dk)
+        }
+        sceneTotal += 1
+      })
+    })
+
+    if (chunkData.entries.length < 100) {
+      chunkErrors.unshift(`chunk count ${chunkData.entries.length} < minimum 100`)
+    }
+    totalErrors += chunkErrors.length
+    console.log(`chunks ${String(chunkData.entries.length).padStart(4)} items  ${sceneTotal} scenes  ${chunkErrors.length ? `${chunkErrors.length} errors` : 'ok'}`)
+    if (chunkErrors.length) {
+      failed = true
+      for (const error of chunkErrors.slice(0, 8)) console.log(`  - ${error}`)
+      if (chunkErrors.length > 8) console.log(`  … ${chunkErrors.length - 8} more`)
+    }
+  }
+} catch (error) {
+  report('chunks', `cannot read ${path.relative(ROOT, chunkFile)}: ${error.message}`)
+}
+
 if (failed) process.exit(1)
 
 function report(name, message) {

@@ -7,6 +7,9 @@ import { prefersReducedMotion } from '#client/components/motion.js'
 import { Confetti } from '#client/components/Confetti.jsx'
 import { useBoardGeom } from './useBoardGeom.js'
 import { usePhraseDrill } from '#client/features/phrase/usePhraseDrill.js'
+import { usePhraseChunk } from '#client/features/phrase/usePhraseChunk.js'
+import { PhraseModeBar } from '#client/features/phrase/PhraseModeBar.jsx'
+import { PhraseChunkView } from '#client/features/phrase/PhraseChunkView.jsx'
 import { PhraseView } from '#client/features/phrase/PhraseView.jsx'
 import { WordView } from '#client/features/word/WordView.jsx'
 import { useReport } from '#client/features/report/useReport.js'
@@ -14,6 +17,17 @@ import { ReportView } from '#client/features/report/ReportView.jsx'
 import { CoachView } from '#client/features/coach/CoachView.jsx'
 import { DashboardView, invalidateDashboardCache } from '#client/features/dashboard/DashboardView.jsx'
 import { SettingsView } from '#client/features/settings/SettingsView.jsx'
+
+const PHRASE_MODE_KEY = 'eg-phrase-mode'
+
+function readInitialPhraseMode() {
+  try {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(PHRASE_MODE_KEY) : ''
+    return saved === 'context' ? 'context' : 'chunk'
+  } catch {
+    return 'chunk'
+  }
+}
 
 const TABS = [
   { id: 'word', label: '单词训练' },
@@ -59,6 +73,7 @@ export function EnglishGymBoard() {
     shallowEqual,
   )
   const [tab, setTab] = useState('word')
+  const [phraseMode, setPhraseModeState] = useState(readInitialPhraseMode)
   const [mounted, setMounted] = useState(open)
   const [closing, setClosing] = useState(false)
   const tabsRef = useRef(null)
@@ -101,8 +116,19 @@ export function EnglishGymBoard() {
     'x',
   )
 
-  const drill = usePhraseDrill({ open, active: tab === 'drill' })
+  const drill = usePhraseDrill({ open, active: tab === 'drill' && phraseMode === 'context' })
+  const chunkDrill = usePhraseChunk({ open, active: tab === 'drill' && phraseMode === 'chunk' })
   const dailyReport = useReport({ open, active: tab === 'report' })
+
+  const switchPhraseMode = useCallback((nextMode) => {
+    const normalized = nextMode === 'context' ? 'context' : 'chunk'
+    setPhraseModeState(normalized)
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(PHRASE_MODE_KEY, normalized)
+    } catch {
+      /* ignore */
+    }
+  }, [])
 
   useEffect(() => {
     if (open) {
@@ -281,26 +307,38 @@ export function EnglishGymBoard() {
         <div className="eg-view" key={tab} data-dir={tabDirRef.current}>
           {tab === 'drill' ? (
             <div className="eg-drill">
-              <PhraseView
-                key={drill.card ? (drill.card.turnKey || drill.card.id) : drill.feedback ? 'fb' : 'loading'}
-                card={drill.card}
-                answer={drill.answer}
-                setAnswer={drill.setAnswer}
-                submittedAnswer={drill.submittedAnswer}
-                feedback={drill.feedback}
-                attempt={drill.attempt}
-                prevScore={drill.prevScore}
-                retryFocusTick={drill.retryFocusTick}
-                busy={drill.busy}
-                streaming={drill.streaming}
-                error={drill.error}
-                onSubmit={drill.submit}
-                onRetry={drill.retry}
-                onNext={drill.next}
+              <PhraseModeBar
+                mode={phraseMode}
+                onSwitchMode={switchPhraseMode}
               />
+              {phraseMode === 'chunk' ? (
+                <PhraseChunkView
+                  chunkDrill={chunkDrill}
+                  open={open}
+                  active={tab === 'drill' && phraseMode === 'chunk'}
+                />
+              ) : (
+                <PhraseView
+                  key={drill.card ? (drill.card.turnKey || drill.card.id) : drill.feedback ? 'fb' : 'loading'}
+                  card={drill.card}
+                  answer={drill.answer}
+                  setAnswer={drill.setAnswer}
+                  submittedAnswer={drill.submittedAnswer}
+                  feedback={drill.feedback}
+                  attempt={drill.attempt}
+                  prevScore={drill.prevScore}
+                  retryFocusTick={drill.retryFocusTick}
+                  busy={drill.busy}
+                  streaming={drill.streaming}
+                  error={drill.error}
+                  onSubmit={drill.submit}
+                  onRetry={drill.retry}
+                  onNext={drill.next}
+                />
+              )}
             </div>
           ) : tab === 'word' ? (
-            <WordView key="word" bankRev={wordBankRev} />
+            <WordView key="word" open={open} bankRev={wordBankRev} />
           ) : tab === 'coach' ? (
             <CoachView open={open} active={tab === 'coach'} sessionId={sessionId} />
           ) : tab === 'report' ? (
@@ -330,7 +368,10 @@ export function EnglishGymBoard() {
                 invalidateDashboardCache()
                 store.bumpCoachRev()
                 store.bumpWeeklyRev()
-                if (clearMemory || range === 'all') store.notifyWordBankChanged()
+                if (clearMemory || range === 'all') {
+                  store.notifyWordBankChanged()
+                  chunkDrill.reset()
+                }
                 if (range === 'all') {
                   drill.reset()
                   dailyReport.invalidate()

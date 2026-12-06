@@ -217,7 +217,7 @@ var phrase_default = `/* ===== drill ===== */
 .eg-fb.is-phrase {
   container-type: inline-size;
   display: flex; flex-direction: column;
-  flex: 1 1 auto; height: 100%; min-height: 0; max-height: 100%;
+  flex: 1 1 0; height: auto; min-height: 0; max-height: 100%;
   margin-top: 0; padding: 0; border: none; border-radius: 0;
   background: transparent; box-shadow: none; overflow: hidden;
 }
@@ -513,6 +513,387 @@ var phrase_default = `/* ===== drill ===== */
 .eg-drill .eg-inputwrap { width: 100%; max-width: 520px; margin: 22px auto 0; }
 .eg-drill .eg-input { text-align: left; }
 .eg-drill .eg-err { text-align: center; }
+
+/* ===== phrase mode bar & instant chunk quiz ===== */
+.eg-phrase-bar {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 2px 10px;
+  margin: 0 0 6px;
+  border-bottom: 1px solid var(--eg-line);
+}
+.eg-phrase-modes {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--eg-seg-bg);
+  border: 1px solid var(--eg-line);
+}
+.eg-phrase-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--eg-bg);
+  border: 1px solid var(--eg-seg-thumb-border);
+  box-shadow: var(--eg-seg-thumb-shadow);
+  pointer-events: none;
+  transition: transform .24s var(--eg-ease), width .24s var(--eg-ease), opacity .16s ease;
+  will-change: transform, width;
+}
+.eg-phrase-mode {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--eg-ink-2);
+  font: 500 11.5px/1 var(--eg-font);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--eg-dur) ease, color var(--eg-dur) ease;
+}
+.eg-phrase-mode:hover:not(.active):not(:disabled) { color: var(--eg-ink); }
+.eg-phrase-mode.active { color: var(--eg-ink); font-weight: 650; }
+.eg-phrase-modes:not(.has-slider) .eg-phrase-mode.active {
+  background: var(--eg-bg);
+  border: 1px solid var(--eg-seg-thumb-border);
+  box-shadow: var(--eg-seg-thumb-shadow);
+}
+.eg-phrase-mode:disabled { opacity: .6; cursor: not-allowed; }
+.eg-phrase-mode:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }
+.eg-phrase-hint {
+  min-height: 16px;
+  font: 400 11px/1.4 var(--eg-font);
+  color: var(--eg-ink-2);
+  text-align: center;
+}
+
+.eg-chunk {
+  container-type: inline-size;
+  width: 100%;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.eg-chunk-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 0 8px;
+}
+.eg-chunk-cats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.eg-chunk-cat {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--eg-ink-2);
+  font: 500 11px/1.2 var(--eg-font);
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--eg-dur) ease, color var(--eg-dur) ease, border-color var(--eg-dur) ease;
+}
+.eg-chunk-cat:hover:not(.active):not(:disabled) {
+  background: var(--eg-bg-2);
+  color: var(--eg-ink);
+}
+.eg-chunk-cat.active {
+  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));
+  border-color: color-mix(in srgb, var(--eg-accent) 26%, transparent);
+  color: var(--eg-accent-ink);
+  font-weight: 650;
+}
+.eg-chunk-cat:disabled { opacity: .55; cursor: not-allowed; }
+
+.eg-chunk-stage {
+  width: 100%;
+  margin: auto 0;
+  padding: 10px 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: eg-view-in .18s var(--eg-ease) both;
+}
+.eg-chunk-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--eg-bg-2);
+  border: 1px solid var(--eg-line);
+  color: var(--eg-ink-2);
+  font: 600 11px/1.3 var(--eg-font);
+}
+.eg-chunk-pill.is-review {
+  background: color-mix(in srgb, var(--eg-accent) 10%, var(--eg-bg));
+  border-color: color-mix(in srgb, var(--eg-accent) 24%, transparent);
+  color: var(--eg-accent-ink);
+}
+.eg-chunk-subcap {
+  color: var(--eg-ink-2);
+  font: 500 11.5px/1.3 var(--eg-font);
+}
+
+.eg-chunk-sentence {
+  max-width: 540px;
+  margin: 14px auto 0;
+  font-family: var(--eg-en);
+  font-size: 18px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: var(--eg-ink);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.eg-chunk-blank {
+  display: inline-block;
+  min-width: 78px;
+  padding: 0 7px 1px;
+  margin: 0 2px;
+  border-bottom: 2px solid var(--eg-accent);
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--eg-accent) 8%, transparent);
+  color: var(--eg-accent-ink);
+  font-weight: 700;
+  transition: background var(--eg-dur) ease, border-color var(--eg-dur) ease, color var(--eg-dur) ease;
+}
+.eg-chunk-blank.is-empty {
+  color: transparent;
+  user-select: none;
+}
+.eg-chunk-blank.is-ok {
+  border-bottom-color: var(--eg-ok);
+  background: color-mix(in srgb, var(--eg-ok) 12%, transparent);
+  color: var(--eg-ok);
+}
+.eg-chunk-blank.is-bad {
+  border-bottom-color: var(--eg-bad);
+  background: color-mix(in srgb, var(--eg-bad) 10%, transparent);
+  color: var(--eg-bad);
+}
+
+.eg-chunk-zh-line {
+  max-width: 520px;
+  margin: 8px auto 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--eg-ink-2);
+  text-align: center;
+}
+
+.eg-chunk-opts {
+  width: 100%;
+  max-width: 520px;
+  margin: 18px auto 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@container (max-width: 340px) {
+  .eg-chunk-opts { grid-template-columns: minmax(0, 1fr); }
+}
+.eg-chunk-opt {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 1px solid var(--eg-line);
+  border-radius: 10px;
+  background: var(--eg-bg);
+  color: var(--eg-ink);
+  font-family: var(--eg-en);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--eg-dur) ease, background var(--eg-dur) ease, color var(--eg-dur) ease, transform .14s var(--eg-spring), opacity var(--eg-dur) ease;
+}
+.eg-chunk-opt:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--eg-accent) 42%, var(--eg-line));
+  background: color-mix(in srgb, var(--eg-accent) 5%, var(--eg-bg-2));
+}
+.eg-chunk-opt:active:not(:disabled) { transform: scale(.97); }
+.eg-chunk-opt:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 1px; }
+.eg-chunk-opt kbd {
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--eg-bg-2);
+  border: 1px solid var(--eg-line);
+  color: var(--eg-ink-2);
+  font: 650 11px/1 var(--eg-font);
+}
+.eg-chunk-opt .txt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.eg-chunk-opt.is-correct {
+  border-color: var(--eg-ok);
+  background: color-mix(in srgb, var(--eg-ok) 11%, var(--eg-bg));
+  color: var(--eg-ok);
+  opacity: 1;
+}
+.eg-chunk-opt.is-correct kbd {
+  border-color: color-mix(in srgb, var(--eg-ok) 40%, transparent);
+  background: color-mix(in srgb, var(--eg-ok) 15%, transparent);
+  color: var(--eg-ok);
+}
+.eg-chunk-opt.is-wrong {
+  border-color: var(--eg-bad);
+  background: color-mix(in srgb, var(--eg-bad) 9%, var(--eg-bg));
+  color: var(--eg-bad);
+  opacity: 1;
+}
+.eg-chunk-opt.is-wrong kbd {
+  border-color: color-mix(in srgb, var(--eg-bad) 40%, transparent);
+  background: color-mix(in srgb, var(--eg-bad) 14%, transparent);
+  color: var(--eg-bad);
+}
+.eg-chunk-opt.is-dim { opacity: .48; }
+.eg-chunk-opt:disabled { cursor: default; }
+
+.eg-chunk-reveal {
+  width: 100%;
+  max-width: 520px;
+  margin: 14px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: eg-view-in .18s var(--eg-ease) both;
+}
+
+.eg-chunk-card {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--eg-line);
+  background: var(--eg-bg-2);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.eg-chunk-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.eg-chunk-card-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.eg-chunk-card-title .en {
+  font-family: var(--eg-en);
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--eg-ink);
+}
+.eg-chunk-card-title .zh {
+  font-size: 12.5px;
+  color: var(--eg-ink-2);
+}
+.eg-chunk-schedule {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--eg-ink-2);
+  opacity: .82;
+}
+.eg-chunk-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--eg-ink);
+}
+.eg-chunk-tip .b,
+.eg-chunk-alt-head .b {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--eg-accent) 11%, var(--eg-bg));
+  color: var(--eg-accent-ink);
+  font: 650 10.5px/1.3 var(--eg-font);
+}
+.eg-chunk-alt {
+  padding-top: 8px;
+  border-top: 1px dashed var(--eg-line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.eg-chunk-alt-en {
+  font-family: var(--eg-en);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--eg-ink);
+}
+.eg-chunk-alt-zh {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--eg-ink-2);
+}
+
+.eg-chunk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.eg-chunk-master-btn.is-mastered { color: var(--eg-ok); }
+
+.eg-chunk-done {
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.eg-chunk-done-title { font-size: 16px; font-weight: 700; color: var(--eg-ink); }
+.eg-chunk-done-sub { font-size: 13px; color: var(--eg-ink-2); }
+
 
 `;
 
@@ -2001,7 +2382,7 @@ function EnglishGymPill(props) {
 }
 
 // src/client/shell/EnglishGymBoard.jsx
-var import_react52 = __toESM(require("react"), 1);
+var import_react55 = __toESM(require("react"), 1);
 
 // src/client/core/hooks.js
 var import_react7 = __toESM(require("react"), 1);
@@ -2524,15 +2905,399 @@ function usePhraseDrill({ open, active }) {
   };
 }
 
-// src/client/features/phrase/PhraseView.jsx
-var import_react15 = __toESM(require("react"), 1);
+// src/client/features/phrase/usePhraseChunk.js
+var import_react12 = require("react");
+function usePhraseChunk({ open, active }) {
+  const [card, setCard] = (0, import_react12.useState)(null);
+  const [result, setResult] = (0, import_react12.useState)(null);
+  const [category, setCategoryState] = (0, import_react12.useState)("all");
+  const [selected, setSelected] = (0, import_react12.useState)("");
+  const [busy, setBusy] = (0, import_react12.useState)(false);
+  const [masterBusy, setMasterBusy] = (0, import_react12.useState)(false);
+  const [error, setError] = (0, import_react12.useState)("");
+  const startedRef = (0, import_react12.useRef)(false);
+  const genRef = (0, import_react12.useRef)(0);
+  const categoryRef = (0, import_react12.useRef)(category);
+  categoryRef.current = category;
+  const loadNext = (0, import_react12.useCallback)(async ({ excludeChunkKey = "", nextCategory } = {}) => {
+    const targetCategory = nextCategory !== void 0 ? nextCategory : categoryRef.current;
+    const gen = ++genRef.current;
+    setBusy(true);
+    setError("");
+    setResult(null);
+    setSelected("");
+    try {
+      const data = await api("/phrase/chunk/next", {
+        method: "POST",
+        body: JSON.stringify({
+          category: targetCategory,
+          ...excludeChunkKey ? { excludeChunkKey } : {}
+        })
+      });
+      if (gen !== genRef.current) return;
+      setCard(data);
+    } catch (e) {
+      if (gen !== genRef.current) return;
+      setError(e && e.message || "加载语块失败");
+    } finally {
+      if (gen === genRef.current) setBusy(false);
+    }
+  }, []);
+  (0, import_react12.useEffect)(() => {
+    if (open && active && !card && !startedRef.current) {
+      startedRef.current = true;
+      loadNext();
+    }
+  }, [open, active, card, loadNext]);
+  const chooseOption = (0, import_react12.useCallback)(
+    async (option) => {
+      if (!card || !card.id || card.done || busy || result) return;
+      if (!String(option || "").trim()) return;
+      const gen = ++genRef.current;
+      setBusy(true);
+      setError("");
+      setSelected(option);
+      try {
+        const res = await api("/phrase/chunk/check", {
+          method: "POST",
+          body: JSON.stringify({
+            id: card.id,
+            answer: option,
+            inputMode: "choice"
+          })
+        });
+        if (gen !== genRef.current) return;
+        setResult(res);
+        if (res.ok) store.celebrate();
+        if (res.summary) store.setStats(res.summary);
+      } catch (e) {
+        if (gen !== genRef.current) return;
+        setSelected("");
+        setError(e && e.message || "判定失败");
+        if (e && e.status === 409) {
+          startedRef.current = false;
+          setCard(null);
+        }
+      } finally {
+        if (gen === genRef.current) setBusy(false);
+      }
+    },
+    [card, busy, result]
+  );
+  const next = (0, import_react12.useCallback)(() => {
+    const excludeChunkKey = card && card.chunkKey ? card.chunkKey : "";
+    startedRef.current = true;
+    loadNext({ excludeChunkKey });
+  }, [card, loadNext]);
+  const setCategory = (0, import_react12.useCallback)(
+    (nextCat) => {
+      const normalized = typeof nextCat === "string" && nextCat ? nextCat : "all";
+      if (normalized === categoryRef.current && card) return;
+      categoryRef.current = normalized;
+      setCategoryState(normalized);
+      startedRef.current = true;
+      loadNext({ nextCategory: normalized });
+    },
+    [card, loadNext]
+  );
+  const toggleMaster = (0, import_react12.useCallback)(async () => {
+    if (!result || !result.chunk || !result.chunk.key || masterBusy) return;
+    const nextMastered = !result.mastered;
+    setMasterBusy(true);
+    try {
+      const res = await api("/phrase/chunk/master", {
+        method: "POST",
+        body: JSON.stringify({ key: result.chunk.key, mastered: nextMastered })
+      });
+      const mastered = Boolean(res && res.mastered);
+      setResult(
+        (prev) => prev ? {
+          ...prev,
+          mastered,
+          nextReviewText: mastered ? "已掌握" : prev.nextReviewText || "1 天后复练"
+        } : prev
+      );
+    } catch (e) {
+      setError(e && e.message || "更新语块状态失败");
+    } finally {
+      setMasterBusy(false);
+    }
+  }, [result, masterBusy]);
+  const reset = (0, import_react12.useCallback)(() => {
+    genRef.current += 1;
+    setCard(null);
+    setResult(null);
+    setSelected("");
+    setBusy(false);
+    setMasterBusy(false);
+    setError("");
+    startedRef.current = false;
+  }, []);
+  return {
+    card,
+    result,
+    category,
+    selected,
+    busy,
+    masterBusy,
+    error,
+    chooseOption,
+    next,
+    setCategory,
+    toggleMaster,
+    reset,
+    reload: loadNext
+  };
+}
 
-// src/client/features/phrase/PhraseFeedback.jsx
+// src/client/features/phrase/PhraseModeBar.jsx
 var import_react14 = __toESM(require("react"), 1);
 
+// src/client/components/SlidingTabs.jsx
+var import_react13 = __toESM(require("react"), 1);
+function SlidingTabs({
+  items,
+  value,
+  onChange,
+  onHoverChange,
+  ariaLabel,
+  role = "tablist",
+  className = "",
+  itemClassName = "",
+  indicatorClassName = "eg-seg-indicator",
+  disabled = false,
+  measureDeps = []
+}) {
+  const [slider, setSlider] = (0, import_react13.useState)({ left: 0, width: 0, ready: false });
+  const listRef = (0, import_react13.useRef)(null);
+  const itemRefs = (0, import_react13.useRef)({});
+  const list = Array.isArray(items) ? items : [];
+  const isTablist = role === "tablist";
+  useIsoLayoutEffect(() => {
+    const measure = () => {
+      const el = itemRefs.current && itemRefs.current[value];
+      if (!el) return;
+      const left = el.offsetLeft;
+      const width = el.offsetWidth;
+      setSlider(
+        (prev) => prev.ready && prev.left === left && prev.width === width ? prev : { left, width, ready: true }
+      );
+    };
+    measure();
+    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
+    let ro = null;
+    if (typeof ResizeObserver === "function" && listRef.current) {
+      ro = new ResizeObserver(measure);
+      ro.observe(listRef.current);
+    }
+    return () => {
+      if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+    };
+  }, [value, list.length, ...measureDeps]);
+  return /* @__PURE__ */ import_react13.default.createElement(
+    "div",
+    {
+      ref: listRef,
+      className: className + (slider.ready ? " has-slider" : ""),
+      role,
+      "aria-label": ariaLabel,
+      onMouseLeave: () => onHoverChange && onHoverChange("")
+    },
+    slider.ready ? /* @__PURE__ */ import_react13.default.createElement(
+      "span",
+      {
+        className: indicatorClassName,
+        "aria-hidden": "true",
+        style: { transform: "translateX(" + slider.left + "px)", width: slider.width + "px" }
+      }
+    ) : null,
+    list.map((item) => {
+      const active = item.id === value;
+      const itemDisabled = Boolean(disabled || item.disabled);
+      return /* @__PURE__ */ import_react13.default.createElement(
+        "button",
+        {
+          key: item.id,
+          ref: (el) => {
+            itemRefs.current[item.id] = el;
+          },
+          type: "button",
+          role: isTablist ? "tab" : void 0,
+          "aria-selected": isTablist ? active ? "true" : "false" : void 0,
+          "aria-pressed": !isTablist ? active ? "true" : "false" : void 0,
+          className: itemClassName + (active ? " active" : ""),
+          title: item.title,
+          disabled: itemDisabled,
+          onMouseEnter: () => onHoverChange && onHoverChange(item.id),
+          onFocus: () => onHoverChange && onHoverChange(item.id),
+          onBlur: () => onHoverChange && onHoverChange((prev) => prev === item.id ? "" : prev),
+          onClick: () => onChange && onChange(item.id)
+        },
+        /* @__PURE__ */ import_react13.default.createElement("span", null, item.label),
+        item.badge !== void 0 && item.badge !== null && item.badge !== "" ? /* @__PURE__ */ import_react13.default.createElement("span", { className: "eg-srs-due" }, String(item.badge)) : null,
+        item.dot ? /* @__PURE__ */ import_react13.default.createElement("i", { className: "eg-weekly-dot", "aria-label": item.dotLabel }) : null
+      );
+    })
+  );
+}
+
+// src/client/features/phrase/PhraseModeBar.jsx
+var PHRASE_MODES = [
+  { id: "chunk", label: "极速语块", title: "纯本地 0 延迟 · 高频口语 4 选 1 速刷" },
+  { id: "context", label: "语境翻译", title: "AI 按话题、词库或当前会话出题并深度批改" }
+];
+function PhraseModeBar({ mode, onSwitchMode }) {
+  const [hoverMode, setHoverMode] = (0, import_react14.useState)("");
+  const shown = PHRASE_MODES.find((m) => m.id === (hoverMode || mode)) || PHRASE_MODES[0];
+  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-phrase-bar", "data-nodrag": "true" }, /* @__PURE__ */ import_react14.default.createElement(
+    SlidingTabs,
+    {
+      items: PHRASE_MODES,
+      value: mode,
+      onChange: onSwitchMode,
+      onHoverChange: setHoverMode,
+      ariaLabel: "短语训练模式",
+      className: "eg-phrase-modes",
+      itemClassName: "eg-phrase-mode",
+      indicatorClassName: "eg-phrase-indicator"
+    }
+  ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-phrase-hint" }, shown.title));
+}
+
+// src/client/features/phrase/PhraseChunkView.jsx
+var import_react15 = __toESM(require("react"), 1);
+var CATEGORIES = [
+  { id: "all", label: "全部" },
+  { id: "phrasal", label: "短语动词" },
+  { id: "frame", label: "句型框架" },
+  { id: "collocation", label: "高频搭配" },
+  { id: "marker", label: "口语过渡" }
+];
+function normOpt(s) {
+  return String(s || "").trim().toLowerCase();
+}
+function PhraseChunkView({ chunkDrill, open, active }) {
+  const {
+    card,
+    result,
+    category,
+    selected,
+    busy,
+    masterBusy,
+    error,
+    chooseOption,
+    next,
+    setCategory,
+    toggleMaster,
+    reload
+  } = chunkDrill;
+  const answered = Boolean(result);
+  (0, import_react15.useEffect)(() => {
+    if (!open || !active || !card || card.done) return void 0;
+    const onKeyDown = (e) => {
+      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target;
+      const inInput = Boolean(el && el.closest && el.closest("textarea, input, select"));
+      if (!answered) {
+        if (!inInput && !busy) {
+          const idx = ["1", "2", "3", "4"].indexOf(e.key);
+          if (idx >= 0 && Array.isArray(card.options) && card.options[idx]) {
+            e.preventDefault();
+            chooseOption(card.options[idx]);
+          }
+        }
+        return;
+      }
+      if ((e.key === "Enter" || e.key === " ") && !inInput && !(el && el.closest && el.closest("button, a"))) {
+        e.preventDefault();
+        if (!busy) next();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, active, card, answered, busy, chooseOption, next]);
+  const controls = /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-controls", "data-nodrag": "true" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-cats", role: "group", "aria-label": "语块分类" }, CATEGORIES.map((c) => /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      key: c.id,
+      type: "button",
+      className: "eg-chunk-cat" + (category === c.id ? " active" : ""),
+      "aria-pressed": category === c.id ? "true" : "false",
+      disabled: busy,
+      onClick: () => setCategory(c.id)
+    },
+    c.label
+  ))));
+  if (!card) {
+    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage" }, error ? /* @__PURE__ */ import_react15.default.createElement("div", null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-err" }, error), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn primary", onClick: () => reload(), disabled: busy }, "重试"))) : /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-spin" }), "正在加载语块…")));
+  }
+  if (card.done) {
+    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done-title" }, card.category === "all" ? "全部语块都已掌握 🎉" : `「${card.categoryLabel}」已全部掌握 🎉`), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done-sub" }, `已掌握 ${card.masteredCount || 0} / ${card.totalCount || 0} 个高频口语语块。`), card.category !== "all" ? /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn primary", onClick: () => setCategory("all"), disabled: busy }, "查看全部分类") : null)));
+  }
+  const beforeText = result ? result.before : card.before;
+  const afterText = result ? result.after : card.after;
+  const zhText = result ? result.zh : card.zh;
+  const blankText = result ? result.correctAnswer : "______";
+  const statusLabel = card.status === "review" ? "复练" : "新语块";
+  const options = Array.isArray(card.options) ? card.options : [];
+  const correctKey = result ? normOpt(result.correctAnswer) : "";
+  const selectedKey = normOpt(selected);
+  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-cap eg-cap-row" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-pill " + (card.status === "review" ? "is-review" : "is-new") }, statusLabel), card.categoryLabel ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-pill" }, card.categoryLabel) : null, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-subcap" }, answered ? result.ok ? "答对了 · 秒懂用法" : "记住这个搭配" : "选出最自然的口语语块（按 1-4）")), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-sentence" }, /* @__PURE__ */ import_react15.default.createElement("span", null, beforeText), /* @__PURE__ */ import_react15.default.createElement(
+    "span",
+    {
+      className: "eg-chunk-blank" + (result ? result.ok ? " is-ok" : " is-bad" : " is-empty")
+    },
+    blankText
+  ), /* @__PURE__ */ import_react15.default.createElement("span", null, afterText)), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-zh-line" }, zhText), options.length ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-opts", "data-nodrag": "true" }, options.map((opt, idx) => {
+    const key = normOpt(opt);
+    const isCorrect = answered && key === correctKey;
+    const isWrong = answered && selectedKey && key === selectedKey && !isCorrect;
+    const isDim = answered && !isCorrect && !isWrong;
+    return /* @__PURE__ */ import_react15.default.createElement(
+      "button",
+      {
+        key: opt + idx,
+        type: "button",
+        className: "eg-chunk-opt" + (isCorrect ? " is-correct" : "") + (isWrong ? " is-wrong" : "") + (isDim ? " is-dim" : ""),
+        disabled: busy || answered,
+        onClick: () => chooseOption(opt)
+      },
+      /* @__PURE__ */ import_react15.default.createElement("kbd", { "aria-hidden": "true" }, idx + 1),
+      /* @__PURE__ */ import_react15.default.createElement("span", { className: "txt" }, opt)
+    );
+  })) : null, error ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-err" }, error) : null, result ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-reveal" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-card" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-card-head" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-card-title" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "en" }, result.chunk.en), /* @__PURE__ */ import_react15.default.createElement("span", { className: "zh" }, result.chunk.zh)), result.nextReviewText ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-schedule" }, result.mastered ? "已掌握" : result.nextReviewText) : null), result.chunk.tip ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-tip" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "b" }, "点拨"), /* @__PURE__ */ import_react15.default.createElement("span", null, result.chunk.tip)) : null, result.altExample ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-alt" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-alt-head" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "b" }, "换个场景")), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-alt-en" }, /* @__PURE__ */ import_react15.default.createElement("span", null, result.altExample.before), /* @__PURE__ */ import_react15.default.createElement("mark", { className: "eg-eg-hit" }, result.altExample.answer), /* @__PURE__ */ import_react15.default.createElement("span", null, result.altExample.after)), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-alt-zh" }, result.altExample.zh)) : null), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-foot" }, /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      className: "eg-btn primary",
+      onClick: next,
+      onPointerDown: bounceButton,
+      disabled: busy,
+      title: "回车或空格进入下一题"
+    },
+    "下一题 →"
+  ), /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "eg-btn ghost eg-chunk-master-btn" + (result.mastered ? " is-mastered" : ""),
+      onClick: toggleMaster,
+      disabled: busy || masterBusy,
+      title: result.mastered ? "取消已掌握，重新加入后台复练" : "已彻底掌握，之后不再出这题"
+    },
+    result.mastered ? "✓ 已掌握" : "已掌握"
+  ), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-kbd", title: "按 Enter 或 Space 进入下一题" }, /* @__PURE__ */ import_react15.default.createElement("kbd", null, "↵"), " 下一题"))) : null));
+}
+
+// src/client/features/phrase/PhraseView.jsx
+var import_react19 = __toESM(require("react"), 1);
+
+// src/client/features/phrase/PhraseFeedback.jsx
+var import_react18 = __toESM(require("react"), 1);
+
 // src/client/core/clipboard.js
-var import_react12 = __toESM(require("react"), 1);
-var { useState: useState8, useRef: useRef7, useCallback: useCallback5, useEffect: useEffect11 } = import_react12.default;
+var import_react16 = __toESM(require("react"), 1);
+var { useState: useState11, useRef: useRef9, useCallback: useCallback6, useEffect: useEffect13 } = import_react16.default;
 async function copyToClipboard(text) {
   const s = String(text ?? "");
   if (!s) return false;
@@ -2560,12 +3325,12 @@ async function copyToClipboard(text) {
   }
 }
 function useCopyFeedback(durationMs = 1500) {
-  const [copiedKey, setCopiedKey] = useState8(null);
-  const timerRef = useRef7(null);
-  useEffect11(() => () => {
+  const [copiedKey, setCopiedKey] = useState11(null);
+  const timerRef = useRef9(null);
+  useEffect13(() => () => {
     if (timerRef.current) clearTimeout(timerRef.current);
   }, []);
-  const copy = useCallback5(async (text, key = true) => {
+  const copy = useCallback6(async (text, key = true) => {
     const ok = await copyToClipboard(text);
     if (!ok) return false;
     setCopiedKey(key);
@@ -2576,7 +3341,7 @@ function useCopyFeedback(durationMs = 1500) {
     }, durationMs);
     return true;
   }, [durationMs]);
-  const reset = useCallback5(() => {
+  const reset = useCallback6(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -2676,11 +3441,11 @@ function normalizeEnglish(text) {
 }
 
 // src/client/components/ScoreRing.jsx
-var import_react13 = __toESM(require("react"), 1);
+var import_react17 = __toESM(require("react"), 1);
 function ScoreRing({ score, displayScore }) {
   const clamped = clamp(Number(score) || 0, 0, 100);
-  const [drawn, setDrawn] = (0, import_react13.useState)(() => prefersReducedMotion());
-  (0, import_react13.useEffect)(() => {
+  const [drawn, setDrawn] = (0, import_react17.useState)(() => prefersReducedMotion());
+  (0, import_react17.useEffect)(() => {
     if (prefersReducedMotion()) {
       setDrawn(true);
       return void 0;
@@ -2698,7 +3463,7 @@ function ScoreRing({ score, displayScore }) {
   const r = 20;
   const c = 2 * Math.PI * r;
   const offset = drawn ? c * (1 - clamped / 100) : c;
-  return /* @__PURE__ */ import_react13.default.createElement("div", { className: "eg-ring", "aria-label": "得分 " + clamped + " 分" }, /* @__PURE__ */ import_react13.default.createElement("svg", { viewBox: "0 0 50 50", "aria-hidden": "true" }, /* @__PURE__ */ import_react13.default.createElement("circle", { className: "eg-ring-track", cx: 25, cy: 25, r }), clamped > 0 ? /* @__PURE__ */ import_react13.default.createElement(
+  return /* @__PURE__ */ import_react17.default.createElement("div", { className: "eg-ring", "aria-label": "得分 " + clamped + " 分" }, /* @__PURE__ */ import_react17.default.createElement("svg", { viewBox: "0 0 50 50", "aria-hidden": "true" }, /* @__PURE__ */ import_react17.default.createElement("circle", { className: "eg-ring-track", cx: 25, cy: 25, r }), clamped > 0 ? /* @__PURE__ */ import_react17.default.createElement(
     "circle",
     {
       className: "eg-ring-arc",
@@ -2708,7 +3473,7 @@ function ScoreRing({ score, displayScore }) {
       strokeDasharray: c.toFixed(2),
       strokeDashoffset: offset.toFixed(2)
     }
-  ) : null), /* @__PURE__ */ import_react13.default.createElement("span", { className: "eg-ring-val" }, /* @__PURE__ */ import_react13.default.createElement("strong", null, displayScore), /* @__PURE__ */ import_react13.default.createElement("small", null, "分")));
+  ) : null), /* @__PURE__ */ import_react17.default.createElement("span", { className: "eg-ring-val" }, /* @__PURE__ */ import_react17.default.createElement("strong", null, displayScore), /* @__PURE__ */ import_react17.default.createElement("small", null, "分")));
 }
 
 // src/client/features/phrase/phraseVerdict.js
@@ -2750,18 +3515,18 @@ function PhraseFeedback({
   onNext
 }) {
   const { copied, copy, reset: resetCopy } = useCopyFeedback(1600);
-  const explainAbortRef = (0, import_react14.useRef)(null);
-  const bodyRef = (0, import_react14.useRef)(null);
+  const explainAbortRef = (0, import_react18.useRef)(null);
+  const bodyRef = (0, import_react18.useRef)(null);
   const initialAnalysis = feedback && feedback.analysis ? feedback.analysis : null;
-  const [analysis, setAnalysis] = (0, import_react14.useState)(initialAnalysis);
-  const [analysisOpen, setAnalysisOpen] = (0, import_react14.useState)(
+  const [analysis, setAnalysis] = (0, import_react18.useState)(initialAnalysis);
+  const [analysisOpen, setAnalysisOpen] = (0, import_react18.useState)(
     () => Boolean(initialAnalysis && (!feedback.correct || clamp(Number(feedback.score) || 0, 0, 100) < 88))
   );
-  const [analysisLoading, setAnalysisLoading] = (0, import_react14.useState)(false);
-  const [analysisError, setAnalysisError] = (0, import_react14.useState)("");
+  const [analysisLoading, setAnalysisLoading] = (0, import_react18.useState)(false);
+  const [analysisError, setAnalysisError] = (0, import_react18.useState)("");
   const displayScore = useCountUp(feedback ? feedback.score : 0, !!feedback);
   const bodyFade = useScrollFade(bodyRef, [feedback, analysisOpen, analysisLoading, analysis, analysisError]);
-  (0, import_react14.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     resetCopy();
     if (explainAbortRef.current) {
       explainAbortRef.current.abort();
@@ -2779,7 +3544,7 @@ function PhraseFeedback({
       }
     };
   }, [feedback, resetCopy]);
-  (0, import_react14.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     if (!feedback || busy) return void 0;
     const onKeyDown = (e) => {
       if (e.key !== "Enter" || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
@@ -2811,7 +3576,7 @@ function PhraseFeedback({
   const canRetry = !!(card && onRetry);
   const fromSession = (feedback.source || card && card.source) === "session";
   const canExplain = Boolean(promptZh && reference);
-  const requestAnalysis = (0, import_react14.useCallback)(async () => {
+  const requestAnalysis = (0, import_react18.useCallback)(async () => {
     if (!promptZh || !reference) return;
     if (explainAbortRef.current) {
       explainAbortRef.current.abort();
@@ -2850,7 +3615,7 @@ function PhraseFeedback({
       }
     }
   }, [card, promptZh, reference, mine]);
-  const toggleAnalysis = (0, import_react14.useCallback)(() => {
+  const toggleAnalysis = (0, import_react18.useCallback)(() => {
     if (analysisLoading) return;
     if (analysisOpen) {
       setAnalysisOpen(false);
@@ -2862,15 +3627,15 @@ function PhraseFeedback({
     }
     requestAnalysis();
   }, [analysisLoading, analysisOpen, analysis, requestAnalysis]);
-  return /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb is-phrase " + verdict.tone, "data-nodrag": "true" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hero" }, /* @__PURE__ */ import_react14.default.createElement(ScoreRing, { score, displayScore }), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-verdict" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-headline" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-status" }, verdict.title), feedback.exact ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill tone" }, "完全匹配") : null, fromSession ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill" }, "结合当前会话") : null, attempt > 1 ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill" }, "第 " + attempt + " 次尝试") : null, delta > 0 ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-pill up" }, "↑ +" + delta + " 分") : null), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-sub" }, verdict.sub))), /* @__PURE__ */ import_react14.default.createElement(
+  return /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb is-phrase " + verdict.tone, "data-nodrag": "true" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-hero" }, /* @__PURE__ */ import_react18.default.createElement(ScoreRing, { score, displayScore }), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-verdict" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-headline" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-status" }, verdict.title), feedback.exact ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-pill tone" }, "完全匹配") : null, fromSession ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-pill" }, "结合当前会话") : null, attempt > 1 ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-pill" }, "第 " + attempt + " 次尝试") : null, delta > 0 ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-pill up" }, "↑ +" + delta + " 分") : null), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-sub" }, verdict.sub))), /* @__PURE__ */ import_react18.default.createElement(
     "div",
     {
       ref: bodyRef,
       className: "eg-fb-body eg-scroll-fade" + (bodyFade.top ? " has-fade-top" : "") + (bodyFade.bottom ? " has-fade-bottom" : "")
     },
-    promptZh ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-prompt" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-tag" }, "原句"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-zh" }, promptZh)) : null,
-    /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-mine" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, /* @__PURE__ */ import_react14.default.createElement("span", { "aria-hidden": "true" }, ok ? "✓" : "✗"), "你的作答")), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-mine-text" + (mine ? "" : " empty") }, mine || "（未输入有效内容）")),
-    /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead-left" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, "参考译文"), bankWords.length ? /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-banktag", title: "融入的词库词" }, "词库 · " + bankWords.join(" / ")) : null), reference ? /* @__PURE__ */ import_react14.default.createElement(
+    promptZh ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-prompt" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-tag" }, "原句"), /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-zh" }, promptZh)) : null,
+    /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-mine" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "lbl" }, /* @__PURE__ */ import_react18.default.createElement("span", { "aria-hidden": "true" }, ok ? "✓" : "✗"), "你的作答")), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-mine-text" + (mine ? "" : " empty") }, mine || "（未输入有效内容）")),
+    /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-boxhead-left" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "lbl" }, "参考译文"), bankWords.length ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-banktag", title: "融入的词库词" }, "词库 · " + bankWords.join(" / ")) : null), reference ? /* @__PURE__ */ import_react18.default.createElement(
       "button",
       {
         type: "button",
@@ -2879,11 +3644,11 @@ function PhraseFeedback({
         title: "复制参考译文"
       },
       copied ? "已复制 ✓" : "复制"
-    ) : null), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-ref-text" }, refParts.map(
-      (part, i) => i % 2 ? /* @__PURE__ */ import_react14.default.createElement("mark", { className: "eg-eg-hit", key: i }, part) : /* @__PURE__ */ import_react14.default.createElement("span", { key: i }, part)
+    ) : null), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-ref-text" }, refParts.map(
+      (part, i) => i % 2 ? /* @__PURE__ */ import_react18.default.createElement("mark", { className: "eg-eg-hit", key: i }, part) : /* @__PURE__ */ import_react18.default.createElement("span", { key: i }, part)
     ))),
-    showCorrected ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-corr" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "lbl" }, "贴近你思路的改写")), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-corr-text" }, corrected)) : null,
-    canExplain ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-analysis" + (analysisOpen ? " is-open" : "") }, /* @__PURE__ */ import_react14.default.createElement(
+    showCorrected ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-corr" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-boxhead" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "lbl" }, "贴近你思路的改写")), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-corr-text" }, corrected)) : null,
+    canExplain ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-analysis" + (analysisOpen ? " is-open" : "") }, /* @__PURE__ */ import_react18.default.createElement(
       "button",
       {
         type: "button",
@@ -2892,9 +3657,9 @@ function PhraseFeedback({
         onClick: toggleAnalysis,
         disabled: analysisLoading
       },
-      /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-fb-analysis-left" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "title" }, "翻译与语序解析")),
-      /* @__PURE__ */ import_react14.default.createElement("span", { className: "meta" }, analysisLoading ? "解析中…" : analysisOpen ? "收起" : hasAnalysisContent(analysis) ? "展开语序拆解" : "拆解语序与译法")
-    ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-collapse" + (analysisOpen ? " open" : ""), "aria-hidden": analysisOpen ? "false" : "true" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-analysis-body" }, analysisLoading ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-loading" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-spin" }), "正在拆解英文语序与译法…") : analysisError ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-err" }, /* @__PURE__ */ import_react14.default.createElement("span", null, analysisError), /* @__PURE__ */ import_react14.default.createElement(
+      /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-fb-analysis-left" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"), /* @__PURE__ */ import_react18.default.createElement("span", { className: "title" }, "翻译与语序解析")),
+      /* @__PURE__ */ import_react18.default.createElement("span", { className: "meta" }, analysisLoading ? "解析中…" : analysisOpen ? "收起" : hasAnalysisContent(analysis) ? "展开语序拆解" : "拆解语序与译法")
+    ), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-collapse" + (analysisOpen ? " open" : ""), "aria-hidden": analysisOpen ? "false" : "true" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-analysis-body" }, analysisLoading ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-analysis-loading" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-spin" }), "正在拆解英文语序与译法…") : analysisError ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-analysis-err" }, /* @__PURE__ */ import_react18.default.createElement("span", null, analysisError), /* @__PURE__ */ import_react18.default.createElement(
       "button",
       {
         type: "button",
@@ -2903,10 +3668,10 @@ function PhraseFeedback({
         onClick: requestAnalysis
       },
       "重试"
-    )) : hasAnalysisContent(analysis) ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, Array.isArray(analysis.blocks) && analysis.blocks.length ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-sec" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-sub" }, "英文组装顺序"), /* @__PURE__ */ import_react14.default.createElement("ol", { className: "eg-order-list" }, analysis.blocks.map((blk, bi) => /* @__PURE__ */ import_react14.default.createElement("li", { className: "eg-order-step", key: bi }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-num", "aria-hidden": "true" }, bi + 1), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-main" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-top" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-role" }, blk.role), /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-order-en" }, blk.en)), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-order-zh" }, blk.zh)))))) : null, analysis.orderNote ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-analysis-note" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "b" }, "语序思路"), /* @__PURE__ */ import_react14.default.createElement("span", { className: "txt" }, analysis.orderNote)) : null, Array.isArray(analysis.points) && analysis.points.length ? /* @__PURE__ */ import_react14.default.createElement("ul", { className: "eg-analysis-pts" }, analysis.points.map((pt, pi) => /* @__PURE__ */ import_react14.default.createElement("li", { className: "eg-analysis-pt", key: pi }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "focus" }, pt.focus), /* @__PURE__ */ import_react14.default.createElement("span", { className: "note" }, pt.note)))) : null) : null)))) : null,
-    feedback.tip ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-tip" }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "b" }, "点评"), /* @__PURE__ */ import_react14.default.createElement("span", null, feedback.tip)) : null,
-    highlights.length ? /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl" }, /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl-lbl" }, "核心表达"), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-hl-list" }, highlights.map((item, i) => /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-hl-chip", key: i }, /* @__PURE__ */ import_react14.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react14.default.createElement("span", { className: "zh" }, item.zh))))) : null
-  ), /* @__PURE__ */ import_react14.default.createElement("div", { className: "eg-fb-actions" }, ok ? /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, /* @__PURE__ */ import_react14.default.createElement(
+    )) : hasAnalysisContent(analysis) ? /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, Array.isArray(analysis.blocks) && analysis.blocks.length ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-order-sec" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-analysis-sub" }, "英文组装顺序"), /* @__PURE__ */ import_react18.default.createElement("ol", { className: "eg-order-list" }, analysis.blocks.map((blk, bi) => /* @__PURE__ */ import_react18.default.createElement("li", { className: "eg-order-step", key: bi }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-order-num", "aria-hidden": "true" }, bi + 1), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-order-main" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-order-top" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-order-role" }, blk.role), /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-order-en" }, blk.en)), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-order-zh" }, blk.zh)))))) : null, analysis.orderNote ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-analysis-note" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "b" }, "语序思路"), /* @__PURE__ */ import_react18.default.createElement("span", { className: "txt" }, analysis.orderNote)) : null, Array.isArray(analysis.points) && analysis.points.length ? /* @__PURE__ */ import_react18.default.createElement("ul", { className: "eg-analysis-pts" }, analysis.points.map((pt, pi) => /* @__PURE__ */ import_react18.default.createElement("li", { className: "eg-analysis-pt", key: pi }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "focus" }, pt.focus), /* @__PURE__ */ import_react18.default.createElement("span", { className: "note" }, pt.note)))) : null) : null)))) : null,
+    feedback.tip ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-tip" }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "b" }, "点评"), /* @__PURE__ */ import_react18.default.createElement("span", null, feedback.tip)) : null,
+    highlights.length ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-hl" }, /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-hl-lbl" }, "核心表达"), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-hl-list" }, highlights.map((item, i) => /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-hl-chip", key: i }, /* @__PURE__ */ import_react18.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react18.default.createElement("span", { className: "zh" }, item.zh))))) : null
+  ), /* @__PURE__ */ import_react18.default.createElement("div", { className: "eg-fb-actions" }, ok ? /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, /* @__PURE__ */ import_react18.default.createElement(
     "button",
     {
       className: "eg-btn primary",
@@ -2917,7 +3682,7 @@ function PhraseFeedback({
       "aria-keyshortcuts": "Enter"
     },
     "下一题 →"
-  ), canRetry ? /* @__PURE__ */ import_react14.default.createElement("button", { className: "eg-btn", onClick: onRetry, disabled: busy }, "↺ 再试一次") : null) : /* @__PURE__ */ import_react14.default.createElement(import_react14.default.Fragment, null, canRetry ? /* @__PURE__ */ import_react14.default.createElement(
+  ), canRetry ? /* @__PURE__ */ import_react18.default.createElement("button", { className: "eg-btn", onClick: onRetry, disabled: busy }, "↺ 再试一次") : null) : /* @__PURE__ */ import_react18.default.createElement(import_react18.default.Fragment, null, canRetry ? /* @__PURE__ */ import_react18.default.createElement(
     "button",
     {
       className: "eg-btn primary",
@@ -2928,7 +3693,7 @@ function PhraseFeedback({
       "aria-keyshortcuts": "Enter"
     },
     "↺ 再试一次"
-  ) : null, /* @__PURE__ */ import_react14.default.createElement("button", { className: canRetry ? "eg-btn" : "eg-btn primary", onClick: onNext, disabled: busy }, "下一题 →")), /* @__PURE__ */ import_react14.default.createElement("span", { className: "eg-kbd", title: ok ? "按 Enter 进入下一题" : "按 Enter 再试一次" }, /* @__PURE__ */ import_react14.default.createElement("kbd", null, "↵"), " ", ok ? "下一题" : "再试")));
+  ) : null, /* @__PURE__ */ import_react18.default.createElement("button", { className: canRetry ? "eg-btn" : "eg-btn primary", onClick: onNext, disabled: busy }, "下一题 →")), /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-kbd", title: ok ? "按 Enter 进入下一题" : "按 Enter 再试一次" }, /* @__PURE__ */ import_react18.default.createElement("kbd", null, "↵"), " ", ok ? "下一题" : "再试")));
 }
 
 // src/client/features/phrase/PhraseView.jsx
@@ -2949,12 +3714,12 @@ function PhraseView({
   onRetry,
   onNext
 }) {
-  const [hintOpen, setHintOpen] = (0, import_react15.useState)(false);
-  const inputRef = (0, import_react15.useRef)(null);
+  const [hintOpen, setHintOpen] = (0, import_react19.useState)(false);
+  const inputRef = (0, import_react19.useRef)(null);
   const isStreaming = Boolean(streaming || card && card.streaming);
   const canSubmit = !busy && !isStreaming && Boolean(card && card.id) && Boolean(answer.trim());
   const cardKey = card ? card.turnKey || card.id : "";
-  const syncInputHeight = (0, import_react15.useCallback)(() => {
+  const syncInputHeight = (0, import_react19.useCallback)(() => {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = INPUT_LINE_HEIGHT + "px";
@@ -2965,14 +3730,14 @@ function PhraseView({
   useIsoLayoutEffect(() => {
     syncInputHeight();
   }, [answer, cardKey, feedback, syncInputHeight]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react19.useEffect)(() => {
     const el = inputRef.current;
     if (!el || typeof ResizeObserver !== "function") return void 0;
     const ro = new ResizeObserver(syncInputHeight);
     ro.observe(el);
     return () => ro.disconnect();
   }, [cardKey, feedback, syncInputHeight]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react19.useEffect)(() => {
     if (!retryFocusTick || feedback || !card) return void 0;
     const timer = setTimeout(() => {
       try {
@@ -2987,7 +3752,7 @@ function PhraseView({
     return () => clearTimeout(timer);
   }, [retryFocusTick, feedback, card]);
   if (feedback) {
-    return /* @__PURE__ */ import_react15.default.createElement(
+    return /* @__PURE__ */ import_react19.default.createElement(
       PhraseFeedback,
       {
         card,
@@ -3004,11 +3769,11 @@ function PhraseView({
   }
   if (!card) {
     if (error) {
-      return /* @__PURE__ */ import_react15.default.createElement("div", null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-err" }, error), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn primary", onClick: onNext, disabled: busy || streaming }, "重试")));
+      return /* @__PURE__ */ import_react19.default.createElement("div", null, /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-err" }, error), /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react19.default.createElement("button", { className: "eg-btn primary", onClick: onNext, disabled: busy || streaming }, "重试")));
     }
-    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-spin" }), "正在出题…");
+    return /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react19.default.createElement("span", { className: "eg-spin" }), "正在出题…");
   }
-  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-drill-stage" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-cap eg-cap-row" }, /* @__PURE__ */ import_react15.default.createElement("span", null, "把这句话译成英文"), isStreaming ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-stream-pill" }, card.stage === "thinking" ? "思考中…" : "出题中…") : null, card.source === "session" ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-source-pill", title: "根据当前会话内容生成" }, "结合当前会话") : null, attempt > 0 ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-attempt-pill" }, "第 " + (attempt + 1) + " 次尝试") : null), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-zh" + (isStreaming && !card.zh ? " is-pending" : ""), "aria-busy": isStreaming ? "true" : void 0 }, card.zh || (card.stage === "thinking" ? "正在构思短语…" : "正在生成短语…"), isStreaming && !card.zhDone ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-stream-caret", "aria-hidden": "true" }) : null), card.hint ? /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, /* @__PURE__ */ import_react15.default.createElement(
+  return /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-drill-stage" }, /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-cap eg-cap-row" }, /* @__PURE__ */ import_react19.default.createElement("span", null, "把这句话译成英文"), isStreaming ? /* @__PURE__ */ import_react19.default.createElement("span", { className: "eg-stream-pill" }, card.stage === "thinking" ? "思考中…" : "出题中…") : null, card.source === "session" ? /* @__PURE__ */ import_react19.default.createElement("span", { className: "eg-source-pill", title: "根据当前会话内容生成" }, "结合当前会话") : null, attempt > 0 ? /* @__PURE__ */ import_react19.default.createElement("span", { className: "eg-attempt-pill" }, "第 " + (attempt + 1) + " 次尝试") : null), /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-zh" + (isStreaming && !card.zh ? " is-pending" : ""), "aria-busy": isStreaming ? "true" : void 0 }, card.zh || (card.stage === "thinking" ? "正在构思短语…" : "正在生成短语…"), isStreaming && !card.zhDone ? /* @__PURE__ */ import_react19.default.createElement("span", { className: "eg-stream-caret", "aria-hidden": "true" }) : null), card.hint ? /* @__PURE__ */ import_react19.default.createElement(import_react19.default.Fragment, null, /* @__PURE__ */ import_react19.default.createElement(
     "button",
     {
       className: "eg-hintbtn",
@@ -3016,16 +3781,16 @@ function PhraseView({
       onClick: () => setHintOpen((v) => !v),
       type: "button"
     },
-    /* @__PURE__ */ import_react15.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"),
+    /* @__PURE__ */ import_react19.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"),
     "提示"
-  ), /* @__PURE__ */ import_react15.default.createElement(
+  ), /* @__PURE__ */ import_react19.default.createElement(
     "div",
     {
       className: "eg-collapse eg-hint-collapse" + (hintOpen ? " open" : ""),
       "aria-hidden": hintOpen ? "false" : "true"
     },
-    /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-hintbox" }, card.hint))
-  )) : null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-inputwrap" }, /* @__PURE__ */ import_react15.default.createElement(
+    /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-hintbox" }, card.hint))
+  )) : null, /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-inputwrap" }, /* @__PURE__ */ import_react19.default.createElement(
     "textarea",
     {
       ref: inputRef,
@@ -3041,7 +3806,7 @@ function PhraseView({
         if (canSubmit) onSubmit();
       }
     }
-  )), error ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-err" }, error) : null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react15.default.createElement(
+  )), error ? /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-err" }, error) : null, /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react19.default.createElement(
     "button",
     {
       className: "eg-btn primary" + (busy ? " is-loading" : ""),
@@ -3050,22 +3815,22 @@ function PhraseView({
       disabled: !canSubmit
     },
     "提交"
-  ), /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn", onClick: onNext, disabled: busy }, "换一题"), /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-kbd", title: "回车提交（Shift + Enter 换行）" }, /* @__PURE__ */ import_react15.default.createElement("kbd", null, "↵"))));
+  ), /* @__PURE__ */ import_react19.default.createElement("button", { className: "eg-btn", onClick: onNext, disabled: busy }, "换一题"), /* @__PURE__ */ import_react19.default.createElement("span", { className: "eg-kbd", title: "回车提交（Shift + Enter 换行）" }, /* @__PURE__ */ import_react19.default.createElement("kbd", null, "↵"))));
 }
 
 // src/client/features/word/WordView.jsx
-var import_react25 = __toESM(require("react"), 1);
+var import_react28 = __toESM(require("react"), 1);
 
 // src/client/features/word/WordExampleBlock.jsx
-var import_react16 = __toESM(require("react"), 1);
+var import_react20 = __toESM(require("react"), 1);
 function WordExampleBlock({ example, exampleZh, word, highlight }) {
   const en = String(example || "");
   const zh = String(exampleZh || "");
   if (!en && !zh) return null;
   const parts = en && highlight && word ? splitByWord(en, word) : [en];
-  return /* @__PURE__ */ import_react16.default.createElement("div", { className: "eg-eg" + (highlight ? " done" : "") }, en ? /* @__PURE__ */ import_react16.default.createElement("div", { className: "eg-eg-en" }, parts.map(
-    (part, i) => i % 2 ? /* @__PURE__ */ import_react16.default.createElement("mark", { className: "eg-eg-hit", key: i }, part) : /* @__PURE__ */ import_react16.default.createElement("span", { key: i }, part)
-  )) : null, zh ? /* @__PURE__ */ import_react16.default.createElement("div", { className: "eg-eg-zh" }, zh) : null);
+  return /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-eg" + (highlight ? " done" : "") }, en ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-eg-en" }, parts.map(
+    (part, i) => i % 2 ? /* @__PURE__ */ import_react20.default.createElement("mark", { className: "eg-eg-hit", key: i }, part) : /* @__PURE__ */ import_react20.default.createElement("span", { key: i }, part)
+  )) : null, zh ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "eg-eg-zh" }, zh) : null);
 }
 
 // src/client/core/format.js
@@ -3128,7 +3893,32 @@ function memoryTooltip(srs) {
 }
 
 // src/client/features/word/useWordPractice.js
-var import_react17 = require("react");
+var import_react21 = require("react");
+
+// src/client/features/word/wordFocus.js
+function resolveWordFocusIndex(cells) {
+  if (!Array.isArray(cells) || cells.length === 0) return -1;
+  const firstBlank = cells.findIndex((ch) => !ch);
+  return firstBlank >= 0 ? firstBlank : cells.length - 1;
+}
+function focusWordInput(inputRefs, cells, doc = typeof document !== "undefined" ? document : null) {
+  const idx = resolveWordFocusIndex(cells);
+  if (idx < 0 || !Array.isArray(inputRefs)) return false;
+  const el = inputRefs[idx];
+  if (!el || el.disabled || el.isConnected === false || typeof el.focus !== "function") return false;
+  try {
+    el.focus({ preventScroll: true });
+  } catch {
+    try {
+      el.focus();
+    } catch {
+      return false;
+    }
+  }
+  return !doc || doc.activeElement === el;
+}
+
+// src/client/features/word/useWordPractice.js
 var PHONETIC_NEXT = {
   ipa: "both",
   both: "respelling",
@@ -3145,7 +3935,7 @@ var cachedWord = {
   bankRev: 0
 };
 var lastConsumedWordReqTick = 0;
-function useWordPractice({ bankRev = 0 } = {}) {
+function useWordPractice({ open = true, bankRev = 0 } = {}) {
   const { wordModeRequest, statsWordSrs, statsWordBankName, firstLetterHint, phoneticMode, wordBankRev } = useSharedSelector(
     (s) => ({
       wordModeRequest: s.wordModeRequest,
@@ -3158,27 +3948,29 @@ function useWordPractice({ bankRev = 0 } = {}) {
     shallowEqual
   );
   const effectiveBankRev = bankRev || wordBankRev;
-  const [item, setItem] = (0, import_react17.useState)(() => cachedWord.item);
-  const [cells, setCells] = (0, import_react17.useState)(() => cachedWord.cells);
-  const [res, setRes] = (0, import_react17.useState)(() => cachedWord.res);
-  const [revealed, setRevealed] = (0, import_react17.useState)(() => cachedWord.revealed);
-  const [busy, setBusy] = (0, import_react17.useState)(false);
-  const [rateBusy, setRateBusy] = (0, import_react17.useState)(false);
-  const [error, setError] = (0, import_react17.useState)("");
-  const [mode, setMode] = (0, import_react17.useState)(() => cachedWord.mode);
-  const [srsStats, setSrsStats] = (0, import_react17.useState)(() => cachedWord.srsStats);
-  const refs = (0, import_react17.useRef)([]);
-  const reqGenRef = (0, import_react17.useRef)(0);
-  const abortRef = (0, import_react17.useRef)(null);
-  const revealedEverRef = (0, import_react17.useRef)(cachedWord.revealedEver);
-  const modeRef = (0, import_react17.useRef)(mode);
+  const [item, setItem] = (0, import_react21.useState)(() => cachedWord.item);
+  const [cells, setCells] = (0, import_react21.useState)(() => cachedWord.cells);
+  const [res, setRes] = (0, import_react21.useState)(() => cachedWord.res);
+  const [revealed, setRevealed] = (0, import_react21.useState)(() => cachedWord.revealed);
+  const [busy, setBusy] = (0, import_react21.useState)(false);
+  const [rateBusy, setRateBusy] = (0, import_react21.useState)(false);
+  const [error, setError] = (0, import_react21.useState)("");
+  const [mode, setMode] = (0, import_react21.useState)(() => cachedWord.mode);
+  const [srsStats, setSrsStats] = (0, import_react21.useState)(() => cachedWord.srsStats);
+  const refs = (0, import_react21.useRef)([]);
+  const reqGenRef = (0, import_react21.useRef)(0);
+  const abortRef = (0, import_react21.useRef)(null);
+  const revealedEverRef = (0, import_react21.useRef)(cachedWord.revealedEver);
+  const modeRef = (0, import_react21.useRef)(mode);
   modeRef.current = mode;
-  (0, import_react17.useEffect)(() => {
+  const cellsRef = (0, import_react21.useRef)(cells);
+  cellsRef.current = cells;
+  (0, import_react21.useEffect)(() => {
     return () => {
       if (abortRef.current) abortRef.current.abort();
     };
   }, []);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     cachedWord.item = item;
     cachedWord.cells = cells;
     cachedWord.res = res;
@@ -3187,7 +3979,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
     cachedWord.mode = mode;
     cachedWord.srsStats = srsStats;
   }, [item, cells, res, revealed, mode, srsStats]);
-  const load = (0, import_react17.useCallback)(async (requestedMode) => {
+  const load = (0, import_react21.useCallback)(async (requestedMode) => {
     const gen = ++reqGenRef.current;
     if (abortRef.current) abortRef.current.abort();
     const ac = new AbortController();
@@ -3215,12 +4007,6 @@ function useWordPractice({ bankRev = 0 } = {}) {
         setCells([]);
       } else {
         setCells(new Array(Math.max(0, data.letters || 0)).fill(""));
-        setTimeout(() => {
-          try {
-            if (refs.current[0]) refs.current[0].focus();
-          } catch {
-          }
-        }, 0);
       }
     } catch (e) {
       if (gen !== reqGenRef.current || ac.signal.aborted || e && e.name === "AbortError") return;
@@ -3232,7 +4018,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
       }
     }
   }, []);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     const req = wordModeRequest;
     if (req && req.tick && req.tick !== lastConsumedWordReqTick) {
       lastConsumedWordReqTick = req.tick;
@@ -3252,7 +4038,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
     }
     if (!cachedWord.item) load(modeRef.current);
   }, [wordModeRequest, effectiveBankRev, load]);
-  const rate = (0, import_react17.useCallback)(
+  const rate = (0, import_react21.useCallback)(
     async (rating) => {
       if (!item || item.done || !res || !res.correct || !res.srs || !res.srs.canRate || rateBusy) return;
       if (res.srs.rating === rating) return;
@@ -3277,20 +4063,32 @@ function useWordPractice({ bankRev = 0 } = {}) {
     },
     [item, res, rateBusy]
   );
-  const retry = (0, import_react17.useCallback)(() => {
+  const retry = (0, import_react21.useCallback)(() => {
     if (!item || busy) return;
     setRes(null);
     setError("");
     setRevealed(false);
     setCells(new Array(Math.max(0, item.letters || 0)).fill(""));
-    setTimeout(() => {
-      try {
-        if (refs.current[0]) refs.current[0].focus();
-      } catch {
-      }
-    }, 0);
   }, [item, busy]);
-  (0, import_react17.useEffect)(() => {
+  const activeItemId = item && !item.done ? item.id : "";
+  const answered = Boolean(res);
+  const cellCount = cells.length;
+  useIsoLayoutEffect(() => {
+    if (!open || !activeItemId || answered || busy || cellCount <= 0) return void 0;
+    let cancelled = false;
+    let raf = 0;
+    if (!focusWordInput(refs.current, cellsRef.current) && typeof requestAnimationFrame === "function") {
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (!cancelled) focusWordInput(refs.current, cellsRef.current);
+      });
+    }
+    return () => {
+      cancelled = true;
+      if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
+    };
+  }, [open, activeItemId, answered, busy, cellCount]);
+  (0, import_react21.useEffect)(() => {
     if (!res) return void 0;
     const onKeyDown = (e) => {
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -3311,7 +4109,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [res, load, rate, retry]);
-  const switchMode = (0, import_react17.useCallback)(
+  const switchMode = (0, import_react21.useCallback)(
     (nextMode) => {
       if (busy || nextMode === modeRef.current) return;
       setMode(nextMode);
@@ -3320,7 +4118,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
     },
     [busy, load]
   );
-  const submit = (0, import_react17.useCallback)(async () => {
+  const submit = (0, import_react21.useCallback)(async () => {
     if (!item || item.done || busy || res) return;
     if (cells.some((c) => !c)) return;
     setBusy(true);
@@ -3347,7 +4145,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
       setBusy(false);
     }
   }, [item, cells, busy, res]);
-  const markMastered = (0, import_react17.useCallback)(async () => {
+  const markMastered = (0, import_react21.useCallback)(async () => {
     if (!item || item.done || busy) return;
     setBusy(true);
     setRateBusy(false);
@@ -3367,7 +4165,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
       setBusy(false);
     }
   }, [item, res, busy, load]);
-  const revealAnswer = (0, import_react17.useCallback)(async () => {
+  const revealAnswer = (0, import_react21.useCallback)(async () => {
     if (!item || item.done || busy || res) return;
     setBusy(true);
     setRateBusy(false);
@@ -3395,7 +4193,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
       setBusy(false);
     }
   }, [item, busy, res]);
-  const toggleReveal = (0, import_react17.useCallback)(() => {
+  const toggleReveal = (0, import_react21.useCallback)(() => {
     setRevealed((v) => {
       if (!v) revealedEverRef.current = true;
       return !v;
@@ -3445,7 +4243,7 @@ function useWordPractice({ bankRev = 0 } = {}) {
       submit();
     }
   };
-  const cyclePhoneticMode = (0, import_react17.useCallback)(() => {
+  const cyclePhoneticMode = (0, import_react21.useCallback)(() => {
     const next = PHONETIC_NEXT[phoneticMode] || "both";
     store.setSettings({ phoneticMode: next });
     api("/settings", {
@@ -3491,100 +4289,9 @@ function useWordPractice({ bankRev = 0 } = {}) {
 }
 
 // src/client/features/word/WordTopBar.jsx
-var import_react19 = __toESM(require("react"), 1);
-
-// src/client/components/SlidingTabs.jsx
-var import_react18 = __toESM(require("react"), 1);
-function SlidingTabs({
-  items,
-  value,
-  onChange,
-  onHoverChange,
-  ariaLabel,
-  role = "tablist",
-  className = "",
-  itemClassName = "",
-  indicatorClassName = "eg-seg-indicator",
-  disabled = false,
-  measureDeps = []
-}) {
-  const [slider, setSlider] = (0, import_react18.useState)({ left: 0, width: 0, ready: false });
-  const listRef = (0, import_react18.useRef)(null);
-  const itemRefs = (0, import_react18.useRef)({});
-  const list = Array.isArray(items) ? items : [];
-  const isTablist = role === "tablist";
-  useIsoLayoutEffect(() => {
-    const measure = () => {
-      const el = itemRefs.current && itemRefs.current[value];
-      if (!el) return;
-      const left = el.offsetLeft;
-      const width = el.offsetWidth;
-      setSlider(
-        (prev) => prev.ready && prev.left === left && prev.width === width ? prev : { left, width, ready: true }
-      );
-    };
-    measure();
-    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(measure) : 0;
-    let ro = null;
-    if (typeof ResizeObserver === "function" && listRef.current) {
-      ro = new ResizeObserver(measure);
-      ro.observe(listRef.current);
-    }
-    return () => {
-      if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf);
-      if (ro) ro.disconnect();
-    };
-  }, [value, list.length, ...measureDeps]);
-  return /* @__PURE__ */ import_react18.default.createElement(
-    "div",
-    {
-      ref: listRef,
-      className: className + (slider.ready ? " has-slider" : ""),
-      role,
-      "aria-label": ariaLabel,
-      onMouseLeave: () => onHoverChange && onHoverChange("")
-    },
-    slider.ready ? /* @__PURE__ */ import_react18.default.createElement(
-      "span",
-      {
-        className: indicatorClassName,
-        "aria-hidden": "true",
-        style: { transform: "translateX(" + slider.left + "px)", width: slider.width + "px" }
-      }
-    ) : null,
-    list.map((item) => {
-      const active = item.id === value;
-      const itemDisabled = Boolean(disabled || item.disabled);
-      return /* @__PURE__ */ import_react18.default.createElement(
-        "button",
-        {
-          key: item.id,
-          ref: (el) => {
-            itemRefs.current[item.id] = el;
-          },
-          type: "button",
-          role: isTablist ? "tab" : void 0,
-          "aria-selected": isTablist ? active ? "true" : "false" : void 0,
-          "aria-pressed": !isTablist ? active ? "true" : "false" : void 0,
-          className: itemClassName + (active ? " active" : ""),
-          title: item.title,
-          disabled: itemDisabled,
-          onMouseEnter: () => onHoverChange && onHoverChange(item.id),
-          onFocus: () => onHoverChange && onHoverChange(item.id),
-          onBlur: () => onHoverChange && onHoverChange((prev) => prev === item.id ? "" : prev),
-          onClick: () => onChange && onChange(item.id)
-        },
-        /* @__PURE__ */ import_react18.default.createElement("span", null, item.label),
-        item.badge !== void 0 && item.badge !== null && item.badge !== "" ? /* @__PURE__ */ import_react18.default.createElement("span", { className: "eg-srs-due" }, String(item.badge)) : null,
-        item.dot ? /* @__PURE__ */ import_react18.default.createElement("i", { className: "eg-weekly-dot", "aria-label": item.dotLabel }) : null
-      );
-    })
-  );
-}
-
-// src/client/features/word/WordTopBar.jsx
+var import_react22 = __toESM(require("react"), 1);
 function WordTopBar({ mode, dueCount, busy, liveStats, learningCount, masteredCount, bankLabel, onSwitchMode }) {
-  const [hoverMode, setHoverMode] = (0, import_react19.useState)("");
+  const [hoverMode, setHoverMode] = (0, import_react22.useState)("");
   const shownMode = MODES.find((m) => m.id === (hoverMode || mode)) || MODES[0];
   const items = MODES.map((m) => ({
     id: m.id,
@@ -3592,7 +4299,7 @@ function WordTopBar({ mode, dueCount, busy, liveStats, learningCount, masteredCo
     title: m.title,
     badge: m.id === "review" && dueCount > 0 ? dueCount : null
   }));
-  return /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-srs-bar", "data-nodrag": "true" }, /* @__PURE__ */ import_react19.default.createElement(
+  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-srs-bar", "data-nodrag": "true" }, /* @__PURE__ */ import_react22.default.createElement(
     SlidingTabs,
     {
       items,
@@ -3606,11 +4313,11 @@ function WordTopBar({ mode, dueCount, busy, liveStats, learningCount, masteredCo
       disabled: busy,
       measureDeps: [dueCount]
     }
-  ), /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-srs-hint" }, shownMode.title), liveStats || bankLabel ? /* @__PURE__ */ import_react19.default.createElement("div", { className: "eg-srs-meta", title: "词库可在「设置 → 单词词库」切换" }, [bankLabel, liveStats ? "学习中 " + learningCount : "", liveStats ? "已掌握 " + masteredCount : ""].filter(Boolean).join(" · ")) : null);
+  ), /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-srs-hint" }, shownMode.title), liveStats || bankLabel ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-srs-meta", title: "词库可在「设置 → 单词词库」切换" }, [bankLabel, liveStats ? "学习中 " + learningCount : "", liveStats ? "已掌握 " + masteredCount : ""].filter(Boolean).join(" · ")) : null);
 }
 
 // src/client/features/word/WordLetterGrid.jsx
-var import_react20 = __toESM(require("react"), 1);
+var import_react23 = __toESM(require("react"), 1);
 function WordLetterGrid({
   cells,
   answered,
@@ -3625,7 +4332,7 @@ function WordLetterGrid({
   const target = String(reference || "").toLowerCase().replace(/[^a-z]/g, "");
   const letterGap = cells.length > 7 ? 8 : 10;
   const letterFont = cells.length > 12 ? 15 : cells.length > 9 ? 17 : 22;
-  return /* @__PURE__ */ import_react20.default.createElement(
+  return /* @__PURE__ */ import_react23.default.createElement(
     "div",
     {
       className: "eg-letters" + (answered ? " answered" + (ok ? " is-ok" : " is-bad") : ""),
@@ -3647,7 +4354,7 @@ function WordLetterGrid({
       } else if (hint) {
         cls += " has-hint";
       }
-      return /* @__PURE__ */ import_react20.default.createElement(
+      return /* @__PURE__ */ import_react23.default.createElement(
         "input",
         {
           key: i,
@@ -3675,10 +4382,10 @@ function WordLetterGrid({
 }
 
 // src/client/features/word/WordFeedback.jsx
-var import_react24 = __toESM(require("react"), 1);
+var import_react27 = __toESM(require("react"), 1);
 
 // src/client/features/word/WordMorphemeBlock.jsx
-var import_react21 = __toESM(require("react"), 1);
+var import_react24 = __toESM(require("react"), 1);
 var KIND_LABEL = {
   prefix: "前缀",
   root: "词根",
@@ -3711,14 +4418,14 @@ function shortWordMeaning(meaning) {
 }
 function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggleLayout }) {
   const key = cacheKeyFor(word, bankId);
-  const [open, setOpen] = (0, import_react21.useState)(false);
-  const [loading, setLoading] = (0, import_react21.useState)(false);
-  const [data, setData] = (0, import_react21.useState)(() => morphemeCache.get(key) || null);
-  const [error, setError] = (0, import_react21.useState)("");
-  const [selectedAffix, setSelectedAffix] = (0, import_react21.useState)(null);
-  const morphAbortRef = (0, import_react21.useRef)(null);
-  const familyAbortRef = (0, import_react21.useRef)(null);
-  const abortAll = (0, import_react21.useCallback)(() => {
+  const [open, setOpen] = (0, import_react24.useState)(false);
+  const [loading, setLoading] = (0, import_react24.useState)(false);
+  const [data, setData] = (0, import_react24.useState)(() => morphemeCache.get(key) || null);
+  const [error, setError] = (0, import_react24.useState)("");
+  const [selectedAffix, setSelectedAffix] = (0, import_react24.useState)(null);
+  const morphAbortRef = (0, import_react24.useRef)(null);
+  const familyAbortRef = (0, import_react24.useRef)(null);
+  const abortAll = (0, import_react24.useCallback)(() => {
     if (morphAbortRef.current) {
       morphAbortRef.current.abort();
       morphAbortRef.current = null;
@@ -3728,7 +4435,7 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
       familyAbortRef.current = null;
     }
   }, []);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react24.useEffect)(() => {
     abortAll();
     setOpen(false);
     setLoading(false);
@@ -3737,10 +4444,10 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
     setData(morphemeCache.get(key) || null);
     return abortAll;
   }, [key, visible, abortAll]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react24.useEffect)(() => {
     if (typeof onToggleLayout === "function") onToggleLayout();
   }, [open, loading, data, error, selectedAffix, onToggleLayout]);
-  const fetchMorpheme = (0, import_react21.useCallback)(
+  const fetchMorpheme = (0, import_react24.useCallback)(
     async (force = false) => {
       if (!word) return;
       if (morphAbortRef.current) morphAbortRef.current.abort();
@@ -3880,7 +4587,7 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
   const parts = morpheme && Array.isArray(morpheme.parts) ? morpheme.parts : [];
   const metaLabel = loading ? "解析中…" : open ? "收起" : morpheme ? "展开拆解" : "拆解词根词缀";
   const isInteractive = Boolean(visible && open);
-  return /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph" + (open ? " is-open" : ""), "data-nodrag": "true" }, /* @__PURE__ */ import_react21.default.createElement(
+  return /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph" + (open ? " is-open" : ""), "data-nodrag": "true" }, /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       type: "button",
@@ -3890,9 +4597,9 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
       disabled: loading,
       onClick: handleToggle
     },
-    /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-toggle-left" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"), /* @__PURE__ */ import_react21.default.createElement("span", { className: "title" }, "构词拆解")),
-    /* @__PURE__ */ import_react21.default.createElement("span", { className: "meta" }, metaLabel)
-  ), /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-collapse" + (open ? " open" : ""), "aria-hidden": open ? "false" : "true" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-body" }, loading && !morpheme ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-loading" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-spin" }), "正在拆解词根与词缀…") : error && !morpheme ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-err" }, /* @__PURE__ */ import_react21.default.createElement("span", null, error), /* @__PURE__ */ import_react21.default.createElement(
+    /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-toggle-left" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"), /* @__PURE__ */ import_react24.default.createElement("span", { className: "title" }, "构词拆解")),
+    /* @__PURE__ */ import_react24.default.createElement("span", { className: "meta" }, metaLabel)
+  ), /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse" + (open ? " open" : ""), "aria-hidden": open ? "false" : "true" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-body" }, loading && !morpheme ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-loading" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-spin" }), "正在拆解词根与词缀…") : error && !morpheme ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-err" }, /* @__PURE__ */ import_react24.default.createElement("span", null, error), /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       type: "button",
@@ -3901,7 +4608,7 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
       onClick: handleRetry
     },
     "重试"
-  )) : morpheme ? /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, error ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-err is-inline" }, /* @__PURE__ */ import_react21.default.createElement("span", null, error), /* @__PURE__ */ import_react21.default.createElement(
+  )) : morpheme ? /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, error ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-err is-inline" }, /* @__PURE__ */ import_react24.default.createElement("span", null, error), /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       type: "button",
@@ -3910,9 +4617,9 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
       onClick: handleForceRegen
     },
     "重试"
-  )) : null, morpheme.splittable && parts.length > 0 ? /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, null, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-parts", role: "group", "aria-label": "构词部件（点击查看同族词）" }, parts.map((part, idx) => {
+  )) : null, morpheme.splittable && parts.length > 0 ? /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-parts", role: "group", "aria-label": "构词部件（点击查看同族词）" }, parts.map((part, idx) => {
     const isActive = selectedAffix && selectedAffix.affixKey === part.affixKey && selectedAffix.affixKind === part.kind;
-    return /* @__PURE__ */ import_react21.default.createElement(import_react21.default.Fragment, { key: `${part.kind}-${part.affixKey}-${idx}` }, idx > 0 ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-plus", "aria-hidden": "true" }, "+") : null, /* @__PURE__ */ import_react21.default.createElement(
+    return /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, { key: `${part.kind}-${part.affixKey}-${idx}` }, idx > 0 ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-plus", "aria-hidden": "true" }, "+") : null, /* @__PURE__ */ import_react24.default.createElement(
       "button",
       {
         type: "button",
@@ -3922,10 +4629,10 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
         title: `点击查看 ${part.affixKey}（${KIND_LABEL[part.kind] || part.kind}）同族词`,
         onClick: (e) => toggleAffixFamily(part, e)
       },
-      /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-part-top" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-kind" }, KIND_LABEL[part.kind] || part.kind), /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-text" }, part.text)),
-      part.meaning ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-meaning" }, part.meaning) : null
+      /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-part-top" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-kind" }, KIND_LABEL[part.kind] || part.kind), /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-text" }, part.text)),
+      part.meaning ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-meaning" }, part.meaning) : null
     ));
-  })), selectedAffix ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-drawer" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-drawer-head" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-drawer-title" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-drawer-key" }, selectedAffix.data && selectedAffix.data.affix && selectedAffix.data.affix.display || selectedAffix.affixKey), /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-drawer-kind" }, KIND_LABEL[selectedAffix.affixKind] || selectedAffix.affixKind), selectedAffix.data && selectedAffix.data.affix && selectedAffix.data.affix.origin ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-drawer-origin" }, ORIGIN_LABEL[selectedAffix.data.affix.origin] || selectedAffix.data.affix.origin) : null), /* @__PURE__ */ import_react21.default.createElement(
+  })), selectedAffix ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-drawer" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-drawer-head" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-drawer-title" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-drawer-key" }, selectedAffix.data && selectedAffix.data.affix && selectedAffix.data.affix.display || selectedAffix.affixKey), /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-drawer-kind" }, KIND_LABEL[selectedAffix.affixKind] || selectedAffix.affixKind), selectedAffix.data && selectedAffix.data.affix && selectedAffix.data.affix.origin ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-drawer-origin" }, ORIGIN_LABEL[selectedAffix.data.affix.origin] || selectedAffix.data.affix.origin) : null), /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       type: "button",
@@ -3935,7 +4642,7 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
       onClick: () => setSelectedAffix(null)
     },
     "×"
-  )), selectedAffix.data && selectedAffix.data.affix && selectedAffix.data.affix.meaningZh ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-drawer-def" }, /* @__PURE__ */ import_react21.default.createElement("span", null, selectedAffix.data.affix.meaningZh), selectedAffix.data.affix.note ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-drawer-note" }, " · ", selectedAffix.data.affix.note) : null) : null, selectedAffix.loading ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-loading is-sub" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-spin" }), "正在查找当前词库同族词…") : selectedAffix.error ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-err" }, selectedAffix.error) : selectedAffix.data && selectedAffix.data.words.length > 0 ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-chips" }, selectedAffix.data.words.map((item) => /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-chip", key: item.wordKey }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "w" }, item.word), item.meaning ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "m" }, shortWordMeaning(item.meaning)) : null))) : /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-drawer-empty" }, "当前词库暂无更多已拆解的同族词")) : null, morpheme.mnemonic ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-mnemonic" }, morpheme.mnemonic) : null, morpheme.etymology ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-etym" }, "词源 · " + morpheme.etymology) : null, !selectedAffix && family && Array.isArray(family.words) && family.words.length > 0 ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-family" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-family-lbl" }, "同词根 · " + family.affixKey), /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-chips" }, family.words.map((item) => /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-chip", key: item.wordKey }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "w" }, item.word), item.meaning ? /* @__PURE__ */ import_react21.default.createElement("span", { className: "m" }, shortWordMeaning(item.meaning)) : null)))) : null) : /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-native" }, /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-native-row" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-native-tag" }, "整体记忆词"), /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-mnemonic" }, morpheme.mnemonic || "该词无常规拉丁/希腊构词拆解。")), morpheme.etymology ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-etym" }, "词源 · " + morpheme.etymology) : null), /* @__PURE__ */ import_react21.default.createElement("div", { className: "eg-morph-foot" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "eg-morph-src" }, morpheme.source === "builtin" ? "内置精校" : "AI 解析"), /* @__PURE__ */ import_react21.default.createElement(
+  )), selectedAffix.data && selectedAffix.data.affix && selectedAffix.data.affix.meaningZh ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-drawer-def" }, /* @__PURE__ */ import_react24.default.createElement("span", null, selectedAffix.data.affix.meaningZh), selectedAffix.data.affix.note ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-drawer-note" }, " · ", selectedAffix.data.affix.note) : null) : null, selectedAffix.loading ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-loading is-sub" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-spin" }), "正在查找当前词库同族词…") : selectedAffix.error ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-err" }, selectedAffix.error) : selectedAffix.data && selectedAffix.data.words.length > 0 ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-chips" }, selectedAffix.data.words.map((item) => /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-chip", key: item.wordKey }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "w" }, item.word), item.meaning ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "m" }, shortWordMeaning(item.meaning)) : null))) : /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-drawer-empty" }, "当前词库暂无更多已拆解的同族词")) : null, morpheme.mnemonic ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-mnemonic" }, morpheme.mnemonic) : null, morpheme.etymology ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-etym" }, "词源 · " + morpheme.etymology) : null, !selectedAffix && family && Array.isArray(family.words) && family.words.length > 0 ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-family" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-family-lbl" }, "同词根 · " + family.affixKey), /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-chips" }, family.words.map((item) => /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-chip", key: item.wordKey }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "w" }, item.word), item.meaning ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "m" }, shortWordMeaning(item.meaning)) : null)))) : null) : /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-native" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-native-row" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-native-tag" }, "整体记忆词"), /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-mnemonic" }, morpheme.mnemonic || "该词无常规拉丁/希腊构词拆解。")), morpheme.etymology ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-etym" }, "词源 · " + morpheme.etymology) : null), /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-morph-foot" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-morph-src" }, morpheme.source === "builtin" ? "内置精校" : "AI 解析"), /* @__PURE__ */ import_react24.default.createElement(
     "button",
     {
       type: "button",
@@ -3949,7 +4656,7 @@ function WordMorphemeBlock({ word, meaning, pos, bankId, visible = true, onToggl
 }
 
 // src/client/features/word/WordPhoneticRow.jsx
-var import_react23 = __toESM(require("react"), 1);
+var import_react26 = __toESM(require("react"), 1);
 
 // src/shared/respelling.js
 var RESPELLING_GUIDE = [
@@ -4363,18 +5070,18 @@ function buildRespellingDisplay({ uk, us, phonetic, word } = {}) {
 }
 
 // src/client/features/word/WordRespellingGuide.jsx
-var import_react22 = __toESM(require("react"), 1);
+var import_react25 = __toESM(require("react"), 1);
 function GuideGroup({ title, items }) {
   if (!items.length) return null;
-  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide-group" }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide-group-title" }, `${title}（${items.length}）`), /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide-grid" }, items.map((item) => /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide-item", key: item.code }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-respell-guide-code" }, item.code), /* @__PURE__ */ import_react22.default.createElement("span", { className: "eg-respell-guide-note" }, item.note)))));
+  return /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide-group" }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide-group-title" }, `${title}（${items.length}）`), /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide-grid" }, items.map((item) => /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide-item", key: item.code }, /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-respell-guide-code" }, item.code), /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-respell-guide-note" }, item.note)))));
 }
 function WordRespellingGuide({ hidden = false, onClose }) {
-  const [query, setQuery] = (0, import_react22.useState)("");
-  const filteredGuide = (0, import_react22.useMemo)(() => filterRespellingGuide(query), [query]);
-  const vowelGuide = (0, import_react22.useMemo)(() => filteredGuide.filter((item) => item.group === "vowel"), [filteredGuide]);
-  const consonantGuide = (0, import_react22.useMemo)(() => filteredGuide.filter((item) => item.group === "consonant"), [filteredGuide]);
+  const [query, setQuery] = (0, import_react25.useState)("");
+  const filteredGuide = (0, import_react25.useMemo)(() => filterRespellingGuide(query), [query]);
+  const vowelGuide = (0, import_react25.useMemo)(() => filteredGuide.filter((item) => item.group === "vowel"), [filteredGuide]);
+  const consonantGuide = (0, import_react25.useMemo)(() => filteredGuide.filter((item) => item.group === "consonant"), [filteredGuide]);
   const tabIndex = hidden ? -1 : void 0;
-  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide", role: "region", "aria-label": "通俗拼读速查" }, /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide-head" }, /* @__PURE__ */ import_react22.default.createElement("span", null, /* @__PURE__ */ import_react22.default.createElement("strong", null, "大写加粗"), " = 重读音节 · ", /* @__PURE__ */ import_react22.default.createElement("code", null, "-"), " = 音节拆分"), /* @__PURE__ */ import_react22.default.createElement(
+  return /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide", role: "region", "aria-label": "通俗拼读速查" }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide-head" }, /* @__PURE__ */ import_react25.default.createElement("span", null, /* @__PURE__ */ import_react25.default.createElement("strong", null, "大写加粗"), " = 重读音节 · ", /* @__PURE__ */ import_react25.default.createElement("code", null, "-"), " = 音节拆分"), /* @__PURE__ */ import_react25.default.createElement(
     "button",
     {
       type: "button",
@@ -4384,7 +5091,7 @@ function WordRespellingGuide({ hidden = false, onClose }) {
       onClick: onClose
     },
     "×"
-  )), /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-search-wrap" }, /* @__PURE__ */ import_react22.default.createElement(
+  )), /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-search-wrap" }, /* @__PURE__ */ import_react25.default.createElement(
     "input",
     {
       type: "text",
@@ -4395,7 +5102,7 @@ function WordRespellingGuide({ hidden = false, onClose }) {
       placeholder: "搜索拼读符号（共 39 种），如 air / th / zh…",
       "aria-label": "搜索拼读符号"
     }
-  ), query ? /* @__PURE__ */ import_react22.default.createElement(
+  ), query ? /* @__PURE__ */ import_react25.default.createElement(
     "button",
     {
       type: "button",
@@ -4405,7 +5112,7 @@ function WordRespellingGuide({ hidden = false, onClose }) {
       onClick: () => setQuery("")
     },
     "×"
-  ) : null), /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide-body" }, !vowelGuide.length && !consonantGuide.length ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "eg-respell-guide-empty" }, "未找到「" + query.trim() + "」对应的拼读说明") : /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, /* @__PURE__ */ import_react22.default.createElement(GuideGroup, { title: "元音 / 韵母", items: vowelGuide }), /* @__PURE__ */ import_react22.default.createElement(GuideGroup, { title: "辅音 / 声母", items: consonantGuide }))));
+  ) : null), /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide-body" }, !vowelGuide.length && !consonantGuide.length ? /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-respell-guide-empty" }, "未找到「" + query.trim() + "」对应的拼读说明") : /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, null, /* @__PURE__ */ import_react25.default.createElement(GuideGroup, { title: "元音 / 韵母", items: vowelGuide }), /* @__PURE__ */ import_react25.default.createElement(GuideGroup, { title: "辅音 / 声母", items: consonantGuide }))));
 }
 
 // src/client/features/word/WordPhoneticRow.jsx
@@ -4416,19 +5123,19 @@ var MODE_META = {
 };
 function RespellingSyllables({ syllables }) {
   if (!Array.isArray(syllables) || !syllables.length) return null;
-  return /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-respell-word" }, syllables.map((syl, idx) => /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, { key: idx }, idx > 0 ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-respell-sep", "aria-hidden": "true" }, "-") : null, /* @__PURE__ */ import_react23.default.createElement("span", { className: syl.stress === 1 ? "eg-respell-syl is-stress" : "eg-respell-syl" }, syl.text))));
+  return /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-respell-word" }, syllables.map((syl, idx) => /* @__PURE__ */ import_react26.default.createElement(import_react26.default.Fragment, { key: idx }, idx > 0 ? /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-respell-sep", "aria-hidden": "true" }, "-") : null, /* @__PURE__ */ import_react26.default.createElement("span", { className: syl.stress === 1 ? "eg-respell-syl is-stress" : "eg-respell-syl" }, syl.text))));
 }
 function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCyclePhoneticMode }) {
   const mode = phoneticMode || "ipa";
-  const [guideOpen, setGuideOpen] = (0, import_react23.useState)(false);
-  const wrapRef = (0, import_react23.useRef)(null);
-  const respelling = (0, import_react23.useMemo)(() => buildRespellingDisplay({ uk, us, phonetic, word }), [uk, us, phonetic, word]);
+  const [guideOpen, setGuideOpen] = (0, import_react26.useState)(false);
+  const wrapRef = (0, import_react26.useRef)(null);
+  const respelling = (0, import_react26.useMemo)(() => buildRespellingDisplay({ uk, us, phonetic, word }), [uk, us, phonetic, word]);
   const showIpa = mode === "ipa" || mode === "both" || !respelling;
   const showRespelling = Boolean(respelling && (mode === "respelling" || mode === "both"));
-  (0, import_react23.useEffect)(() => {
+  (0, import_react26.useEffect)(() => {
     setGuideOpen(false);
   }, [uk, us, phonetic, word, mode]);
-  (0, import_react23.useEffect)(() => {
+  (0, import_react26.useEffect)(() => {
     if (!guideOpen) return void 0;
     const onPointerDown = (e) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target)) {
@@ -4458,7 +5165,7 @@ function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCycle
     if (e && e.detail > 0 && e.currentTarget) e.currentTarget.blur();
     setGuideOpen((prev) => !prev);
   };
-  const tools = respelling ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-tools" }, /* @__PURE__ */ import_react23.default.createElement(
+  const tools = respelling ? /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-tools" }, /* @__PURE__ */ import_react26.default.createElement(
     "button",
     {
       type: "button",
@@ -4467,7 +5174,7 @@ function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCycle
       onClick: cycleMode
     },
     modeMeta.label
-  ), showRespelling ? /* @__PURE__ */ import_react23.default.createElement(
+  ), showRespelling ? /* @__PURE__ */ import_react26.default.createElement(
     "button",
     {
       type: "button",
@@ -4479,13 +5186,13 @@ function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = "ipa", onCycle
     },
     "?"
   ) : null) : null;
-  return /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-phonetics-wrap", ref: wrapRef }, showIpa ? uk || us ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-phonetics", "aria-label": "英美音标" }, uk ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + uk + "/")) : null, us ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + us + "/")) : null, tools) : /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-phonetics", "aria-label": "音标" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + phonetic + "/")), tools) : null, showRespelling ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-phonetics eg-respell-row", "aria-label": "通俗拼读" }, respelling.kind === "dual" ? /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, null, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react23.default.createElement(RespellingSyllables, { syllables: respelling.uk.syllables })), /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react23.default.createElement(RespellingSyllables, { syllables: respelling.us.syllables }))) : /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "eg-phonetic-tag is-respell" }, respelling.tag || "拼读"), /* @__PURE__ */ import_react23.default.createElement(RespellingSyllables, { syllables: respelling.syllables })), !showIpa ? tools : null) : null, showRespelling ? /* @__PURE__ */ import_react23.default.createElement(
+  return /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-phonetics-wrap", ref: wrapRef }, showIpa ? uk || us ? /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-phonetics", "aria-label": "英美音标" }, uk ? /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + uk + "/")) : null, us ? /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + us + "/")) : null, tools) : /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-phonetics", "aria-label": "音标" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-ipa" }, "/" + phonetic + "/")), tools) : null, showRespelling ? /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-phonetics eg-respell-row", "aria-label": "通俗拼读" }, respelling.kind === "dual" ? /* @__PURE__ */ import_react26.default.createElement(import_react26.default.Fragment, null, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-tag" }, "英"), /* @__PURE__ */ import_react26.default.createElement(RespellingSyllables, { syllables: respelling.uk.syllables })), /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-tag" }, "美"), /* @__PURE__ */ import_react26.default.createElement(RespellingSyllables, { syllables: respelling.us.syllables }))) : /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "eg-phonetic-tag is-respell" }, respelling.tag || "拼读"), /* @__PURE__ */ import_react26.default.createElement(RespellingSyllables, { syllables: respelling.syllables })), !showIpa ? tools : null) : null, showRespelling ? /* @__PURE__ */ import_react26.default.createElement(
     "div",
     {
       className: "eg-collapse eg-respell-collapse" + (guideOpen ? " open" : ""),
       "aria-hidden": guideOpen ? "false" : "true"
     },
-    /* @__PURE__ */ import_react23.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react23.default.createElement(WordRespellingGuide, { hidden: !guideOpen, onClose: () => setGuideOpen(false) }))
+    /* @__PURE__ */ import_react26.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react26.default.createElement(WordRespellingGuide, { hidden: !guideOpen, onClose: () => setGuideOpen(false) }))
   ) : null);
 }
 
@@ -4501,11 +5208,11 @@ function WordFeedback({
   onCyclePhoneticMode,
   onRate
 }) {
-  const nextBadgeRef = (0, import_react24.useRef)(null);
-  const prevScheduleRef = (0, import_react24.useRef)(null);
+  const nextBadgeRef = (0, import_react27.useRef)(null);
+  const prevScheduleRef = (0, import_react27.useRef)(null);
   const nextReviewText = res && res.srs ? res.srs.nextReviewText || "" : "";
   const rating = res && res.srs ? res.srs.rating : null;
-  (0, import_react24.useEffect)(() => {
+  (0, import_react27.useEffect)(() => {
     if (!res || !res.correct || !nextReviewText) {
       prevScheduleRef.current = null;
       return;
@@ -4518,11 +5225,11 @@ function WordFeedback({
   }, [res, nextReviewText, rating]);
   if (!res) return null;
   if (res.correct) {
-    return /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-fb ok" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-fb-top" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-fb-status" }, "拼对了"), nextReviewText ? /* @__PURE__ */ import_react24.default.createElement("span", { ref: nextBadgeRef, className: "eg-srs-next" }, nextReviewText) : null), res.srs && res.srs.canRate && res.srs.ratingPreviews ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-fsrs-rate", role: "group", "aria-label": "记忆体感评分（快捷键 1 / 2 / 3）" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-fsrs-rate-lbl" }, "记忆体感"), /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-fsrs-rate-btns" }, FSRS_RATINGS.map((opt) => {
+    return /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-fb ok" }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-fb-top" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-fb-status" }, "拼对了"), nextReviewText ? /* @__PURE__ */ import_react27.default.createElement("span", { ref: nextBadgeRef, className: "eg-srs-next" }, nextReviewText) : null), res.srs && res.srs.canRate && res.srs.ratingPreviews ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-fsrs-rate", role: "group", "aria-label": "记忆体感评分（快捷键 1 / 2 / 3）" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-fsrs-rate-lbl" }, "记忆体感"), /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-fsrs-rate-btns" }, FSRS_RATINGS.map((opt) => {
       const preview = res.srs.ratingPreviews[opt.key];
       if (!preview) return null;
       const active = res.srs.rating === opt.rating;
-      return /* @__PURE__ */ import_react24.default.createElement(
+      return /* @__PURE__ */ import_react27.default.createElement(
         "button",
         {
           key: opt.key,
@@ -4533,11 +5240,11 @@ function WordFeedback({
           title: "快捷键 " + opt.keyHint + "：" + opt.label + "（" + preview.text + "）",
           onClick: () => onRate(opt.rating)
         },
-        /* @__PURE__ */ import_react24.default.createElement("kbd", { className: "eg-fsrs-key" }, opt.keyHint),
-        /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-fsrs-lbl" }, opt.label),
-        /* @__PURE__ */ import_react24.default.createElement("span", { className: "eg-fsrs-iv" }, preview.text)
+        /* @__PURE__ */ import_react27.default.createElement("kbd", { className: "eg-fsrs-key" }, opt.keyHint),
+        /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-fsrs-lbl" }, opt.label),
+        /* @__PURE__ */ import_react27.default.createElement("span", { className: "eg-fsrs-iv" }, preview.text)
       );
-    }))) : null, res.reference && /[^a-zA-Z]/.test(res.reference) ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference) : null, /* @__PURE__ */ import_react24.default.createElement(
+    }))) : null, res.reference && /[^a-zA-Z]/.test(res.reference) ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference) : null, /* @__PURE__ */ import_react27.default.createElement(
       WordPhoneticRow,
       {
         uk: res.uk,
@@ -4547,7 +5254,7 @@ function WordFeedback({
         phoneticMode,
         onCyclePhoneticMode
       }
-    ), /* @__PURE__ */ import_react24.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }), /* @__PURE__ */ import_react24.default.createElement(
+    ), /* @__PURE__ */ import_react27.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }), /* @__PURE__ */ import_react27.default.createElement(
       WordMorphemeBlock,
       {
         word: res.reference,
@@ -4559,7 +5266,7 @@ function WordFeedback({
       }
     ));
   }
-  return /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-fb bad" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse eg-word-miss-wrap" + (!revealed ? " open" : ""), "aria-hidden": revealed ? "true" : "false" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-miss" }, (res.revealed ? "已按错误记录，可再试一次或查看答案 · " : "拼写有误，可再试一次或查看答案 · ") + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")))), /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse eg-word-reveal" + (revealed ? " open" : ""), "aria-hidden": revealed ? "false" : "true" }, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-collapse-inner" }, res.revealed ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-word-miss is-reveal" }, "已按错误记录，可点“再试一次”拼写 · " + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")) : null, /* @__PURE__ */ import_react24.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react24.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference), /* @__PURE__ */ import_react24.default.createElement(
+  return /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-fb bad" }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-collapse eg-word-miss-wrap" + (!revealed ? " open" : ""), "aria-hidden": revealed ? "true" : "false" }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-word-miss" }, (res.revealed ? "已按错误记录，可再试一次或查看答案 · " : "拼写有误，可再试一次或查看答案 · ") + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")))), /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-collapse eg-word-reveal" + (revealed ? " open" : ""), "aria-hidden": revealed ? "false" : "true" }, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-collapse-inner" }, res.revealed ? /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-word-miss is-reveal" }, "已按错误记录，可点“再试一次”拼写 · " + (res.srs && res.srs.nextReviewText || "5 分钟后再次巩固")) : null, /* @__PURE__ */ import_react27.default.createElement("div", { className: "eg-fb-ref" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "lbl" }, "正确拼写"), res.reference), /* @__PURE__ */ import_react27.default.createElement(
     WordPhoneticRow,
     {
       uk: res.uk,
@@ -4569,7 +5276,7 @@ function WordFeedback({
       phoneticMode,
       onCyclePhoneticMode
     }
-  ), /* @__PURE__ */ import_react24.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }), /* @__PURE__ */ import_react24.default.createElement(
+  ), /* @__PURE__ */ import_react27.default.createElement(WordExampleBlock, { example: res.example, exampleZh: res.exampleZh, word: res.reference, highlight: true }), /* @__PURE__ */ import_react27.default.createElement(
     WordMorphemeBlock,
     {
       word: res.reference,
@@ -4583,7 +5290,7 @@ function WordFeedback({
 }
 
 // src/client/features/word/WordView.jsx
-function WordView({ bankRev = 0 } = {}) {
+function WordView({ open = true, bankRev = 0 } = {}) {
   const {
     item,
     cells,
@@ -4612,13 +5319,13 @@ function WordView({ bankRev = 0 } = {}) {
     toggleReveal,
     setCell,
     onKey
-  } = useWordPractice({ bankRev });
-  const mainRef = (0, import_react25.useRef)(null);
-  const [layoutTick, setLayoutTick] = (0, import_react25.useState)(0);
-  const bumpLayout = (0, import_react25.useCallback)(() => setLayoutTick((n) => n + 1), []);
+  } = useWordPractice({ open, bankRev });
+  const mainRef = (0, import_react28.useRef)(null);
+  const [layoutTick, setLayoutTick] = (0, import_react28.useState)(0);
+  const bumpLayout = (0, import_react28.useCallback)(() => setLayoutTick((n) => n + 1), []);
   const answered = !!res;
   const mainFade = useScrollFade(mainRef, [item && item.id, answered, revealed, phoneticMode, error, layoutTick]);
-  const topBar = /* @__PURE__ */ import_react25.default.createElement(
+  const topBar = /* @__PURE__ */ import_react28.default.createElement(
     WordTopBar,
     {
       mode,
@@ -4632,10 +5339,10 @@ function WordView({ bankRev = 0 } = {}) {
     }
   );
   if (!item) {
-    return /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word-main" }, error ? /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-err" }, error) : /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-spin" }), "正在取词…"), error ? /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react25.default.createElement("button", { className: "eg-btn primary", onClick: () => load(), disabled: busy }, "重试")) : null));
+    return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word-main" }, error ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-err" }, error) : /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-spin" }), "正在取词…"), error ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn primary", onClick: () => load(), disabled: busy }, "重试")) : null));
   }
   if (item.done) {
-    return /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word-main" }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-srs-done", key: "done-" + mode }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-srs-done-title" }, "到期单词已全部复习完成"), /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-srs-done-sub" }, (bankLabel ? bankLabel + "：" : "当前词库：") + "学习中 " + learningCount + " 词 · 已掌握 " + masteredCount + " 词"), /* @__PURE__ */ import_react25.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: busy, onClick: () => switchMode("smart") }, "切回智能模式继续学习"))));
+    return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word-main" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-srs-done", key: "done-" + mode }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-srs-done-title" }, "到期单词已全部复习完成"), /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-srs-done-sub" }, (bankLabel ? bankLabel + "：" : "当前词库：") + "学习中 " + learningCount + " 词 · 已掌握 " + masteredCount + " 词"), /* @__PURE__ */ import_react28.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: busy, onClick: () => switchMode("smart") }, "切回智能模式继续学习"))));
   }
   const ok = answered && !!res.correct;
   const srsInfo = item.srs || null;
@@ -4645,7 +5352,7 @@ function WordView({ bankRev = 0 } = {}) {
   const showDots = srsInfo && srsInfo.kind !== "new" && srsFam > 0;
   const cleanMeaning = formatMeaning(item.zh);
   const meaningClass = "eg-zh" + (cleanMeaning.length > 28 ? " is-xlong" : cleanMeaning.length > 16 ? " is-long" : "");
-  const footerActions = answered ? /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word-foot" }, ok ? /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, null, /* @__PURE__ */ import_react25.default.createElement(
+  const footerActions = answered ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word-foot" }, ok ? /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       className: "eg-btn primary",
@@ -4655,7 +5362,7 @@ function WordView({ bankRev = 0 } = {}) {
       "aria-keyshortcuts": "Enter"
     },
     "下一个"
-  ), !(res.srs && res.srs.mastered) ? /* @__PURE__ */ import_react25.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握") : null) : /* @__PURE__ */ import_react25.default.createElement(import_react25.default.Fragment, null, /* @__PURE__ */ import_react25.default.createElement(
+  ), !(res.srs && res.srs.mastered) ? /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握") : null) : /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       className: "eg-btn primary",
@@ -4665,7 +5372,7 @@ function WordView({ bankRev = 0 } = {}) {
       "aria-keyshortcuts": "Enter"
     },
     "再试一次"
-  ), /* @__PURE__ */ import_react25.default.createElement(
+  ), /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       className: "eg-btn",
@@ -4674,7 +5381,7 @@ function WordView({ bankRev = 0 } = {}) {
       "aria-expanded": revealed ? "true" : "false"
     },
     revealed ? "收起答案" : "显示答案"
-  ), /* @__PURE__ */ import_react25.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "下一个")), /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-kbd", title: ok ? "按 Enter 进入下一个" : "按 Enter 重新拼写" }, /* @__PURE__ */ import_react25.default.createElement("kbd", null, "↵"), " ", ok ? "下一个" : "再试")) : /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word-foot" }, /* @__PURE__ */ import_react25.default.createElement(
+  ), /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "下一个")), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-kbd", title: ok ? "按 Enter 进入下一个" : "按 Enter 重新拼写" }, /* @__PURE__ */ import_react28.default.createElement("kbd", null, "↵"), " ", ok ? "下一个" : "再试")) : /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word-foot" }, /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       className: "eg-btn primary" + (busy ? " is-loading" : ""),
@@ -4683,7 +5390,7 @@ function WordView({ bankRev = 0 } = {}) {
       disabled: busy || cells.some((c) => !c)
     },
     "提交"
-  ), /* @__PURE__ */ import_react25.default.createElement(
+  ), /* @__PURE__ */ import_react28.default.createElement(
     "button",
     {
       className: "eg-btn",
@@ -4692,23 +5399,23 @@ function WordView({ bankRev = 0 } = {}) {
       title: "直接查看答案并按错误记录，方便记下后重新拼写"
     },
     "查看答案"
-  ), /* @__PURE__ */ import_react25.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "换一个"), /* @__PURE__ */ import_react25.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握"), /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-kbd", title: "回车提交" }, /* @__PURE__ */ import_react25.default.createElement("kbd", null, "↵")));
-  return /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react25.default.createElement(
+  ), /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "换一个"), /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握"), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-kbd", title: "回车提交" }, /* @__PURE__ */ import_react28.default.createElement("kbd", null, "↵")));
+  return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react28.default.createElement(
     "div",
     {
       ref: mainRef,
       className: "eg-word-main eg-scroll-fade" + (mainFade.top ? " has-fade-top" : "") + (mainFade.bottom ? " has-fade-bottom" : "")
     },
-    /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word-stage", key: item.id }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-word-meta" }, item.pos ? /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-pos-text", title: "词性提示" }, formatPos(item.pos)) : null, item.pos ? /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-meta-sep", "aria-hidden": "true" }, "·") : null, /* @__PURE__ */ import_react25.default.createElement(
+    /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word-stage", key: item.id }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word-meta" }, item.pos ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-pos-text", title: "词性提示" }, formatPos(item.pos)) : null, item.pos ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-meta-sep", "aria-hidden": "true" }, "·") : null, /* @__PURE__ */ import_react28.default.createElement(
       "span",
       {
         className: "eg-srs-tag" + (srsInfo && srsInfo.kind === "review" ? " is-review" : ""),
         title: memoryTooltip(srsInfo)
       },
       memoryLabel(srsInfo),
-      showDots ? /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-srs-dots", "aria-hidden": "true" }, Array.from({ length: srsMaxFam }, (_, idx) => /* @__PURE__ */ import_react25.default.createElement("i", { key: idx, className: "eg-srs-dot" + (idx < srsFam ? " on" : "") }))) : null,
-      srsInfo && srsInfo.isHardWord ? /* @__PURE__ */ import_react25.default.createElement("span", { className: "eg-srs-hard", title: "高难度或多次遗忘词汇" }, "易错") : null
-    )), /* @__PURE__ */ import_react25.default.createElement("div", { className: meaningClass }, cleanMeaning), item.example ? /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-collapse eg-word-pre-eg" + (!answered ? " open" : ""), "aria-hidden": answered ? "true" : "false" }, /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react25.default.createElement(WordExampleBlock, { example: item.example }))) : null, /* @__PURE__ */ import_react25.default.createElement(
+      showDots ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-srs-dots", "aria-hidden": "true" }, Array.from({ length: srsMaxFam }, (_, idx) => /* @__PURE__ */ import_react28.default.createElement("i", { key: idx, className: "eg-srs-dot" + (idx < srsFam ? " on" : "") }))) : null,
+      srsInfo && srsInfo.isHardWord ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-srs-hard", title: "高难度或多次遗忘词汇" }, "易错") : null
+    )), /* @__PURE__ */ import_react28.default.createElement("div", { className: meaningClass }, cleanMeaning), item.example ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse eg-word-pre-eg" + (!answered ? " open" : ""), "aria-hidden": answered ? "true" : "false" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react28.default.createElement(WordExampleBlock, { example: item.example }))) : null, /* @__PURE__ */ import_react28.default.createElement(
       WordLetterGrid,
       {
         cells,
@@ -4721,7 +5428,7 @@ function WordView({ bankRev = 0 } = {}) {
         onSetCell: setCell,
         onKey
       }
-    ), error ? /* @__PURE__ */ import_react25.default.createElement("div", { className: "eg-err" }, error) : null, /* @__PURE__ */ import_react25.default.createElement(
+    ), error ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-err" }, error) : null, /* @__PURE__ */ import_react28.default.createElement(
       WordFeedback,
       {
         res,
@@ -4739,28 +5446,28 @@ function WordView({ bankRev = 0 } = {}) {
 }
 
 // src/client/features/report/useReport.js
-var import_react26 = require("react");
+var import_react29 = require("react");
 function useReport({ open, active }) {
-  const [report, setReport] = (0, import_react26.useState)(null);
-  const [loading, setLoading] = (0, import_react26.useState)(false);
-  const [enriching, setEnriching] = (0, import_react26.useState)(false);
-  const [enrichError, setEnrichError] = (0, import_react26.useState)("");
-  const [error, setError] = (0, import_react26.useState)("");
-  const genRef = (0, import_react26.useRef)(0);
-  const abortRef = (0, import_react26.useRef)(null);
-  const enrichAbortRef = (0, import_react26.useRef)(null);
-  const startedRef = (0, import_react26.useRef)(false);
-  const reportRef = (0, import_react26.useRef)(null);
-  (0, import_react26.useEffect)(() => {
+  const [report, setReport] = (0, import_react29.useState)(null);
+  const [loading, setLoading] = (0, import_react29.useState)(false);
+  const [enriching, setEnriching] = (0, import_react29.useState)(false);
+  const [enrichError, setEnrichError] = (0, import_react29.useState)("");
+  const [error, setError] = (0, import_react29.useState)("");
+  const genRef = (0, import_react29.useRef)(0);
+  const abortRef = (0, import_react29.useRef)(null);
+  const enrichAbortRef = (0, import_react29.useRef)(null);
+  const startedRef = (0, import_react29.useRef)(false);
+  const reportRef = (0, import_react29.useRef)(null);
+  (0, import_react29.useEffect)(() => {
     reportRef.current = report;
   }, [report]);
-  (0, import_react26.useEffect)(() => {
+  (0, import_react29.useEffect)(() => {
     return () => {
       if (abortRef.current) abortRef.current.abort();
       if (enrichAbortRef.current) enrichAbortRef.current.abort();
     };
   }, []);
-  const runEnrich = (0, import_react26.useCallback)(async (target, gen) => {
+  const runEnrich = (0, import_react29.useCallback)(async (target, gen) => {
     if (!target || target.fallback || target.enriched !== false) return;
     if (enrichAbortRef.current) enrichAbortRef.current.abort();
     const ac = new AbortController();
@@ -4785,7 +5492,7 @@ function useReport({ open, active }) {
       if (gen === genRef.current) setEnriching(false);
     }
   }, []);
-  const refresh = (0, import_react26.useCallback)(
+  const refresh = (0, import_react29.useCallback)(
     async (force) => {
       const gen = ++genRef.current;
       if (abortRef.current) abortRef.current.abort();
@@ -4818,23 +5525,23 @@ function useReport({ open, active }) {
     },
     [runEnrich]
   );
-  const retryEnrich = (0, import_react26.useCallback)(() => {
+  const retryEnrich = (0, import_react29.useCallback)(() => {
     const current = reportRef.current;
     if (!current || current.fallback || current.enriched !== false) return;
     runEnrich(current, genRef.current);
   }, [runEnrich]);
-  (0, import_react26.useEffect)(() => {
+  (0, import_react29.useEffect)(() => {
     if (open && active && !report && !loading && !error && !startedRef.current) {
       refresh(false);
     }
   }, [open, active, report, loading, error, refresh]);
-  (0, import_react26.useEffect)(() => {
+  (0, import_react29.useEffect)(() => {
     if (!open && error) {
       startedRef.current = false;
       setError("");
     }
   }, [open, error]);
-  const invalidate = (0, import_react26.useCallback)(() => {
+  const invalidate = (0, import_react29.useCallback)(() => {
     genRef.current += 1;
     if (abortRef.current) {
       abortRef.current.abort();
@@ -4855,7 +5562,7 @@ function useReport({ open, active }) {
 }
 
 // src/client/features/report/ReportView.jsx
-var import_react31 = __toESM(require("react"), 1);
+var import_react34 = __toESM(require("react"), 1);
 
 // src/client/features/report/reportHighlight.js
 function segmentReportParagraphs(paragraphs, highlights, options = {}) {
@@ -5064,34 +5771,34 @@ function annotateSentenceSegments(sentenceEn, segs, hint = {}) {
 }
 
 // src/client/features/report/useReportWordPopover.js
-var import_react27 = require("react");
+var import_react30 = require("react");
 function useReportWordPopover({ report, reportRef }) {
-  const [active, setActive] = (0, import_react27.useState)(null);
-  const [popPos, setPopPos] = (0, import_react27.useState)(null);
-  const popRef = (0, import_react27.useRef)(null);
-  const termRefs = (0, import_react27.useRef)({});
-  const closeTimerRef = (0, import_react27.useRef)(null);
-  const cancelClose = (0, import_react27.useCallback)(() => {
+  const [active, setActive] = (0, import_react30.useState)(null);
+  const [popPos, setPopPos] = (0, import_react30.useState)(null);
+  const popRef = (0, import_react30.useRef)(null);
+  const termRefs = (0, import_react30.useRef)({});
+  const closeTimerRef = (0, import_react30.useRef)(null);
+  const cancelClose = (0, import_react30.useCallback)(() => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
   }, []);
-  const scheduleClose = (0, import_react27.useCallback)(() => {
+  const scheduleClose = (0, import_react30.useCallback)(() => {
     cancelClose();
     closeTimerRef.current = setTimeout(() => {
       setActive((prev) => prev && !prev.pinned ? null : prev);
     }, 140);
   }, [cancelClose]);
   const reportKey = report ? report.id || `${report.date || ""}|${report.title || ""}|${report.body || ""}` : "";
-  (0, import_react27.useEffect)(() => {
+  (0, import_react30.useEffect)(() => {
     cancelClose();
     setActive(null);
     setPopPos(null);
     termRefs.current = {};
   }, [reportKey, cancelClose]);
-  (0, import_react27.useEffect)(() => () => cancelClose(), [cancelClose]);
-  (0, import_react27.useEffect)(() => {
+  (0, import_react30.useEffect)(() => () => cancelClose(), [cancelClose]);
+  (0, import_react30.useEffect)(() => {
     if (!active) return void 0;
     const onPointerDown = (e) => {
       const target = e.target;
@@ -5113,7 +5820,7 @@ function useReportWordPopover({ report, reportRef }) {
       window.removeEventListener("keydown", onKeyDown, true);
     };
   }, [active]);
-  const updatePopoverPosition = (0, import_react27.useCallback)(() => {
+  const updatePopoverPosition = (0, import_react30.useCallback)(() => {
     if (!active) {
       setPopPos(null);
       return;
@@ -5156,17 +5863,17 @@ function useReportWordPopover({ report, reportRef }) {
       if (ro) ro.disconnect();
     };
   }, [active, reportRef, updatePopoverPosition]);
-  const handleTermEnter = (0, import_react27.useCallback)(
+  const handleTermEnter = (0, import_react30.useCallback)(
     (seg) => {
       cancelClose();
       setActive((prev) => prev && prev.pinned ? prev : { id: seg.id, item: seg.item, text: seg.text, pinned: false });
     },
     [cancelClose]
   );
-  const handleTermLeave = (0, import_react27.useCallback)(() => {
+  const handleTermLeave = (0, import_react30.useCallback)(() => {
     scheduleClose();
   }, [scheduleClose]);
-  const handleTermClick = (0, import_react27.useCallback)(
+  const handleTermClick = (0, import_react30.useCallback)(
     (e, seg) => {
       const sel = typeof window !== "undefined" && window.getSelection ? window.getSelection() : null;
       if (sel && String(sel).trim()) return;
@@ -5178,18 +5885,18 @@ function useReportWordPopover({ report, reportRef }) {
     },
     [cancelClose]
   );
-  const handleTermFocus = (0, import_react27.useCallback)(
+  const handleTermFocus = (0, import_react30.useCallback)(
     (seg) => {
       cancelClose();
       setActive((prev) => prev && prev.pinned ? prev : { id: seg.id, item: seg.item, text: seg.text, pinned: false });
     },
     [cancelClose]
   );
-  const handleTermBlur = (0, import_react27.useCallback)((e) => {
+  const handleTermBlur = (0, import_react30.useCallback)((e) => {
     if (popRef.current && e.relatedTarget && popRef.current.contains(e.relatedTarget)) return;
     setActive((prev) => prev && !prev.pinned ? null : prev);
   }, []);
-  const handleTermKeyDown = (0, import_react27.useCallback)(
+  const handleTermKeyDown = (0, import_react30.useCallback)(
     (e, seg) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -5202,7 +5909,7 @@ function useReportWordPopover({ report, reportRef }) {
     },
     [cancelClose]
   );
-  const closePopover = (0, import_react27.useCallback)(() => setActive(null), []);
+  const closePopover = (0, import_react30.useCallback)(() => setActive(null), []);
   return {
     active,
     popPos,
@@ -5222,12 +5929,12 @@ function useReportWordPopover({ report, reportRef }) {
 }
 
 // src/client/features/report/ReportWordPopover.jsx
-var import_react28 = __toESM(require("react"), 1);
+var import_react31 = __toESM(require("react"), 1);
 function ReportWordPopover({ active, popPos, popRef, onCancelClose, onLeave, onClose }) {
   if (!active) return null;
   const activePos = active.item.pos ? formatPos(active.item.pos) : "";
   const activeLemma = active.item.lemma && active.item.lemma.toLowerCase() !== active.text.toLowerCase() ? active.item.lemma : "";
-  return /* @__PURE__ */ import_react28.default.createElement(
+  return /* @__PURE__ */ import_react31.default.createElement(
     "div",
     {
       ref: popRef,
@@ -5238,14 +5945,14 @@ function ReportWordPopover({ active, popPos, popRef, onCancelClose, onLeave, onC
       onMouseEnter: onCancelClose,
       onMouseLeave: onLeave
     },
-    /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rpop-head" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rpop-title" }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rpop-word" }, active.text), activeLemma ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rpop-lemma" }, "→ " + activeLemma) : null), active.pinned ? /* @__PURE__ */ import_react28.default.createElement("button", { type: "button", className: "eg-rpop-close", "aria-label": "关闭释义", onClick: onClose }, "×") : null),
-    activePos || active.item.fromBank ? /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rpop-tags" }, activePos ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rpop-pos" }, activePos) : null, active.item.fromBank ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-rpop-bank" }, "词库") : null) : null,
-    /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-rpop-zh" }, active.item.zh)
+    /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rpop-head" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rpop-title" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-rpop-word" }, active.text), activeLemma ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-rpop-lemma" }, "→ " + activeLemma) : null), active.pinned ? /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "eg-rpop-close", "aria-label": "关闭释义", onClick: onClose }, "×") : null),
+    activePos || active.item.fromBank ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rpop-tags" }, activePos ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-rpop-pos" }, activePos) : null, active.item.fromBank ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-rpop-bank" }, "词库") : null) : null,
+    /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rpop-zh" }, active.item.zh)
   );
 }
 
 // src/client/features/report/ReportParagraph.jsx
-var import_react29 = __toESM(require("react"), 1);
+var import_react32 = __toESM(require("react"), 1);
 function hasSentenceHint(s) {
   return Boolean(
     s && (Array.isArray(s.chunks) && s.chunks.length >= 2 || Array.isArray(s.core) && s.core.length > 0)
@@ -5256,7 +5963,7 @@ function SentenceExplainBox({ exp, open, onRetry }) {
   const expData = exp && exp.data;
   const expErr = exp && exp.error;
   const hasContent = Boolean(expLoading || expErr || expData);
-  return /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse eg-rexplain-collapse" + (open ? " open" : ""), "aria-hidden": open ? "false" : "true" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse-inner" }, hasContent ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rexplain" }, expLoading ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rexplain-loading" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-spin" }), "正在解析句型与译法…") : expErr ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rexplain-err" }, /* @__PURE__ */ import_react29.default.createElement("span", null, expErr), /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "eg-rslot-btn", tabIndex: open ? void 0 : -1, onClick: onRetry }, "重试")) : expData ? /* @__PURE__ */ import_react29.default.createElement(import_react29.default.Fragment, null, expData.structure ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rexplain-label" }, "句型"), /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rexplain-text" }, expData.structure)) : null, expData.points && expData.points.length ? /* @__PURE__ */ import_react29.default.createElement("ul", { className: "eg-rexplain-pts" }, expData.points.map((pt, pi) => /* @__PURE__ */ import_react29.default.createElement("li", { key: pi, className: "eg-rexplain-pt" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rexplain-phrase" }, pt.phrase), /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rexplain-note" }, pt.note)))) : null, expData.nuance ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rexplain-label" }, "译法"), /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rexplain-text" }, expData.nuance)) : null) : null) : null));
+  return /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-collapse eg-rexplain-collapse" + (open ? " open" : ""), "aria-hidden": open ? "false" : "true" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-collapse-inner" }, hasContent ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rexplain" }, expLoading ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rexplain-loading" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-spin" }), "正在解析句型与译法…") : expErr ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rexplain-err" }, /* @__PURE__ */ import_react32.default.createElement("span", null, expErr), /* @__PURE__ */ import_react32.default.createElement("button", { type: "button", className: "eg-rslot-btn", tabIndex: open ? void 0 : -1, onClick: onRetry }, "重试")) : expData ? /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, expData.structure ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rexplain-label" }, "句型"), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rexplain-text" }, expData.structure)) : null, expData.points && expData.points.length ? /* @__PURE__ */ import_react32.default.createElement("ul", { className: "eg-rexplain-pts" }, expData.points.map((pt, pi) => /* @__PURE__ */ import_react32.default.createElement("li", { key: pi, className: "eg-rexplain-pt" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rexplain-phrase" }, pt.phrase), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rexplain-note" }, pt.note)))) : null, expData.nuance ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rexplain-sec" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rexplain-label" }, "译法"), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rexplain-text" }, expData.nuance)) : null) : null) : null));
 }
 function ReportParagraph({
   index,
@@ -5275,13 +5982,13 @@ function ReportParagraph({
 }) {
   const renderSeg = (seg, j) => {
     if (seg.type === "slash") {
-      return /* @__PURE__ */ import_react29.default.createElement("span", { key: "sl-" + j, className: "eg-rslash", "aria-hidden": "true" }, "/");
+      return /* @__PURE__ */ import_react32.default.createElement("span", { key: "sl-" + j, className: "eg-rslash", "aria-hidden": "true" }, "/");
     }
     if (seg.type !== "term") {
-      return seg.inCore ? /* @__PURE__ */ import_react29.default.createElement("span", { key: "c-" + j, className: "eg-rcore" }, seg.text) : seg.text;
+      return seg.inCore ? /* @__PURE__ */ import_react32.default.createElement("span", { key: "c-" + j, className: "eg-rcore" }, seg.text) : seg.text;
     }
     const isActive = activeTermId === seg.id;
-    return /* @__PURE__ */ import_react29.default.createElement(
+    return /* @__PURE__ */ import_react32.default.createElement(
       "mark",
       {
         key: seg.id + "-" + j,
@@ -5304,7 +6011,7 @@ function ReportParagraph({
     );
   };
   if (!info || !info.groups && !info.gist && !enriching) {
-    return /* @__PURE__ */ import_react29.default.createElement("p", { className: "eg-rp" }, segs.map(renderSeg));
+    return /* @__PURE__ */ import_react32.default.createElement("p", { className: "eg-rp" }, segs.map(renderSeg));
   }
   const handleSentenceClick = (e, key) => {
     const sel = typeof window !== "undefined" && window.getSelection ? window.getSelection() : null;
@@ -5322,7 +6029,7 @@ function ReportParagraph({
   };
   const children = info.groups ? info.groups.map((g, gi) => {
     if (g.type !== "sentence") {
-      return /* @__PURE__ */ import_react29.default.createElement(import_react29.default.Fragment, { key: "gap-" + gi }, g.segs.map(renderSeg));
+      return /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, { key: "gap-" + gi }, g.segs.map(renderSeg));
     }
     const n = info.base + g.index;
     const s = info.sentences[g.index] || {};
@@ -5330,7 +6037,7 @@ function ReportParagraph({
     const canReveal = Boolean(s && s.zh || enriching && s && s.en);
     const isOpen = canReveal && !!reveal[key];
     const segList = isOpen && hasSentenceHint(s) ? annotateSentenceSegments(s.en, g.segs, s) : g.segs;
-    return /* @__PURE__ */ import_react29.default.createElement(
+    return /* @__PURE__ */ import_react32.default.createElement(
       "span",
       {
         key,
@@ -5342,7 +6049,7 @@ function ReportParagraph({
         onKeyDown: canReveal ? (e) => handleSentenceKeyDown(e, key) : void 0
       },
       segList.map(renderSeg),
-      isOpen ? /* @__PURE__ */ import_react29.default.createElement("sup", { className: "eg-rsent-n", "aria-hidden": "true" }, String(n + 1)) : null
+      isOpen ? /* @__PURE__ */ import_react32.default.createElement("sup", { className: "eg-rsent-n", "aria-hidden": "true" }, String(n + 1)) : null
     );
   }) : segs.map(renderSeg);
   const gistKey = "g" + index;
@@ -5352,7 +6059,7 @@ function ReportParagraph({
   const hasOpenSentence = sentenceRows.some(({ n }) => Boolean(reveal["s" + n]));
   const hasSlotTargets = canShowGist || sentenceRows.length > 0;
   const slotOpen = gistOpen || hasOpenSentence;
-  return /* @__PURE__ */ import_react29.default.createElement(import_react29.default.Fragment, null, /* @__PURE__ */ import_react29.default.createElement("p", { className: "eg-rp" }, children, canShowGist ? /* @__PURE__ */ import_react29.default.createElement(
+  return /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement("p", { className: "eg-rp" }, children, canShowGist ? /* @__PURE__ */ import_react32.default.createElement(
     "button",
     {
       type: "button",
@@ -5362,13 +6069,13 @@ function ReportParagraph({
       onClick: () => onToggleGist(gistKey)
     },
     "段意"
-  ) : null), hasSlotTargets ? /* @__PURE__ */ import_react29.default.createElement(
+  ) : null), hasSlotTargets ? /* @__PURE__ */ import_react32.default.createElement(
     "div",
     {
       className: "eg-collapse eg-rslot-collapse" + (slotOpen ? " open" : ""),
       "aria-hidden": slotOpen ? "false" : "true"
     },
-    /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rslot", "aria-live": "polite" }, canShowGist ? /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse" + (gistOpen ? " open" : ""), "aria-hidden": gistOpen ? "false" : "true" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react29.default.createElement("div", { key: gistKey, className: "eg-rslot-row is-gist" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rslot-tag" }, "段意"), info.gist ? /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rslot-zh" }, info.gist) : /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-spin" }), "正在加载本段大意…"), /* @__PURE__ */ import_react29.default.createElement(
+    /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rslot", "aria-live": "polite" }, canShowGist ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-collapse" + (gistOpen ? " open" : ""), "aria-hidden": gistOpen ? "false" : "true" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react32.default.createElement("div", { key: gistKey, className: "eg-rslot-row is-gist" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rslot-tag" }, "段意"), info.gist ? /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rslot-zh" }, info.gist) : /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-spin" }), "正在加载本段大意…"), /* @__PURE__ */ import_react32.default.createElement(
       "button",
       {
         type: "button",
@@ -5385,7 +6092,7 @@ function ReportParagraph({
       const expOpen = !!(rowOpen && exp && exp.open);
       const expLoading = !!(exp && exp.loading);
       const explainPayload = { key: skey, pIdx: index, sIdx: si, sentence: s, paragraphText };
-      return /* @__PURE__ */ import_react29.default.createElement("div", { key: skey, className: "eg-collapse" + (rowOpen ? " open" : ""), "aria-hidden": rowOpen ? "false" : "true" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rslot-row" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-rslot-tag" }, String(n + 1)), /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rslot-body" }, s.zh ? /* @__PURE__ */ import_react29.default.createElement(import_react29.default.Fragment, null, /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rslot-zh" }, s.zh, /* @__PURE__ */ import_react29.default.createElement(
+      return /* @__PURE__ */ import_react32.default.createElement("div", { key: skey, className: "eg-collapse" + (rowOpen ? " open" : ""), "aria-hidden": rowOpen ? "false" : "true" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rslot-row" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-rslot-tag" }, String(n + 1)), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rslot-body" }, s.zh ? /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rslot-zh" }, s.zh, /* @__PURE__ */ import_react32.default.createElement(
         "button",
         {
           type: "button",
@@ -5396,14 +6103,14 @@ function ReportParagraph({
           onClick: () => onExplainToggle(explainPayload)
         },
         expLoading ? "解析中…" : expOpen ? "收起讲解" : "为什么？"
-      )), /* @__PURE__ */ import_react29.default.createElement(
+      )), /* @__PURE__ */ import_react32.default.createElement(
         SentenceExplainBox,
         {
           exp,
           open: expOpen,
           onRetry: () => onExplainToggle({ ...explainPayload, retry: true })
         }
-      )) : /* @__PURE__ */ import_react29.default.createElement("div", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react29.default.createElement("span", { className: "eg-spin" }), "正在加载本句译文…")), /* @__PURE__ */ import_react29.default.createElement(
+      )) : /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-rslot-zh is-pending" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-spin" }), "正在加载本句译文…")), /* @__PURE__ */ import_react32.default.createElement(
         "button",
         {
           type: "button",
@@ -5419,25 +6126,25 @@ function ReportParagraph({
 }
 
 // src/client/features/report/ReportPractice.jsx
-var import_react30 = __toESM(require("react"), 1);
+var import_react33 = __toESM(require("react"), 1);
 function ReportPractice({ report, questions, enriching, enrichError, onRetryEnrich }) {
-  const [openMap, setOpenMap] = (0, import_react30.useState)({});
+  const [openMap, setOpenMap] = (0, import_react33.useState)({});
   const reportKey = report ? report.id || `${report.date || ""}|${report.title || ""}|${report.body || ""}` : "";
-  (0, import_react30.useEffect)(() => {
+  (0, import_react33.useEffect)(() => {
     setOpenMap({});
   }, [reportKey]);
   if (!questions.length) {
     if (enriching) {
-      return /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-practice-pending" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-spin" }), "正在准备翻译小题…"));
+      return /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-practice-pending" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-spin" }), "正在准备翻译小题…"));
     }
     if (enrichError) {
-      return /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-practice-err" }, /* @__PURE__ */ import_react30.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react30.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null));
+      return /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-ptitle" }, "练一练"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-practice-err" }, /* @__PURE__ */ import_react33.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react33.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null));
     }
     return null;
   }
-  return /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-ptitle" }, "练一练"), questions.map((q, i) => {
+  return /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-practice" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-ptitle" }, "练一练"), questions.map((q, i) => {
     const isOpen = !!openMap[i];
-    return /* @__PURE__ */ import_react30.default.createElement("div", { key: i, className: "eg-q" + (isOpen ? " reveal" : "") }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-q-head" }, /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-q-n" }, String(i + 1)), /* @__PURE__ */ import_react30.default.createElement("span", { className: "eg-q-zh" }, q.zh)), /* @__PURE__ */ import_react30.default.createElement(
+    return /* @__PURE__ */ import_react33.default.createElement("div", { key: i, className: "eg-q" + (isOpen ? " reveal" : "") }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-q-head" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-q-n" }, String(i + 1)), /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-q-zh" }, q.zh)), /* @__PURE__ */ import_react33.default.createElement(
       "button",
       {
         className: "eg-q-toggle",
@@ -5445,36 +6152,36 @@ function ReportPractice({ report, questions, enriching, enrichError, onRetryEnri
         "aria-expanded": isOpen ? "true" : "false",
         onClick: () => setOpenMap((prev) => ({ ...prev, [i]: !prev[i] }))
       },
-      /* @__PURE__ */ import_react30.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"),
+      /* @__PURE__ */ import_react33.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"),
       isOpen ? "收起参考" : "看参考"
-    ), /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-collapse" + (isOpen ? " open" : ""), "aria-hidden": isOpen ? "false" : "true" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react30.default.createElement("div", { className: "eg-q-en" }, q.en))));
+    ), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-collapse" + (isOpen ? " open" : ""), "aria-hidden": isOpen ? "false" : "true" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-q-en" }, q.en))));
   }));
 }
 
 // src/client/features/report/ReportView.jsx
 function ReportView({ report, loading, enriching, enrichError, error, onRefresh, onRetryEnrich }) {
-  const [reveal, setReveal] = (0, import_react31.useState)({});
-  const [explains, setExplains] = (0, import_react31.useState)({});
-  const reportRef = (0, import_react31.useRef)(null);
-  const reportGenRef = (0, import_react31.useRef)(0);
+  const [reveal, setReveal] = (0, import_react34.useState)({});
+  const [explains, setExplains] = (0, import_react34.useState)({});
+  const reportRef = (0, import_react34.useRef)(null);
+  const reportGenRef = (0, import_react34.useRef)(0);
   const { active, popPos, popRef, termRefs, cancelClose, closePopover, termHandlers } = useReportWordPopover({
     report,
     reportRef
   });
   const reportKey = report ? report.id || `${report.date || ""}|${report.title || ""}|${report.body || ""}` : "";
-  (0, import_react31.useEffect)(() => {
+  (0, import_react34.useEffect)(() => {
     reportGenRef.current += 1;
     setReveal({});
     setExplains({});
   }, [reportKey]);
   const body = report ? String(report.body || "") : "";
   const highlights = report && Array.isArray(report.highlights) ? report.highlights : [];
-  const paragraphs = (0, import_react31.useMemo)(() => body.split(/\n{2,}/).filter(Boolean), [body]);
-  const { segmentsByParagraph, matchedCount } = (0, import_react31.useMemo)(
+  const paragraphs = (0, import_react34.useMemo)(() => body.split(/\n{2,}/).filter(Boolean), [body]);
+  const { segmentsByParagraph, matchedCount } = (0, import_react34.useMemo)(
     () => segmentReportParagraphs(paragraphs, highlights),
     [paragraphs, highlights]
   );
-  const structure = (0, import_react31.useMemo)(() => {
+  const structure = (0, import_react34.useMemo)(() => {
     const list = report && Array.isArray(report.paragraphs) ? report.paragraphs : [];
     if (!list.length || list.length !== paragraphs.length) return null;
     let base = 0;
@@ -5492,7 +6199,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     });
     return revealable || items.some((it) => it.gist) || enriching && items.some((it) => it.groups) ? { items, revealable } : null;
   }, [report, paragraphs, segmentsByParagraph, enriching]);
-  const toggleGist = (0, import_react31.useCallback)((key) => {
+  const toggleGist = (0, import_react34.useCallback)((key) => {
     setReveal((prev) => {
       const next = { ...prev };
       if (next[key]) delete next[key];
@@ -5500,7 +6207,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       return next;
     });
   }, []);
-  const toggleSentence = (0, import_react31.useCallback)(
+  const toggleSentence = (0, import_react34.useCallback)(
     (key) => {
       const wasOpen = !!reveal[key];
       setReveal((prev) => {
@@ -5518,7 +6225,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     },
     [reveal]
   );
-  const handleExplainToggle = (0, import_react31.useCallback)(
+  const handleExplainToggle = (0, import_react34.useCallback)(
     async ({ key, pIdx, sIdx, sentence, paragraphText, retry = false }) => {
       const cur = explains[key];
       if (!retry && cur && cur.loading) return;
@@ -5563,10 +6270,10 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     [explains, report]
   );
   if (loading && !report) {
-    return /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-spin" }), "正在生成今日文章…");
+    return /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-spin" }), "正在生成今日文章…");
   }
   if (!report) {
-    return /* @__PURE__ */ import_react31.default.createElement("div", null, /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-loading" }, error ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-err" }, error) : "暂无文章。"), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-actions" }, /* @__PURE__ */ import_react31.default.createElement("button", { className: "eg-btn primary", onClick: onRefresh }, "生成今日文章")));
+    return /* @__PURE__ */ import_react34.default.createElement("div", null, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-loading" }, error ? /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-err" }, error) : "暂无文章。"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-actions" }, /* @__PURE__ */ import_react34.default.createElement("button", { className: "eg-btn primary", onClick: onRefresh }, "生成今日文章")));
   }
   const questions = report.questions || [];
   const wordCount = (body.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
@@ -5576,7 +6283,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
     0
   ) : 0;
   const footHint = enriching ? "中文译文、段意与翻译小题生成中…" : structure ? revealedCount ? `已看 ${revealedCount}/${structure.revealable} 句译文 · 点「为什么？」看语法与译法讲解` : "读不懂时点句子看译文，点「段意」看段落大意" : matchedCount ? "标黄词可悬停或点击查译，可随时换一篇" : "按当前内容方向生成，可随时换一篇";
-  return /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-report", ref: reportRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "r-top" }, /* @__PURE__ */ import_react31.default.createElement("h2", { className: "eg-rtitle" }, report.title || "Daily Report")), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rmeta-row" }, meta || enriching ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rmeta-left" }, meta ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rmeta" }, meta) : null, enriching ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-renrich-pill", role: "status", "aria-live": "polite" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-spin" }), "中文译文生成中…") : null) : /* @__PURE__ */ import_react31.default.createElement("span", null), /* @__PURE__ */ import_react31.default.createElement(
+  return /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-report", ref: reportRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "r-top" }, /* @__PURE__ */ import_react34.default.createElement("h2", { className: "eg-rtitle" }, report.title || "Daily Report")), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-rmeta-row" }, meta || enriching ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-rmeta-left" }, meta ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-rmeta" }, meta) : null, enriching ? /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-renrich-pill", role: "status", "aria-live": "polite" }, /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-spin" }), "中文译文生成中…") : null) : /* @__PURE__ */ import_react34.default.createElement("span", null), /* @__PURE__ */ import_react34.default.createElement(
     "button",
     {
       type: "button",
@@ -5586,7 +6293,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       title: "重新生成一篇今日文章"
     },
     loading ? "生成中…" : "↻ 换一篇"
-  )), report.fallback ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rnotice" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-rnotice-text" }, "生成未成功，当前显示内置示例文章", report.fallbackReason ? `（${report.fallbackReason}）` : ""), /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRefresh, disabled: loading }, "重试")) : null, enrichError && !enriching && !report.fallback ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rnotice is-err" }, /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-rnotice-text" }, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : null, error ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-rnotice is-err" }, error) : null, report.summary_zh ? /* @__PURE__ */ import_react31.default.createElement("p", { className: "eg-rsum" }, report.summary_zh) : null, segmentsByParagraph.map((segs, i) => /* @__PURE__ */ import_react31.default.createElement(
+  )), report.fallback ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-rnotice" }, /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-rnotice-text" }, "生成未成功，当前显示内置示例文章", report.fallbackReason ? `（${report.fallbackReason}）` : ""), /* @__PURE__ */ import_react34.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRefresh, disabled: loading }, "重试")) : null, enrichError && !enriching && !report.fallback ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-rnotice is-err" }, /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-rnotice-text" }, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react34.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : null, error ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-rnotice is-err" }, error) : null, report.summary_zh ? /* @__PURE__ */ import_react34.default.createElement("p", { className: "eg-rsum" }, report.summary_zh) : null, segmentsByParagraph.map((segs, i) => /* @__PURE__ */ import_react34.default.createElement(
     ReportParagraph,
     {
       key: i,
@@ -5604,7 +6311,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       onExplainToggle: handleExplainToggle,
       termHandlers
     }
-  )), /* @__PURE__ */ import_react31.default.createElement(
+  )), /* @__PURE__ */ import_react34.default.createElement(
     ReportWordPopover,
     {
       active,
@@ -5614,7 +6321,7 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       onLeave: termHandlers.onLeave,
       onClose: closePopover
     }
-  ), /* @__PURE__ */ import_react31.default.createElement(
+  ), /* @__PURE__ */ import_react34.default.createElement(
     ReportPractice,
     {
       report,
@@ -5623,23 +6330,23 @@ function ReportView({ report, loading, enriching, enrichError, error, onRefresh,
       enrichError,
       onRetryEnrich
     }
-  ), /* @__PURE__ */ import_react31.default.createElement("div", { className: "eg-report-foot" }, enrichError && !enriching ? /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-report-foot-err" }, /* @__PURE__ */ import_react31.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : /* @__PURE__ */ import_react31.default.createElement("span", { className: "eg-report-foot-hint" }, footHint), /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "eg-btn", onClick: onRefresh, onPointerDown: bounceButton, disabled: loading }, loading ? "生成中…" : "↻ 换一篇")));
+  ), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-report-foot" }, enrichError && !enriching ? /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-report-foot-err" }, /* @__PURE__ */ import_react34.default.createElement("span", null, enrichError), onRetryEnrich ? /* @__PURE__ */ import_react34.default.createElement("button", { type: "button", className: "eg-rslot-btn", onClick: onRetryEnrich }, "重试") : null) : /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-report-foot-hint" }, footHint), /* @__PURE__ */ import_react34.default.createElement("button", { type: "button", className: "eg-btn", onClick: onRefresh, onPointerDown: bounceButton, disabled: loading }, loading ? "生成中…" : "↻ 换一篇")));
 }
 
 // src/client/features/coach/CoachView.jsx
-var import_react33 = __toESM(require("react"), 1);
+var import_react36 = __toESM(require("react"), 1);
 
 // src/client/features/coach/CoachCard.jsx
-var import_react32 = __toESM(require("react"), 1);
+var import_react35 = __toESM(require("react"), 1);
 function renderStressedEnglish(text) {
   const src = String(text || "");
   if (!src) return null;
   const parts = src.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
-      return /* @__PURE__ */ import_react32.default.createElement("strong", { className: "eg-coach-stress", key: idx }, part.slice(2, -2));
+      return /* @__PURE__ */ import_react35.default.createElement("strong", { className: "eg-coach-stress", key: idx }, part.slice(2, -2));
     }
-    return /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, { key: idx }, part);
+    return /* @__PURE__ */ import_react35.default.createElement(import_react35.default.Fragment, { key: idx }, part);
   });
 }
 function stripStress(text) {
@@ -5669,7 +6376,7 @@ function scoreTone(score) {
 }
 function CoachCard({ entry, busy, onDelete }) {
   const { copied, copy } = useCopyFeedback(1500);
-  const [expanded, setExpanded] = (0, import_react32.useState)(false);
+  const [expanded, setExpanded] = (0, import_react35.useState)(false);
   const isZh2En = entry.mode === "zh2en";
   const plainSpoken = stripStress(entry.spokenEn);
   const highlights = Array.isArray(entry.highlights) ? entry.highlights : [];
@@ -5678,7 +6385,7 @@ function CoachCard({ entry, busy, onDelete }) {
   const handleCopy = () => {
     if (plainSpoken) copy(plainSpoken);
   };
-  return /* @__PURE__ */ import_react32.default.createElement("article", { className: "eg-coach-card " + (isZh2En ? "is-zh2en" : "is-en2zh") }, /* @__PURE__ */ import_react32.default.createElement("header", { className: "eg-coach-card-head" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-card-meta" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-dir " + (isZh2En ? "zh2en" : "en2zh") }, isZh2En ? "中→英" : entry.mixed ? "中英补全" : "英→中"), !isZh2En && entry.score !== null && entry.score !== void 0 ? /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-score " + scoreTone(entry.score) }, entry.score + " 分") : null, !isZh2En && entry.verdict ? /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-verdict" }, entry.verdict) : null, entry.createdAt ? /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-time" }, formatRelTime(entry.createdAt)) : null), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-card-actions" }, plainSpoken ? /* @__PURE__ */ import_react32.default.createElement(
+  return /* @__PURE__ */ import_react35.default.createElement("article", { className: "eg-coach-card " + (isZh2En ? "is-zh2en" : "is-en2zh") }, /* @__PURE__ */ import_react35.default.createElement("header", { className: "eg-coach-card-head" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-card-meta" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-dir " + (isZh2En ? "zh2en" : "en2zh") }, isZh2En ? "中→英" : entry.mixed ? "中英补全" : "英→中"), !isZh2En && entry.score !== null && entry.score !== void 0 ? /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-score " + scoreTone(entry.score) }, entry.score + " 分") : null, !isZh2En && entry.verdict ? /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-verdict" }, entry.verdict) : null, entry.createdAt ? /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-time" }, formatRelTime(entry.createdAt)) : null), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-card-actions" }, plainSpoken ? /* @__PURE__ */ import_react35.default.createElement(
     "button",
     {
       type: "button",
@@ -5687,7 +6394,7 @@ function CoachCard({ entry, busy, onDelete }) {
       title: isZh2En ? "复制口语英文" : "复制地道改写"
     },
     copied ? "已复制 ✓" : "复制"
-  ) : null, /* @__PURE__ */ import_react32.default.createElement(
+  ) : null, /* @__PURE__ */ import_react35.default.createElement(
     "button",
     {
       type: "button",
@@ -5698,7 +6405,7 @@ function CoachCard({ entry, busy, onDelete }) {
       onClick: () => onDelete && onDelete(entry.id)
     },
     "×"
-  ))), isZh2En ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-lbl" }, "原指令"), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-orig-txt" }, orig), isLongOrig ? /* @__PURE__ */ import_react32.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react32.default.createElement("span", null, "地道口语"), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为句内重读词")), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.casualEn ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-casual" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-lbl" }, "更随口"), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-casual-txt" }, renderStressedEnglish(entry.casualEn))) : null) : /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-lbl" }, "你说的"), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-orig-txt is-en" }, orig), isLongOrig ? /* @__PURE__ */ import_react32.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-back" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-lbl" }, "对方听来（中文回译）"), /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-back-txt" }, entry.summaryZh)), entry.asrHint ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-asr" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-asr-tag" }, "语音识别提醒"), /* @__PURE__ */ import_react32.default.createElement("span", null, entry.asrHint)) : null, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react32.default.createElement("span", null, "地道口语"), entry.score >= 92 ? /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-nat-tag" }, "表达很自然") : /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为重读词")), /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.tip ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-tip" }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-coach-tip-lbl" }, "点评"), /* @__PURE__ */ import_react32.default.createElement("span", null, entry.tip)) : null), highlights.length ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "eg-coach-hl" }, highlights.map((item, idx) => /* @__PURE__ */ import_react32.default.createElement("span", { className: "eg-hl-chip", key: idx }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react32.default.createElement("span", { className: "zh" }, item.zh)))) : null);
+  ))), isZh2En ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-lbl" }, "原指令"), /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-orig-txt" }, orig), isLongOrig ? /* @__PURE__ */ import_react35.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react35.default.createElement("span", null, "地道口语"), /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为句内重读词")), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.casualEn ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-casual" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-lbl" }, "更随口"), /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-casual-txt" }, renderStressedEnglish(entry.casualEn))) : null) : /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-card-body" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-orig" + (isLongOrig && !expanded ? " is-clamped" : "") }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-lbl" }, "你说的"), /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-orig-txt is-en" }, orig), isLongOrig ? /* @__PURE__ */ import_react35.default.createElement("button", { type: "button", className: "eg-coach-more", onClick: () => setExpanded((v) => !v) }, expanded ? "收起" : "展开") : null), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-back" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-lbl" }, "对方听来（中文回译）"), /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-back-txt" }, entry.summaryZh)), entry.asrHint ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-asr" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-asr-tag" }, "语音识别提醒"), /* @__PURE__ */ import_react35.default.createElement("span", null, entry.asrHint)) : null, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-en-box" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-box-lbl" }, /* @__PURE__ */ import_react35.default.createElement("span", null, "地道口语"), entry.score >= 92 ? /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-nat-tag" }, "表达很自然") : /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-rhythm-hint" }, "加粗为重读词")), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-en" }, renderStressedEnglish(entry.spokenEn))), entry.tip ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-tip" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-coach-tip-lbl" }, "点评"), /* @__PURE__ */ import_react35.default.createElement("span", null, entry.tip)) : null), highlights.length ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-coach-hl" }, highlights.map((item, idx) => /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-hl-chip", key: idx }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "en" }, item.en), /* @__PURE__ */ import_react35.default.createElement("span", { className: "zh" }, item.zh)))) : null);
 }
 
 // src/client/features/coach/CoachView.jsx
@@ -5713,7 +6420,7 @@ var FILTER_OPTIONS = [
   { id: "en2zh", label: "英→中" }
 ];
 function ModeSegmented({ value, busy, onChange }) {
-  return /* @__PURE__ */ import_react33.default.createElement(
+  return /* @__PURE__ */ import_react36.default.createElement(
     SlidingTabs,
     {
       items: MODE_OPTIONS,
@@ -5747,18 +6454,18 @@ function CoachView({ open, active, sessionId }) {
     deleteItem,
     clearAll
   } = useCoachFeed({ open, active, sessionId });
-  const [confirmClear, setConfirmClear] = (0, import_react33.useState)(false);
-  const [removingIds, setRemovingIds] = (0, import_react33.useState)({});
-  const removeTimersRef = (0, import_react33.useRef)({});
-  (0, import_react33.useEffect)(() => {
+  const [confirmClear, setConfirmClear] = (0, import_react36.useState)(false);
+  const [removingIds, setRemovingIds] = (0, import_react36.useState)({});
+  const removeTimersRef = (0, import_react36.useRef)({});
+  (0, import_react36.useEffect)(() => {
     setConfirmClear(false);
   }, [scope, modeFilter, entries.length]);
-  (0, import_react33.useEffect)(() => {
+  (0, import_react36.useEffect)(() => {
     if (!confirmClear) return void 0;
     const timer = setTimeout(() => setConfirmClear(false), 3500);
     return () => clearTimeout(timer);
   }, [confirmClear]);
-  (0, import_react33.useEffect)(() => {
+  (0, import_react36.useEffect)(() => {
     return () => {
       const timers = removeTimersRef.current;
       for (const k of Object.keys(timers)) clearTimeout(timers[k]);
@@ -5795,7 +6502,7 @@ function CoachView({ open, active, sessionId }) {
   const isFilteredEmpty = !hasEntries && !loading && !analyzing && modeFilter !== "all";
   const showFullBar = hasEntries || analyzing || isFilteredEmpty;
   const showMinimalBar = enabled && !showFullBar && !loading;
-  return /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach" }, showFullBar ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-bar" }, /* @__PURE__ */ import_react33.default.createElement(
+  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach" }, showFullBar ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-bar" }, /* @__PURE__ */ import_react36.default.createElement(
     SlidingTabs,
     {
       items: FILTER_OPTIONS,
@@ -5807,7 +6514,7 @@ function CoachView({ open, active, sessionId }) {
       itemClassName: "eg-coach-seg",
       indicatorClassName: "eg-seg-indicator eg-coach-seg-ind"
     }
-  ), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react33.default.createElement(
+  ), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5817,7 +6524,7 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setScope(scope === "session" ? "all" : "session")
     },
     "仅本会话"
-  ) : null, hasEntries ? /* @__PURE__ */ import_react33.default.createElement(
+  ) : null, hasEntries ? /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5827,7 +6534,7 @@ function CoachView({ open, active, sessionId }) {
       title: confirmClear ? "再次点击确认清空当前列表记录" : "清空当前列表记录"
     },
     confirmClear ? "确认清空？" : "清空"
-  ) : null, /* @__PURE__ */ import_react33.default.createElement(
+  ) : null, /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5839,7 +6546,7 @@ function CoachView({ open, active, sessionId }) {
       disabled: busy,
       onClick: () => toggleEnabled()
     }
-  ))) : showMinimalBar ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-bar is-minimal" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-coach-status" }, /* @__PURE__ */ import_react33.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react33.default.createElement("span", null, "伴随中")), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react33.default.createElement(
+  ))) : showMinimalBar ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-bar is-minimal" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-coach-status" }, /* @__PURE__ */ import_react36.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react36.default.createElement("span", null, "伴随中")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-bar-right" }, hasSession ? /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5849,7 +6556,7 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setScope(scope === "session" ? "all" : "session")
     },
     "仅本会话"
-  ) : null, /* @__PURE__ */ import_react33.default.createElement(
+  ) : null, /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5861,7 +6568,7 @@ function CoachView({ open, active, sessionId }) {
       disabled: busy,
       onClick: () => toggleEnabled(false)
     }
-  ))) : null, error ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-err" }, error) : null, !enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-coach-eyebrow" }, "真实工作流 · 静音伴随"), /* @__PURE__ */ import_react33.default.createElement("h2", { className: "eg-coach-title" }, "边干活，边练地道口语"), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-hints" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-coach-dir zh2en" }, "中→英"), /* @__PURE__ */ import_react33.default.createElement("span", null, "发中文指令，提炼地道口语英文与重读节奏")), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-coach-dir en2zh" }, "英→中"), /* @__PURE__ */ import_react33.default.createElement("span", null, "发英文指令，静默评分、中文回译核对与改写"))), /* @__PURE__ */ import_react33.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), /* @__PURE__ */ import_react33.default.createElement(
+  ))) : null, error ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-err" }, error) : null, !enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-coach-eyebrow" }, "真实工作流 · 静音伴随"), /* @__PURE__ */ import_react36.default.createElement("h2", { className: "eg-coach-title" }, "边干活，边练地道口语"), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-hints" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-coach-dir zh2en" }, "中→英"), /* @__PURE__ */ import_react36.default.createElement("span", null, "发中文指令，提炼地道口语英文与重读节奏")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-hint-row" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-coach-dir en2zh" }, "英→中"), /* @__PURE__ */ import_react36.default.createElement("span", null, "发英文指令，静默评分、中文回译核对与改写"))), /* @__PURE__ */ import_react36.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5870,7 +6577,7 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => toggleEnabled(true)
     },
     "开启口语伴随"
-  ), /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-footnote" }, "仅分析开启后的新消息 · 自动跳过代码与短口水话 · 不纳入复习队列")) : null, enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-listen-pill" }, /* @__PURE__ */ import_react33.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react33.default.createElement("span", null, "正在静默伴随")), /* @__PURE__ */ import_react33.default.createElement("p", { className: "eg-coach-sub" }, "直接在 DSH 对话框发中文或英文（含语音输入）即可，结果会静默出现在底部胶囊和这里。"), /* @__PURE__ */ import_react33.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), hasSession && scope === "session" ? /* @__PURE__ */ import_react33.default.createElement(
+  ), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-footnote" }, "仅分析开启后的新消息 · 自动跳过代码与短口水话 · 不纳入复习队列")) : null, enabled && !hasEntries && !loading && !analyzing && modeFilter === "all" ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-stage" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-listen-pill" }, /* @__PURE__ */ import_react36.default.createElement("i", { className: "eg-coach-dot", "aria-hidden": "true" }), /* @__PURE__ */ import_react36.default.createElement("span", null, "正在静默伴随")), /* @__PURE__ */ import_react36.default.createElement("p", { className: "eg-coach-sub" }, "直接在 DSH 对话框发中文或英文（含语音输入）即可，结果会静默出现在底部胶囊和这里。"), /* @__PURE__ */ import_react36.default.createElement(ModeSegmented, { value: liveCoachMode, busy, onChange: setCoachMode }), hasSession && scope === "session" ? /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5878,7 +6585,7 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setScope("all")
     },
     "查看全部会话历史记录"
-  ) : null, /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-footnote" }, "自动跳过代码、日志与极短确认语 · 不追溯历史消息")) : null, isFilteredEmpty ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-stage is-compact" }, /* @__PURE__ */ import_react33.default.createElement("p", { className: "eg-coach-sub" }, "当前筛选条件下暂无口语记录。"), /* @__PURE__ */ import_react33.default.createElement(
+  ) : null, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-footnote" }, "自动跳过代码、日志与极短确认语 · 不追溯历史消息")) : null, isFilteredEmpty ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-stage is-compact" }, /* @__PURE__ */ import_react36.default.createElement("p", { className: "eg-coach-sub" }, "当前筛选条件下暂无口语记录。"), /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
@@ -5886,22 +6593,22 @@ function CoachView({ open, active, sessionId }) {
       onClick: () => setModeFilter("all")
     },
     "显示全部方向"
-  )) : null, loading && !hasEntries ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-spin" }), "正在加载口语复盘流…") : null, analyzing ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-analyzing" }, /* @__PURE__ */ import_react33.default.createElement("span", { className: "eg-spin" }), /* @__PURE__ */ import_react33.default.createElement("span", null, "正在分析刚才发出的指令…")) : null, hasEntries ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-coach-list" }, entries.map((entry) => {
+  )) : null, loading && !hasEntries ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-spin" }), "正在加载口语复盘流…") : null, analyzing ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-analyzing" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-spin" }), /* @__PURE__ */ import_react36.default.createElement("span", null, "正在分析刚才发出的指令…")) : null, hasEntries ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-coach-list" }, entries.map((entry) => {
     const removing = Boolean(removingIds[entry.id]);
-    return /* @__PURE__ */ import_react33.default.createElement(
+    return /* @__PURE__ */ import_react36.default.createElement(
       "div",
       {
         key: entry.id,
         className: "eg-collapse eg-coach-item-collapse" + (removing ? "" : " open"),
         "aria-hidden": removing ? "true" : "false"
       },
-      /* @__PURE__ */ import_react33.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react33.default.createElement(CoachCard, { entry, busy: busy || removing, onDelete: handleDelete }))
+      /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react36.default.createElement(CoachCard, { entry, busy: busy || removing, onDelete: handleDelete }))
     );
   })) : null);
 }
 
 // src/client/features/dashboard/DashboardView.jsx
-var import_react40 = __toESM(require("react"), 1);
+var import_react43 = __toESM(require("react"), 1);
 
 // src/client/features/dashboard/dashboardHeatmap.js
 function pad2(n) {
@@ -6022,12 +6729,12 @@ function getPageItems(totalPages, currentPage) {
 }
 
 // src/client/features/dashboard/DashboardHeatmapCard.jsx
-var import_react34 = __toESM(require("react"), 1);
+var import_react37 = __toESM(require("react"), 1);
 var DOW_LABELS = ["", "一", "", "三", "", "五", ""];
 function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
-  const [tip, setTip] = (0, import_react34.useState)(null);
-  const cardRef = (0, import_react34.useRef)(null);
-  const scrollRef = (0, import_react34.useRef)(null);
+  const [tip, setTip] = (0, import_react37.useState)(null);
+  const cardRef = (0, import_react37.useRef)(null);
+  const scrollRef = (0, import_react37.useRef)(null);
   useIsoLayoutEffect(() => {
     setTip(null);
     const el = scrollRef.current;
@@ -6049,15 +6756,15 @@ function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
   const tipCell = tip ? tip.cell : null;
   const tipAct = tipCell && tipCell.activity;
   const tipText = tipCell ? tipAct ? tipCell.key + " · 单词 " + tipAct.words + " · 句子 " + tipAct.phrases : tipCell.key + " · 无学习记录" : "";
-  return /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-cal-card", ref: cardRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-head" }, rangeLabel + "共完成 " + grid.rangeTotal + " 项练习 · " + grid.rangeDays + " 天"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-wrap" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-dows", "aria-hidden": "true" }, DOW_LABELS.map((lbl, i) => /* @__PURE__ */ import_react34.default.createElement("span", { key: i }, lbl))), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-scroll", ref: scrollRef }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-inner" }, /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-months", style: { width: grid.weeks.length * 11 - 2 + "px" } }, grid.monthLabels.map((m) => /* @__PURE__ */ import_react34.default.createElement("span", { key: m.col, className: "eg-gh-month", style: { left: m.col * 11 + "px" } }, m.label))), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-grid", role: "grid", "aria-label": rangeLabel + "学习热力图" }, grid.weeks.map((week, ci) => /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-col", key: ci }, week.map((cell, ri) => {
+  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-cal-card", ref: cardRef, "data-nodrag": "true" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-head" }, rangeLabel + "共完成 " + grid.rangeTotal + " 项练习 · " + grid.rangeDays + " 天"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-wrap" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-dows", "aria-hidden": "true" }, DOW_LABELS.map((lbl, i) => /* @__PURE__ */ import_react37.default.createElement("span", { key: i }, lbl))), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-scroll", ref: scrollRef }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-inner" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-months", style: { width: grid.weeks.length * 11 - 2 + "px" } }, grid.monthLabels.map((m) => /* @__PURE__ */ import_react37.default.createElement("span", { key: m.col, className: "eg-gh-month", style: { left: m.col * 11 + "px" } }, m.label))), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-grid", role: "grid", "aria-label": rangeLabel + "学习热力图" }, grid.weeks.map((week, ci) => /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-col", key: ci }, week.map((cell, ri) => {
     if (cell.out) {
-      return /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-gh-cell out", key: ri, "aria-hidden": "true" });
+      return /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-gh-cell out", key: ri, "aria-hidden": "true" });
     }
     const has = Boolean(cell.activity && cell.activity.total > 0);
     const cls = ["eg-gh-cell", "l" + cell.level];
     if (has) cls.push("has");
     if (cell.isToday) cls.push("today");
-    return /* @__PURE__ */ import_react34.default.createElement(
+    return /* @__PURE__ */ import_react37.default.createElement(
       "button",
       {
         key: cell.key,
@@ -6071,11 +6778,11 @@ function DashboardHeatmapCard({ range, rangeLabel, grid, onSelectDay }) {
         onClick: has ? () => onSelectDay(cell.key) : void 0
       }
     );
-  }))))))), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-foot" }, /* @__PURE__ */ import_react34.default.createElement("span", { className: "eg-gh-hint" }, "点击绿色方块定位当日记录"), /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-dash-legend" }, "少", /* @__PURE__ */ import_react34.default.createElement("i", { className: "l0" }), /* @__PURE__ */ import_react34.default.createElement("i", { className: "l1" }), /* @__PURE__ */ import_react34.default.createElement("i", { className: "l2" }), /* @__PURE__ */ import_react34.default.createElement("i", { className: "l3" }), /* @__PURE__ */ import_react34.default.createElement("i", { className: "l4" }), "多")), tip ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "eg-gh-tip", role: "tooltip", style: { left: tip.x + "px", top: tip.y + "px" } }, tipText) : null);
+  }))))))), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-foot" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-gh-hint" }, "点击绿色方块定位当日记录"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-dash-legend" }, "少", /* @__PURE__ */ import_react37.default.createElement("i", { className: "l0" }), /* @__PURE__ */ import_react37.default.createElement("i", { className: "l1" }), /* @__PURE__ */ import_react37.default.createElement("i", { className: "l2" }), /* @__PURE__ */ import_react37.default.createElement("i", { className: "l3" }), /* @__PURE__ */ import_react37.default.createElement("i", { className: "l4" }), "多")), tip ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-gh-tip", role: "tooltip", style: { left: tip.x + "px", top: tip.y + "px" } }, tipText) : null);
 }
 
 // src/client/features/dashboard/DashboardHistoryList.jsx
-var import_react35 = __toESM(require("react"), 1);
+var import_react38 = __toESM(require("react"), 1);
 var WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 var WORD_LIMIT = 5;
 var PHRASE_LIMIT = 3;
@@ -6089,10 +6796,10 @@ function DashboardHistoryList({
   histHeadRef,
   onGoPage
 }) {
-  const [expanded, setExpanded] = (0, import_react35.useState)({});
-  const closeTimersRef = (0, import_react35.useRef)({});
-  const openRafsRef = (0, import_react35.useRef)({});
-  (0, import_react35.useEffect)(() => {
+  const [expanded, setExpanded] = (0, import_react38.useState)({});
+  const closeTimersRef = (0, import_react38.useRef)({});
+  const openRafsRef = (0, import_react38.useRef)({});
+  (0, import_react38.useEffect)(() => {
     return () => {
       const timers = closeTimersRef.current;
       for (const k of Object.keys(timers)) clearTimeout(timers[k]);
@@ -6148,9 +6855,9 @@ function DashboardHistoryList({
       });
     }
   };
-  const renderWordChip = (w, key, animCls, animStyle) => /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-wchip " + (w.ok ? "ok" : "bad") + animCls, style: animStyle, key, title: w.ok ? "拼对了" : "没拼对" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "w" }, w.en), w.zh ? /* @__PURE__ */ import_react35.default.createElement("span", { className: "m" }, w.zh) : null);
-  const renderPhraseRow = (p, key, animCls, animStyle) => /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-sent " + (p.ok ? "ok" : "bad") + animCls, style: animStyle, key }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "mark" }, p.ok ? "✓" : "✗"), /* @__PURE__ */ import_react35.default.createElement("div", { className: "body" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "zh" }, p.zh), p.en ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "en" }, p.en) : null));
-  const renderMoreBtn = (key, total, limit, state) => total > limit ? /* @__PURE__ */ import_react35.default.createElement(
+  const renderWordChip = (w, key, animCls, animStyle) => /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wchip " + (w.ok ? "ok" : "bad") + animCls, style: animStyle, key, title: w.ok ? "拼对了" : "没拼对" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "w" }, w.en), w.zh ? /* @__PURE__ */ import_react38.default.createElement("span", { className: "m" }, w.zh) : null);
+  const renderPhraseRow = (p, key, animCls, animStyle) => /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-sent " + (p.ok ? "ok" : "bad") + animCls, style: animStyle, key }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "mark" }, p.ok ? "✓" : "✗"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "body" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "zh" }, p.zh), p.en ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "en" }, p.en) : null));
+  const renderMoreBtn = (key, total, limit, state) => total > limit ? /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       className: "eg-more",
@@ -6160,7 +6867,7 @@ function DashboardHistoryList({
     },
     state === "open" || state === "opening" ? "收起" : "展开全部 · 共 " + total + " 条"
   ) : null;
-  return /* @__PURE__ */ import_react35.default.createElement("div", null, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-bar", ref: histHeadRef }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-title" }, "每日学习记录"), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-meta" }, "共 " + totalFilteredCount + " 天" + (totalPages > 1 ? " · 第 " + safePage + " / " + totalPages + " 页" : ""))), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist" }, pageRecords.map((rec) => {
+  return /* @__PURE__ */ import_react38.default.createElement("div", null, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-bar", ref: histHeadRef }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-title" }, "每日学习记录"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-meta" }, "共 " + totalFilteredCount + " 天" + (totalPages > 1 ? " · 第 " + safePage + " / " + totalPages + " 页" : ""))), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist" }, pageRecords.map((rec) => {
     const dt = /* @__PURE__ */ new Date(rec.day + "T00:00:00");
     const wd = WEEKDAYS[dt.getDay()];
     const t = rec.totals || {};
@@ -6174,31 +6881,31 @@ function DashboardHistoryList({
     const extraWords = allWords.slice(WORD_LIMIT);
     const headPhrases = allPhrases.slice(0, PHRASE_LIMIT);
     const extraPhrases = allPhrases.slice(PHRASE_LIMIT);
-    return /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-day" + (flashDay === rec.day ? " is-flash" : ""), id: "eg-hist-" + rec.day, key: rec.day }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-head" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-date" }, dt.getMonth() + 1 + "月" + dt.getDate() + "日", /* @__PURE__ */ import_react35.default.createElement("span", { className: "wd" }, "周" + wd)), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-count" }, "单词 " + (t.words || 0) + " · 句子 " + (t.phrases || 0))), allWords.length ? /* @__PURE__ */ import_react35.default.createElement("div", null, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-sub" }, "单词"), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wchips" }, headWords.map((w, i) => renderWordChip(w, "w" + i, "", void 0))), extraWords.length && (wState === "opening" || wState === "open" || wState === "closing") ? /* @__PURE__ */ import_react35.default.createElement(
+    return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-day" + (flashDay === rec.day ? " is-flash" : ""), id: "eg-hist-" + rec.day, key: rec.day }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-head" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-date" }, dt.getMonth() + 1 + "月" + dt.getDate() + "日", /* @__PURE__ */ import_react38.default.createElement("span", { className: "wd" }, "周" + wd)), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-count" }, "单词 " + (t.words || 0) + " · 句子 " + (t.phrases || 0))), allWords.length ? /* @__PURE__ */ import_react38.default.createElement("div", null, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-sub" }, "单词"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wchips" }, headWords.map((w, i) => renderWordChip(w, "w" + i, "", void 0))), extraWords.length && (wState === "opening" || wState === "open" || wState === "closing") ? /* @__PURE__ */ import_react38.default.createElement(
       "div",
       {
         className: "eg-extra-collapse" + (wState === "open" ? " open" : ""),
         "aria-hidden": wState === "open" ? "false" : "true"
       },
-      /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-wchips eg-extra-wchips" }, extraWords.map((w, idx) => {
+      /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wchips eg-extra-wchips" }, extraWords.map((w, idx) => {
         const animCls = wState === "closing" ? " is-leave" : " is-enter";
         const animStyle = wState === "closing" ? { "--ri": Math.min(extraWords.length - 1 - idx, 8) } : { "--i": Math.min(idx, 18) };
         return renderWordChip(w, "we" + idx, animCls, animStyle);
       })))
-    ) : null, renderMoreBtn(wKey, allWords.length, WORD_LIMIT, wState)) : null, allPhrases.length ? /* @__PURE__ */ import_react35.default.createElement("div", null, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-hist-sub" }, "句子"), /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-sents" }, headPhrases.map((p, i) => renderPhraseRow(p, "p" + i, "", void 0))), extraPhrases.length && (pState === "opening" || pState === "open" || pState === "closing") ? /* @__PURE__ */ import_react35.default.createElement(
+    ) : null, renderMoreBtn(wKey, allWords.length, WORD_LIMIT, wState)) : null, allPhrases.length ? /* @__PURE__ */ import_react38.default.createElement("div", null, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-hist-sub" }, "句子"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-sents" }, headPhrases.map((p, i) => renderPhraseRow(p, "p" + i, "", void 0))), extraPhrases.length && (pState === "opening" || pState === "open" || pState === "closing") ? /* @__PURE__ */ import_react38.default.createElement(
       "div",
       {
         className: "eg-extra-collapse" + (pState === "open" ? " open" : ""),
         "aria-hidden": pState === "open" ? "false" : "true"
       },
-      /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-sents eg-extra-sents" }, extraPhrases.map((p, idx) => {
+      /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-extra-inner" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-sents eg-extra-sents" }, extraPhrases.map((p, idx) => {
         const animCls = pState === "closing" ? " is-leave" : " is-enter";
         const animStyle = pState === "closing" ? { "--ri": Math.min(extraPhrases.length - 1 - idx, 8) } : { "--i": Math.min(idx, 12) };
         return renderPhraseRow(p, "pe" + idx, animCls, animStyle);
       })))
     ) : null, renderMoreBtn(pKey, allPhrases.length, PHRASE_LIMIT, pState)) : null);
-  })), totalPages > 1 ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "eg-pager", role: "navigation", "aria-label": "学习记录分页" }, /* @__PURE__ */ import_react35.default.createElement("button", { type: "button", className: "eg-pagebtn", disabled: safePage <= 1, onClick: () => onGoPage(safePage - 1) }, "‹ 上一页"), pageItems.map(
-    (it, i) => it === "..." ? /* @__PURE__ */ import_react35.default.createElement("span", { className: "eg-page-dots", key: "dots-" + i }, "…") : /* @__PURE__ */ import_react35.default.createElement(
+  })), totalPages > 1 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-pager", role: "navigation", "aria-label": "学习记录分页" }, /* @__PURE__ */ import_react38.default.createElement("button", { type: "button", className: "eg-pagebtn", disabled: safePage <= 1, onClick: () => onGoPage(safePage - 1) }, "‹ 上一页"), pageItems.map(
+    (it, i) => it === "..." ? /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-page-dots", key: "dots-" + i }, "…") : /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
@@ -6209,7 +6916,7 @@ function DashboardHistoryList({
       },
       String(it)
     )
-  ), /* @__PURE__ */ import_react35.default.createElement(
+  ), /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -6222,41 +6929,41 @@ function DashboardHistoryList({
 }
 
 // src/client/features/weekly/WeeklyView.jsx
-var import_react39 = __toESM(require("react"), 1);
+var import_react42 = __toESM(require("react"), 1);
 
 // src/client/features/weekly/WeeklyCharts.jsx
-var import_react36 = __toESM(require("react"), 1);
+var import_react39 = __toESM(require("react"), 1);
 function shortDate(day) {
   if (!day || typeof day !== "string") return "";
   return day.slice(5).replace("-", "/");
 }
 function DeltaPill({ value, unit = "" }) {
   if (value === null || value === void 0) return null;
-  if (value === 0) return /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-delta is-flat" }, "持平");
+  if (value === 0) return /* @__PURE__ */ import_react39.default.createElement("span", { className: "eg-wk-delta is-flat" }, "持平");
   const cls = value > 0 ? "is-up" : "is-down";
   const sign = value > 0 ? "+" : "";
-  return /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-delta " + cls }, sign, value, unit);
+  return /* @__PURE__ */ import_react39.default.createElement("span", { className: "eg-wk-delta " + cls }, sign, value, unit);
 }
 function DailyMiniChart({ breakdown }) {
   const days = Array.isArray(breakdown) ? breakdown : [];
   if (!days.length) return null;
   const maxTotal = Math.max(1, ...days.map((d) => Number(d.total) || 0));
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-chart-card" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-chart-head" }, /* @__PURE__ */ import_react36.default.createElement("span", null, "7 天活跃分布"), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-legend" }, /* @__PURE__ */ import_react36.default.createElement("span", null, /* @__PURE__ */ import_react36.default.createElement("i", { className: "is-word" }), "单词"), /* @__PURE__ */ import_react36.default.createElement("span", null, /* @__PURE__ */ import_react36.default.createElement("i", { className: "is-phrase" }), "短语"), /* @__PURE__ */ import_react36.default.createElement("span", null, /* @__PURE__ */ import_react36.default.createElement("i", { className: "is-coach" }), "口语"))), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bars" }, days.map((d) => {
+  return /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-chart-card" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-chart-head" }, /* @__PURE__ */ import_react39.default.createElement("span", null, "7 天活跃分布"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-legend" }, /* @__PURE__ */ import_react39.default.createElement("span", null, /* @__PURE__ */ import_react39.default.createElement("i", { className: "is-word" }), "单词"), /* @__PURE__ */ import_react39.default.createElement("span", null, /* @__PURE__ */ import_react39.default.createElement("i", { className: "is-phrase" }), "短语"), /* @__PURE__ */ import_react39.default.createElement("span", null, /* @__PURE__ */ import_react39.default.createElement("i", { className: "is-coach" }), "口语"))), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-bars" }, days.map((d) => {
     const total = Number(d.total) || 0;
     const wPct = total ? (Number(d.words) || 0) / maxTotal * 100 : 0;
     const pPct = total ? (Number(d.phrases) || 0) / maxTotal * 100 : 0;
     const cPct = total ? (Number(d.coach) || 0) / maxTotal * 100 : 0;
     const tip = `${d.day} · 共 ${total} 项（单词 ${d.words} · 短语 ${d.phrases} · 口语 ${d.coach}）`;
-    return /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bar-col", key: d.day, title: tip }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bar-track" }, total > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bar-stack" }, d.coach > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-seg is-coach", style: { height: cPct + "%" } }) : null, d.phrases > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-seg is-phrase", style: { height: pPct + "%" } }) : null, d.words > 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-seg is-word", style: { height: wPct + "%" } }) : null) : /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bar-empty" })), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bar-val" }, total || "·"), /* @__PURE__ */ import_react36.default.createElement("div", { className: "eg-wk-bar-day" }, shortDate(d.day)));
+    return /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-bar-col", key: d.day, title: tip }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-bar-track" }, total > 0 ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-bar-stack" }, d.coach > 0 ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-seg is-coach", style: { height: cPct + "%" } }) : null, d.phrases > 0 ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-seg is-phrase", style: { height: pPct + "%" } }) : null, d.words > 0 ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-seg is-word", style: { height: wPct + "%" } }) : null) : /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-bar-empty" })), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-bar-val" }, total || "·"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-bar-day" }, shortDate(d.day)));
   })));
 }
 function SourceTag({ source }) {
   const label = source === "word" ? "单词训练" : source === "phrase" ? "短语训练" : source === "coach" ? "口语伴随" : "综合";
-  return /* @__PURE__ */ import_react36.default.createElement("span", { className: "eg-wk-src is-" + (source || "cross") }, label);
+  return /* @__PURE__ */ import_react39.default.createElement("span", { className: "eg-wk-src is-" + (source || "cross") }, label);
 }
 
 // src/client/features/weekly/WeeklyHeader.jsx
-var import_react37 = __toESM(require("react"), 1);
+var import_react40 = __toESM(require("react"), 1);
 function WeeklyHeader({
   weekly,
   reports,
@@ -6273,11 +6980,11 @@ function WeeklyHeader({
 }) {
   const enabled = Boolean(weekly && weekly.enabled);
   const generating = Boolean(weekly && weekly.generating);
-  const [confirmDelId, setConfirmDelId] = (0, import_react37.useState)("");
-  (0, import_react37.useEffect)(() => {
+  const [confirmDelId, setConfirmDelId] = (0, import_react40.useState)("");
+  (0, import_react40.useEffect)(() => {
     setConfirmDelId("");
   }, [selectedId]);
-  (0, import_react37.useEffect)(() => {
+  (0, import_react40.useEffect)(() => {
     if (!confirmDelId) return void 0;
     const timer = setTimeout(() => setConfirmDelId(""), 3500);
     return () => clearTimeout(timer);
@@ -6292,7 +6999,7 @@ function WeeklyHeader({
     setConfirmDelId("");
     onDeleteReport(selected.id);
   };
-  return /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, null, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subbar" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subinfo" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subrow" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-status-dot" + (enabled ? " is-on" : ""), "aria-hidden": "true" }), /* @__PURE__ */ import_react37.default.createElement("span", { className: "eg-wk-sublabel" }, enabled ? formatDshStatusLabel(weekly.dshStatus) + " · " + formatScheduleLabel(weekly) : "周报订阅未开启（开启后创建 DSH 每 7 天定时任务）"))), /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-subactions" }, /* @__PURE__ */ import_react37.default.createElement(
+  return /* @__PURE__ */ import_react40.default.createElement(import_react40.default.Fragment, null, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-wk-subbar" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-wk-subinfo" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-wk-subrow" }, /* @__PURE__ */ import_react40.default.createElement("span", { className: "eg-wk-status-dot" + (enabled ? " is-on" : ""), "aria-hidden": "true" }), /* @__PURE__ */ import_react40.default.createElement("span", { className: "eg-wk-sublabel" }, enabled ? formatDshStatusLabel(weekly.dshStatus) + " · " + formatScheduleLabel(weekly) : "周报订阅未开启（开启后创建 DSH 每 7 天定时任务）"))), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-wk-subactions" }, /* @__PURE__ */ import_react40.default.createElement(
     "button",
     {
       type: "button",
@@ -6301,7 +7008,7 @@ function WeeklyHeader({
       onClick: onGenerateManual
     },
     busy || generating ? "生成中…" : "立即生成近 7 天"
-  ), /* @__PURE__ */ import_react37.default.createElement(
+  ), /* @__PURE__ */ import_react40.default.createElement(
     "button",
     {
       type: "button",
@@ -6312,11 +7019,11 @@ function WeeklyHeader({
       disabled: subBusy,
       onClick: onToggleSubscription
     }
-  ))), notice ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-notice" }, notice) : null, error ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-dash-error" }, error) : null, reports.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-archive" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "eg-wk-pills", role: "tablist", "aria-label": "历史周报期数" }, reports.map((r) => {
+  ))), notice ? /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-wk-notice" }, notice) : null, error ? /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash-error" }, error) : null, reports.length > 0 ? /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-wk-archive" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-wk-pills", role: "tablist", "aria-label": "历史周报期数" }, reports.map((r) => {
     const isSel = r.id === selectedId;
     const label = `${shortDate(r.startDay)}–${shortDate(r.endDay)}`;
     const tag = r.trigger === "scheduled" ? "定时" : "预览";
-    return /* @__PURE__ */ import_react37.default.createElement(
+    return /* @__PURE__ */ import_react40.default.createElement(
       "button",
       {
         type: "button",
@@ -6326,10 +7033,10 @@ function WeeklyHeader({
         className: "eg-wk-pill" + (isSel ? " active" : ""),
         onClick: () => onSelectId(r.id)
       },
-      /* @__PURE__ */ import_react37.default.createElement("span", null, label),
-      /* @__PURE__ */ import_react37.default.createElement("em", { className: "eg-wk-pill-tag" }, tag)
+      /* @__PURE__ */ import_react40.default.createElement("span", null, label),
+      /* @__PURE__ */ import_react40.default.createElement("em", { className: "eg-wk-pill-tag" }, tag)
     );
-  })), selected ? /* @__PURE__ */ import_react37.default.createElement(
+  })), selected ? /* @__PURE__ */ import_react40.default.createElement(
     "button",
     {
       type: "button",
@@ -6343,7 +7050,7 @@ function WeeklyHeader({
 }
 
 // src/client/features/weekly/WeeklyCards.jsx
-var import_react38 = __toESM(require("react"), 1);
+var import_react41 = __toESM(require("react"), 1);
 function WeeklyWordCard({ word, ai }) {
   const bankProg = word.bankProgress || {};
   const bankTotal = Number(bankProg.total) || 0;
@@ -6354,7 +7061,7 @@ function WeeklyWordCard({ word, ai }) {
   const forecast = word.reviewForecast || {};
   const forecastDaily = Array.isArray(forecast.daily) ? forecast.daily : [];
   const maxForecast = Math.max(1, ...forecastDaily.map((d) => Number(d.count) || 0));
-  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-title" }, "单词训练"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-meta" }, word.count > 0 ? `正确率 ${word.accuracy ?? 0}%${word.newlyMasteredCount ? ` · 新掌握 ${word.newlyMasteredCount} 词` : ""}` : "本周暂无拼写记录")), bankTotal > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-bankprog" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-bankprog-text" }, /* @__PURE__ */ import_react38.default.createElement("span", null, bankProg.bankName || "当前词库"), /* @__PURE__ */ import_react38.default.createElement("span", null, "已掌握 ", bankProg.mastered || 0, " · 学习中 ", bankProg.learning || 0, " / ", bankTotal)), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-progbar" }, masteredCount > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-prog-mastered", style: { width: masteredPct.toFixed(2) + "%" } }) : null, learningCount > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-prog-learning", style: { width: learningPct.toFixed(2) + "%" } }) : null)) : null, word.weakWords && word.weakWords.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "顽固 / 易错词（Top ", word.weakWords.length, "）"), /* @__PURE__ */ import_react38.default.createElement(
+  return /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-title" }, "单词训练"), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-meta" }, word.count > 0 ? `正确率 ${word.accuracy ?? 0}%${word.newlyMasteredCount ? ` · 新掌握 ${word.newlyMasteredCount} 词` : ""}` : "本周暂无拼写记录")), bankTotal > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-bankprog" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-bankprog-text" }, /* @__PURE__ */ import_react41.default.createElement("span", null, bankProg.bankName || "当前词库"), /* @__PURE__ */ import_react41.default.createElement("span", null, "已掌握 ", bankProg.mastered || 0, " · 学习中 ", bankProg.learning || 0, " / ", bankTotal)), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-progbar" }, masteredCount > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-prog-mastered", style: { width: masteredPct.toFixed(2) + "%" } }) : null, learningCount > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-prog-learning", style: { width: learningPct.toFixed(2) + "%" } }) : null)) : null, word.weakWords && word.weakWords.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "顽固 / 易错词（Top ", word.weakWords.length, "）"), /* @__PURE__ */ import_react41.default.createElement(
     "button",
     {
       type: "button",
@@ -6362,19 +7069,19 @@ function WeeklyWordCard({ word, ai }) {
       onClick: () => store.openWordReview()
     },
     "去复习 →"
-  )), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-chips" }, word.weakWords.map((w) => /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-chip" + (!w.ok ? " is-bad" : ""), key: w.en }, /* @__PURE__ */ import_react38.default.createElement("b", null, w.en), w.zh ? /* @__PURE__ */ import_react38.default.createElement("span", null, w.zh) : null, w.lapses > 0 ? /* @__PURE__ */ import_react38.default.createElement("em", null, "错", w.lapses) : null)))) : null, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "FSRS 复习预告"), /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-muted" }, "已到期 ", forecast.overdueNow || 0, " 词 · 未来 7 天 ", forecast.dueNext7Days || 0, " 词")), forecastDaily.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-forecast" }, forecastDaily.map((d) => /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-fc-col", key: d.day, title: `${d.day}：${d.count} 词到期` }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-fc-track" }, /* @__PURE__ */ import_react38.default.createElement(
+  )), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-chips" }, word.weakWords.map((w) => /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-chip" + (!w.ok ? " is-bad" : ""), key: w.en }, /* @__PURE__ */ import_react41.default.createElement("b", null, w.en), w.zh ? /* @__PURE__ */ import_react41.default.createElement("span", null, w.zh) : null, w.lapses > 0 ? /* @__PURE__ */ import_react41.default.createElement("em", null, "错", w.lapses) : null)))) : null, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "FSRS 复习预告"), /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-muted" }, "已到期 ", forecast.overdueNow || 0, " 词 · 未来 7 天 ", forecast.dueNext7Days || 0, " 词")), forecastDaily.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-forecast" }, forecastDaily.map((d) => /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-fc-col", key: d.day, title: `${d.day}：${d.count} 词到期` }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-fc-track" }, /* @__PURE__ */ import_react41.default.createElement(
     "div",
     {
       className: "eg-wk-fc-fill",
       style: { height: d.count ? Math.max(12, Math.round(d.count / maxForecast * 100)) + "%" : "0%" }
     }
-  )), /* @__PURE__ */ import_react38.default.createElement("span", null, d.count || "·")))) : null), ai && ai.wordInsight ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-insight" }, ai.wordInsight) : null);
+  )), /* @__PURE__ */ import_react41.default.createElement("span", null, d.count || "·")))) : null), ai && ai.wordInsight ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-insight" }, ai.wordInsight) : null);
 }
 function WeeklyPhraseCard({ phrase, ai }) {
-  const [samplesOpen, setSamplesOpen] = (0, import_react38.useState)(false);
+  const [samplesOpen, setSamplesOpen] = (0, import_react41.useState)(false);
   const buckets = phrase.scoreBuckets || { high: 0, mid: 0, low: 0 };
   const bucketTotal = buckets.high + buckets.mid + buckets.low;
-  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-title" }, "短语训练"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-meta" }, phrase.count > 0 ? `均分 ${phrase.avgScore ?? 0} · 通过率 ${phrase.accuracy ?? 0}%` : "本周暂无造句记录")), phrase.count > 0 ? /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, null, bucketTotal > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-buckets" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-bucket-bar" }, buckets.high > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "is-high", style: { width: buckets.high / bucketTotal * 100 + "%" } }) : null, buckets.mid > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "is-mid", style: { width: buckets.mid / bucketTotal * 100 + "%" } }) : null, buckets.low > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "is-low", style: { width: buckets.low / bucketTotal * 100 + "%" } }) : null), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-bucket-labels" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "优秀(≥85)：", buckets.high), /* @__PURE__ */ import_react38.default.createElement("span", null, "良好(65-84)：", buckets.mid), /* @__PURE__ */ import_react38.default.createElement("span", null, "待巩固(<65)：", buckets.low))) : null, phrase.weakSamples && phrase.weakSamples.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement(
+  return /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-title" }, "短语训练"), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-meta" }, phrase.count > 0 ? `均分 ${phrase.avgScore ?? 0} · 通过率 ${phrase.accuracy ?? 0}%` : "本周暂无造句记录")), phrase.count > 0 ? /* @__PURE__ */ import_react41.default.createElement(import_react41.default.Fragment, null, bucketTotal > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-buckets" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-bucket-bar" }, buckets.high > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "is-high", style: { width: buckets.high / bucketTotal * 100 + "%" } }) : null, buckets.mid > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "is-mid", style: { width: buckets.mid / bucketTotal * 100 + "%" } }) : null, buckets.low > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "is-low", style: { width: buckets.low / bucketTotal * 100 + "%" } }) : null), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-bucket-labels" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "优秀(≥85)：", buckets.high), /* @__PURE__ */ import_react41.default.createElement("span", null, "良好(65-84)：", buckets.mid), /* @__PURE__ */ import_react41.default.createElement("span", null, "待巩固(<65)：", buckets.low))) : null, phrase.weakSamples && phrase.weakSamples.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement(
     "button",
     {
       type: "button",
@@ -6382,12 +7089,12 @@ function WeeklyPhraseCard({ phrase, ai }) {
       "aria-expanded": samplesOpen ? "true" : "false",
       onClick: () => setSamplesOpen((v) => !v)
     },
-    /* @__PURE__ */ import_react38.default.createElement("span", null, "待巩固译句对照（", phrase.weakSamples.length, " 条）"),
-    /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-caret" + (samplesOpen ? " open" : ""), "aria-hidden": "true" }, "▸")
-  ), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-collapse" + (samplesOpen ? " open" : ""), "aria-hidden": samplesOpen ? "false" : "true" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-samples" }, phrase.weakSamples.map((s, idx) => /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-sample", key: idx }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-sample-head" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-sample-zh" }, s.zh), /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-score" + (s.score < 65 ? " is-low" : "") }, s.score, "分")), s.answer ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-sample-ans" }, "你的作答：", s.answer) : null, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-sample-ref" }, "参考译文：", s.en))))))) : null, ai && ai.phraseInsight ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-insight" }, ai.phraseInsight) : null) : /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-empty-inline" }, "在「短语训练」完成几句翻译后，这里会统计均分趋势与低分句复盘。"));
+    /* @__PURE__ */ import_react41.default.createElement("span", null, "待巩固译句对照（", phrase.weakSamples.length, " 条）"),
+    /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-caret" + (samplesOpen ? " open" : ""), "aria-hidden": "true" }, "▸")
+  ), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-collapse" + (samplesOpen ? " open" : ""), "aria-hidden": samplesOpen ? "false" : "true" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-samples" }, phrase.weakSamples.map((s, idx) => /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-sample", key: idx }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-sample-head" }, /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-sample-zh" }, s.zh), /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-score" + (s.score < 65 ? " is-low" : "") }, s.score, "分")), s.answer ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-sample-ans" }, "你的作答：", s.answer) : null, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-sample-ref" }, "参考译文：", s.en))))))) : null, ai && ai.phraseInsight ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-insight" }, ai.phraseInsight) : null) : /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-empty-inline" }, "在「短语训练」完成几句翻译后，这里会统计均分趋势与低分句复盘。"));
 }
 function WeeklyCoachCard({ coach, ai, copiedKey, onCopy }) {
-  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-title" }, "口语伴随"), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-meta" }, coach.total > 0 ? `中→英 ${coach.zh2enCount || 0} · 英→中 ${coach.en2zhCount || 0}${coach.en2zhAvgScore !== null && coach.en2zhAvgScore !== void 0 ? ` · 实战均分 ${coach.en2zhAvgScore}` : ""}` : "本周暂无伴随记录")), coach.total > 0 ? /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, null, coach.verdictDistribution && coach.verdictDistribution.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-chips" }, coach.verdictDistribution.map((v) => /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-chip", key: v.verdict }, /* @__PURE__ */ import_react38.default.createElement("b", null, v.verdict), /* @__PURE__ */ import_react38.default.createElement("em", null, "×", v.count))), coach.mixedCount > 0 ? /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-chip" }, /* @__PURE__ */ import_react38.default.createElement("b", null, "中英夹杂"), /* @__PURE__ */ import_react38.default.createElement("em", null, "×", coach.mixedCount)) : null) : null, coach.topHighlights && coach.topHighlights.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "高频地道表达")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-chips" }, coach.topHighlights.map((h) => /* @__PURE__ */ import_react38.default.createElement(
+  return /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-title" }, "口语伴随"), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-meta" }, coach.total > 0 ? `中→英 ${coach.zh2enCount || 0} · 英→中 ${coach.en2zhCount || 0}${coach.en2zhAvgScore !== null && coach.en2zhAvgScore !== void 0 ? ` · 实战均分 ${coach.en2zhAvgScore}` : ""}` : "本周暂无伴随记录")), coach.total > 0 ? /* @__PURE__ */ import_react41.default.createElement(import_react41.default.Fragment, null, coach.verdictDistribution && coach.verdictDistribution.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-chips" }, coach.verdictDistribution.map((v) => /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-chip", key: v.verdict }, /* @__PURE__ */ import_react41.default.createElement("b", null, v.verdict), /* @__PURE__ */ import_react41.default.createElement("em", null, "×", v.count))), coach.mixedCount > 0 ? /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-chip" }, /* @__PURE__ */ import_react41.default.createElement("b", null, "中英夹杂"), /* @__PURE__ */ import_react41.default.createElement("em", null, "×", coach.mixedCount)) : null) : null, coach.topHighlights && coach.topHighlights.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "高频地道表达")), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-chips" }, coach.topHighlights.map((h) => /* @__PURE__ */ import_react41.default.createElement(
     "button",
     {
       type: "button",
@@ -6396,14 +7103,14 @@ function WeeklyCoachCard({ coach, ai, copiedKey, onCopy }) {
       title: "点击复制表达",
       onClick: () => onCopy(h.en)
     },
-    /* @__PURE__ */ import_react38.default.createElement("b", null, h.en),
-    /* @__PURE__ */ import_react38.default.createElement("span", null, copiedKey === h.en ? "已复制" : h.zh),
-    h.count > 1 ? /* @__PURE__ */ import_react38.default.createElement("em", null, "×", h.count) : null
-  )))) : null, coach.asrHints && coach.asrHints.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "语音识别同音提醒")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-asr-list" }, coach.asrHints.map((a, idx) => /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-asr-item", key: idx }, /* @__PURE__ */ import_react38.default.createElement("span", null, a.asrHint))))) : null, ai && ai.coachInsight ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-insight" }, ai.coachInsight) : null) : /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-empty-inline" }, "开启「口语实战伴随」后，你在日常工作流中发出的中英文指令会自动沉淀为口语表达与评分复盘。"));
+    /* @__PURE__ */ import_react41.default.createElement("b", null, h.en),
+    /* @__PURE__ */ import_react41.default.createElement("span", null, copiedKey === h.en ? "已复制" : h.zh),
+    h.count > 1 ? /* @__PURE__ */ import_react41.default.createElement("em", null, "×", h.count) : null
+  )))) : null, coach.asrHints && coach.asrHints.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "语音识别同音提醒")), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-asr-list" }, coach.asrHints.map((a, idx) => /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-asr-item", key: idx }, /* @__PURE__ */ import_react41.default.createElement("span", null, a.asrHint))))) : null, ai && ai.coachInsight ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-insight" }, ai.coachInsight) : null) : /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-empty-inline" }, "开启「口语实战伴随」后，你在日常工作流中发出的中英文指令会自动沉淀为口语表达与评分复盘。"));
 }
 function WeeklyAiReviewCard({ ai, copiedKey, onCopy }) {
   if (!ai) return null;
-  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card is-ai" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-card-title" }, "AI 深度复盘 & 下周行动处方")), ai.weakPatterns && ai.weakPatterns.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "共性薄弱模式")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-patterns" }, ai.weakPatterns.map((p, idx) => /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-pattern", key: idx }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-pattern-top" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-pattern-tag" }, p.tag), /* @__PURE__ */ import_react38.default.createElement(SourceTag, { source: p.source })), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-pattern-detail" }, p.detail), p.example ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-pattern-ex" }, p.example) : null)))) : null, ai.topExpressions && ai.topExpressions.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "本周精选地道表达（点击复制）")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-exprs" }, ai.topExpressions.map((ex, idx) => /* @__PURE__ */ import_react38.default.createElement(
+  return /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card is-ai" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-head" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-card-title" }, "AI 深度复盘 & 下周行动处方")), ai.weakPatterns && ai.weakPatterns.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "共性薄弱模式")), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-patterns" }, ai.weakPatterns.map((p, idx) => /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-pattern", key: idx }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-pattern-top" }, /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-pattern-tag" }, p.tag), /* @__PURE__ */ import_react41.default.createElement(SourceTag, { source: p.source })), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-pattern-detail" }, p.detail), p.example ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-pattern-ex" }, p.example) : null)))) : null, ai.topExpressions && ai.topExpressions.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "本周精选地道表达（点击复制）")), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-exprs" }, ai.topExpressions.map((ex, idx) => /* @__PURE__ */ import_react41.default.createElement(
     "button",
     {
       type: "button",
@@ -6411,10 +7118,10 @@ function WeeklyAiReviewCard({ ai, copiedKey, onCopy }) {
       key: idx,
       onClick: () => onCopy(ex.en)
     },
-    /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-expr-top" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-expr-en" }, ex.en), /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-expr-copy" }, copiedKey === ex.en ? "已复制" : "复制")),
-    /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-expr-zh" }, ex.zh),
-    ex.note ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-expr-note" }, ex.note) : null
-  )))) : null, ai.nextWeekPlan && ai.nextWeekPlan.length > 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react38.default.createElement("span", null, "下周练习处方")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-plan" }, ai.nextWeekPlan.map((step, idx) => /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-plan-item", key: idx }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "eg-wk-plan-num" }, idx + 1), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-plan-body" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-plan-title" }, step.title), /* @__PURE__ */ import_react38.default.createElement("div", { className: "eg-wk-plan-detail" }, step.detail)))))) : null);
+    /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-expr-top" }, /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-expr-en" }, ex.en), /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-expr-copy" }, copiedKey === ex.en ? "已复制" : "复制")),
+    /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-expr-zh" }, ex.zh),
+    ex.note ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-expr-note" }, ex.note) : null
+  )))) : null, ai.nextWeekPlan && ai.nextWeekPlan.length > 0 ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subsec" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-subhead" }, /* @__PURE__ */ import_react41.default.createElement("span", null, "下周练习处方")), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-plan" }, ai.nextWeekPlan.map((step, idx) => /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-plan-item", key: idx }, /* @__PURE__ */ import_react41.default.createElement("span", { className: "eg-wk-plan-num" }, idx + 1), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-plan-body" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-plan-title" }, step.title), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-wk-plan-detail" }, step.detail)))))) : null);
 }
 
 // src/client/features/weekly/WeeklyView.jsx
@@ -6450,7 +7157,7 @@ function WeeklyView({ open, active }) {
   const periodDays = Number(period.days) || 7;
   const activeDays = Number(ov.activeDays) || 0;
   const denomDays = Math.max(periodDays, activeDays);
-  return /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk" }, /* @__PURE__ */ import_react39.default.createElement(
+  return /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk" }, /* @__PURE__ */ import_react42.default.createElement(
     WeeklyHeader,
     {
       weekly,
@@ -6466,7 +7173,7 @@ function WeeklyView({ open, active }) {
       onDeleteReport: deleteReport,
       onToggleSubscription: toggleSubscription
     }
-  ), loading && !reports.length ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react39.default.createElement("span", { className: "eg-spin" }), "正在加载学习周报…") : !selected ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-empty" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-empty-title" }, "还没有学习周报"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-empty-desc" }, "开启右上角订阅后，插件会在 DSH 内置定时任务中创建每 7 天一次的推送任务；你也可以随时点击「立即生成近 7 天」先行预览复盘。")) : /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-content" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-hero" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-hero-top" }, /* @__PURE__ */ import_react39.default.createElement("span", { className: "eg-wk-period" }, period.startDay || selected.startDay, " ～ ", period.endDay || selected.endDay), /* @__PURE__ */ import_react39.default.createElement("span", { className: "eg-wk-badge " + (selected.trigger === "scheduled" ? "is-sched" : "is-manual") }, selected.trigger === "scheduled" ? "定时推送" : "手动预览")), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-headline" }, selected.headline || "本周学习复盘"), ai && ai.overallSummary ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-summary" }, ai.overallSummary) : null, selected.aiStatus === "fallback" ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-fallback-bar" }, /* @__PURE__ */ import_react39.default.createElement("span", null, "当前为纯统计基础周报（未生成 AI 深度点评）。"), /* @__PURE__ */ import_react39.default.createElement(
+  ), loading && !reports.length ? /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react42.default.createElement("span", { className: "eg-spin" }), "正在加载学习周报…") : !selected ? /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-empty" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-empty-title" }, "还没有学习周报"), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-empty-desc" }, "开启右上角订阅后，插件会在 DSH 内置定时任务中创建每 7 天一次的推送任务；你也可以随时点击「立即生成近 7 天」先行预览复盘。")) : /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-content" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-hero" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-hero-top" }, /* @__PURE__ */ import_react42.default.createElement("span", { className: "eg-wk-period" }, period.startDay || selected.startDay, " ～ ", period.endDay || selected.endDay), /* @__PURE__ */ import_react42.default.createElement("span", { className: "eg-wk-badge " + (selected.trigger === "scheduled" ? "is-sched" : "is-manual") }, selected.trigger === "scheduled" ? "定时推送" : "手动预览")), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-headline" }, selected.headline || "本周学习复盘"), ai && ai.overallSummary ? /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-summary" }, ai.overallSummary) : null, selected.aiStatus === "fallback" ? /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-fallback-bar" }, /* @__PURE__ */ import_react42.default.createElement("span", null, "当前为纯统计基础周报（未生成 AI 深度点评）。"), /* @__PURE__ */ import_react42.default.createElement(
     "button",
     {
       type: "button",
@@ -6475,7 +7182,7 @@ function WeeklyView({ open, active }) {
       onClick: enrichCurrent
     },
     enriching ? "分析中…" : "补全 AI 复盘"
-  )) : null), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpis" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-label" }, "活跃天数"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-val" }, activeDays, /* @__PURE__ */ import_react39.default.createElement("small", null, "/", denomDays, "天")), /* @__PURE__ */ import_react39.default.createElement(DeltaPill, { value: ov.activeDaysDelta, unit: "天" })), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-label" }, "单词训练"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-val" }, word.count || 0, /* @__PURE__ */ import_react39.default.createElement("small", null, "词")), /* @__PURE__ */ import_react39.default.createElement(DeltaPill, { value: word.countDelta, unit: "词" })), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-label" }, "短语训练"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-val" }, phrase.count || 0, /* @__PURE__ */ import_react39.default.createElement("small", null, "句")), /* @__PURE__ */ import_react39.default.createElement(DeltaPill, { value: phrase.countDelta, unit: "句" })), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-label" }, "口语伴随"), /* @__PURE__ */ import_react39.default.createElement("div", { className: "eg-wk-kpi-val" }, coach.total || 0, /* @__PURE__ */ import_react39.default.createElement("small", null, "条")), /* @__PURE__ */ import_react39.default.createElement(DeltaPill, { value: coach.totalDelta, unit: "条" }))), /* @__PURE__ */ import_react39.default.createElement(DailyMiniChart, { breakdown: ov.dailyBreakdown }), /* @__PURE__ */ import_react39.default.createElement(WeeklyWordCard, { word, ai }), /* @__PURE__ */ import_react39.default.createElement(WeeklyPhraseCard, { phrase, ai }), /* @__PURE__ */ import_react39.default.createElement(WeeklyCoachCard, { coach, ai, copiedKey, onCopy: copyText }), /* @__PURE__ */ import_react39.default.createElement(WeeklyAiReviewCard, { ai, copiedKey, onCopy: copyText })));
+  )) : null), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpis" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-label" }, "活跃天数"), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-val" }, activeDays, /* @__PURE__ */ import_react42.default.createElement("small", null, "/", denomDays, "天")), /* @__PURE__ */ import_react42.default.createElement(DeltaPill, { value: ov.activeDaysDelta, unit: "天" })), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-label" }, "单词训练"), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-val" }, word.count || 0, /* @__PURE__ */ import_react42.default.createElement("small", null, "词")), /* @__PURE__ */ import_react42.default.createElement(DeltaPill, { value: word.countDelta, unit: "词" })), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-label" }, "短语训练"), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-val" }, phrase.count || 0, /* @__PURE__ */ import_react42.default.createElement("small", null, "句")), /* @__PURE__ */ import_react42.default.createElement(DeltaPill, { value: phrase.countDelta, unit: "句" })), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi" }, /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-label" }, "口语伴随"), /* @__PURE__ */ import_react42.default.createElement("div", { className: "eg-wk-kpi-val" }, coach.total || 0, /* @__PURE__ */ import_react42.default.createElement("small", null, "条")), /* @__PURE__ */ import_react42.default.createElement(DeltaPill, { value: coach.totalDelta, unit: "条" }))), /* @__PURE__ */ import_react42.default.createElement(DailyMiniChart, { breakdown: ov.dailyBreakdown }), /* @__PURE__ */ import_react42.default.createElement(WeeklyWordCard, { word, ai }), /* @__PURE__ */ import_react42.default.createElement(WeeklyPhraseCard, { phrase, ai }), /* @__PURE__ */ import_react42.default.createElement(WeeklyCoachCard, { coach, ai, copiedKey, onCopy: copyText }), /* @__PURE__ */ import_react42.default.createElement(WeeklyAiReviewCard, { ai, copiedKey, onCopy: copyText })));
 }
 
 // src/client/features/dashboard/DashboardView.jsx
@@ -6493,27 +7200,27 @@ function DashboardView({ open = true, active = true }) {
     }),
     shallowEqual
   );
-  const [view, setView] = (0, import_react40.useState)(() => openWeeklyRequest ? "weekly" : "heatmap");
-  const lastWeeklyTickRef = (0, import_react40.useRef)(openWeeklyRequest ? openWeeklyRequest.tick : 0);
-  const [data, setData] = (0, import_react40.useState)(() => cachedDashboard);
-  const [loading, setLoading] = (0, import_react40.useState)(() => !cachedDashboard);
-  const [error, setError] = (0, import_react40.useState)("");
-  const [range, setRange] = (0, import_react40.useState)("last-year");
-  const [page, setPage] = (0, import_react40.useState)(1);
-  const [flashDay, setFlashDay] = (0, import_react40.useState)("");
-  const flashTimerRef = (0, import_react40.useRef)(null);
-  const pendingJumpRef = (0, import_react40.useRef)("");
-  const histHeadRef = (0, import_react40.useRef)(null);
-  (0, import_react40.useEffect)(() => {
+  const [view, setView] = (0, import_react43.useState)(() => openWeeklyRequest ? "weekly" : "heatmap");
+  const lastWeeklyTickRef = (0, import_react43.useRef)(openWeeklyRequest ? openWeeklyRequest.tick : 0);
+  const [data, setData] = (0, import_react43.useState)(() => cachedDashboard);
+  const [loading, setLoading] = (0, import_react43.useState)(() => !cachedDashboard);
+  const [error, setError] = (0, import_react43.useState)("");
+  const [range, setRange] = (0, import_react43.useState)("last-year");
+  const [page, setPage] = (0, import_react43.useState)(1);
+  const [flashDay, setFlashDay] = (0, import_react43.useState)("");
+  const flashTimerRef = (0, import_react43.useRef)(null);
+  const pendingJumpRef = (0, import_react43.useRef)("");
+  const histHeadRef = (0, import_react43.useRef)(null);
+  (0, import_react43.useEffect)(() => {
     const req = openWeeklyRequest;
     if (!req || !req.tick || req.tick === lastWeeklyTickRef.current) return;
     lastWeeklyTickRef.current = req.tick;
     setView("weekly");
   }, [openWeeklyRequest]);
-  (0, import_react40.useEffect)(() => {
+  (0, import_react43.useEffect)(() => {
     return () => clearTimeout(flashTimerRef.current);
   }, []);
-  const load = (0, import_react40.useCallback)(async () => {
+  const load = (0, import_react43.useCallback)(async () => {
     if (!cachedDashboard) setLoading(true);
     setError("");
     try {
@@ -6526,11 +7233,11 @@ function DashboardView({ open = true, active = true }) {
       setLoading(false);
     }
   }, []);
-  (0, import_react40.useEffect)(() => {
+  (0, import_react43.useEffect)(() => {
     if (dataRev > 0) invalidateDashboardCache();
     load();
   }, [dataRev, load]);
-  const activity = (0, import_react40.useMemo)(() => {
+  const activity = (0, import_react43.useMemo)(() => {
     const map = {};
     if (data && Array.isArray(data.activity)) {
       for (const a of data.activity) map[a.day] = a;
@@ -6540,7 +7247,7 @@ function DashboardView({ open = true, active = true }) {
   const today = data ? data.today : null;
   const streak = data ? data.streak || 0 : 0;
   const totals = data && data.totals ? data.totals : { days: 0, words: 0, phrases: 0 };
-  const years = (0, import_react40.useMemo)(() => {
+  const years = (0, import_react43.useMemo)(() => {
     const set = /* @__PURE__ */ new Set();
     const currentYear = (today || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)).slice(0, 4);
     if (/^\d{4}$/.test(currentYear)) set.add(currentYear);
@@ -6550,12 +7257,12 @@ function DashboardView({ open = true, active = true }) {
     }
     return Array.from(set).sort((a, b) => b.localeCompare(a)).slice(0, 4);
   }, [activity, today]);
-  const grid = (0, import_react40.useMemo)(
+  const grid = (0, import_react43.useMemo)(
     () => buildContributionGrid({ todayStr: today, range, activityMap: activity }),
     [today, range, activity]
   );
-  const records = (0, import_react40.useMemo)(() => data && Array.isArray(data.days) ? data.days : [], [data]);
-  const filteredRecords = (0, import_react40.useMemo)(
+  const records = (0, import_react43.useMemo)(() => data && Array.isArray(data.days) ? data.days : [], [data]);
+  const filteredRecords = (0, import_react43.useMemo)(
     () => records.filter((r) => {
       const day = String(r && r.day || "");
       return day >= grid.startKey && day <= grid.endKey;
@@ -6564,15 +7271,15 @@ function DashboardView({ open = true, active = true }) {
   );
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
   const safePage = Math.max(1, Math.min(page, totalPages));
-  const pageRecords = (0, import_react40.useMemo)(
+  const pageRecords = (0, import_react43.useMemo)(
     () => filteredRecords.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
     [filteredRecords, safePage]
   );
-  const pageItems = (0, import_react40.useMemo)(() => getPageItems(totalPages, safePage), [totalPages, safePage]);
+  const pageItems = (0, import_react43.useMemo)(() => getPageItems(totalPages, safePage), [totalPages, safePage]);
   useIsoLayoutEffect(() => {
     setPage(1);
   }, [range, data]);
-  const scrollAndFlash = (0, import_react40.useCallback)((day) => {
+  const scrollAndFlash = (0, import_react43.useCallback)((day) => {
     try {
       const el = document.getElementById("eg-hist-" + day);
       if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -6585,7 +7292,7 @@ function DashboardView({ open = true, active = true }) {
       flashTimerRef.current = setTimeout(() => setFlashDay(""), 1200);
     }, 20);
   }, []);
-  (0, import_react40.useEffect)(() => {
+  (0, import_react43.useEffect)(() => {
     const pendingDay = pendingJumpRef.current;
     if (!pendingDay) return;
     if (!pageRecords.some((r) => r.day === pendingDay)) return;
@@ -6617,7 +7324,7 @@ function DashboardView({ open = true, active = true }) {
     }
   };
   if (loading && !data) {
-    return /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react40.default.createElement("span", { className: "eg-spin" }), "正在加载看板…"));
+    return /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-loading" }, /* @__PURE__ */ import_react43.default.createElement("span", { className: "eg-spin" }), "正在加载看板…"));
   }
   const rangeLabel = range === "last-year" ? "近一年" : range + " 年";
   const subtabItems = [
@@ -6628,7 +7335,7 @@ function DashboardView({ open = true, active = true }) {
     { id: "last-year", label: "近一年" },
     ...years.map((y) => ({ id: y, label: y }))
   ];
-  return /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash-top" }, /* @__PURE__ */ import_react40.default.createElement(
+  return /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash" }, /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash-top" }, /* @__PURE__ */ import_react43.default.createElement(
     SlidingTabs,
     {
       items: subtabItems,
@@ -6639,7 +7346,7 @@ function DashboardView({ open = true, active = true }) {
       itemClassName: "eg-dash-subtab",
       measureDeps: [weeklyUnread]
     }
-  ), view === "heatmap" ? /* @__PURE__ */ import_react40.default.createElement(
+  ), view === "heatmap" ? /* @__PURE__ */ import_react43.default.createElement(
     SlidingTabs,
     {
       items: rangeItems,
@@ -6650,7 +7357,7 @@ function DashboardView({ open = true, active = true }) {
       itemClassName: "eg-rangebtn",
       measureDeps: [years.length]
     }
-  ) : null), view === "weekly" ? /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash-panel", key: "weekly" }, /* @__PURE__ */ import_react40.default.createElement(WeeklyView, { open, active: active && view === "weekly" })) : /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash-panel", key: "heatmap" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash-sum" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react40.default.createElement("b", null, streak), /* @__PURE__ */ import_react40.default.createElement("span", { title: "连续学习天数" }, "连续")), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react40.default.createElement("b", null, totals.words || 0), /* @__PURE__ */ import_react40.default.createElement("span", { title: "累计单词" }, "单词")), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react40.default.createElement("b", null, totals.phrases || 0), /* @__PURE__ */ import_react40.default.createElement("span", { title: "累计句子" }, "句子")), /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react40.default.createElement("b", null, totals.days || 0), /* @__PURE__ */ import_react40.default.createElement("span", { title: "累计学习天数" }, "累计"))), /* @__PURE__ */ import_react40.default.createElement(DashboardHeatmapCard, { range, rangeLabel, grid, onSelectDay: jumpTo }), error ? /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash-error" }, error) : null, filteredRecords.length ? /* @__PURE__ */ import_react40.default.createElement(
+  ) : null), view === "weekly" ? /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash-panel", key: "weekly" }, /* @__PURE__ */ import_react43.default.createElement(WeeklyView, { open, active: active && view === "weekly" })) : /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash-panel", key: "heatmap" }, /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash-sum" }, /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react43.default.createElement("b", null, streak), /* @__PURE__ */ import_react43.default.createElement("span", { title: "连续学习天数" }, "连续")), /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react43.default.createElement("b", null, totals.words || 0), /* @__PURE__ */ import_react43.default.createElement("span", { title: "累计单词" }, "单词")), /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react43.default.createElement("b", null, totals.phrases || 0), /* @__PURE__ */ import_react43.default.createElement("span", { title: "累计句子" }, "句子")), /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-stat" }, /* @__PURE__ */ import_react43.default.createElement("b", null, totals.days || 0), /* @__PURE__ */ import_react43.default.createElement("span", { title: "累计学习天数" }, "累计"))), /* @__PURE__ */ import_react43.default.createElement(DashboardHeatmapCard, { range, rangeLabel, grid, onSelectDay: jumpTo }), error ? /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash-error" }, error) : null, filteredRecords.length ? /* @__PURE__ */ import_react43.default.createElement(
     DashboardHistoryList,
     {
       pageRecords,
@@ -6662,24 +7369,24 @@ function DashboardView({ open = true, active = true }) {
       histHeadRef,
       onGoPage: goPage
     }
-  ) : /* @__PURE__ */ import_react40.default.createElement("div", { className: "eg-dash-empty" }, loading ? "正在加载…" : records.length ? rangeLabel + "还没有详细学习记录。" : "还没有学习记录，去练几题吧。")));
+  ) : /* @__PURE__ */ import_react43.default.createElement("div", { className: "eg-dash-empty" }, loading ? "正在加载…" : records.length ? rangeLabel + "还没有详细学习记录。" : "还没有学习记录，去练几题吧。")));
 }
 
 // src/client/features/settings/SettingsView.jsx
-var import_react51 = __toESM(require("react"), 1);
+var import_react54 = __toESM(require("react"), 1);
 
 // src/client/features/settings/SettingsWordBankImport.jsx
-var import_react41 = __toESM(require("react"), 1);
+var import_react44 = __toESM(require("react"), 1);
 function SettingsWordBankImport({ onClose, onImported }) {
-  const [name, setName] = (0, import_react41.useState)("");
-  const [filename, setFilename] = (0, import_react41.useState)("");
-  const [content, setContent] = (0, import_react41.useState)("");
-  const [preview, setPreview] = (0, import_react41.useState)(null);
-  const [busy, setBusy] = (0, import_react41.useState)(false);
-  const [error, setError] = (0, import_react41.useState)("");
-  const [over, setOver] = (0, import_react41.useState)(false);
-  const fileRef = (0, import_react41.useRef)(null);
-  const readFile = (0, import_react41.useCallback)(async (file) => {
+  const [name, setName] = (0, import_react44.useState)("");
+  const [filename, setFilename] = (0, import_react44.useState)("");
+  const [content, setContent] = (0, import_react44.useState)("");
+  const [preview, setPreview] = (0, import_react44.useState)(null);
+  const [busy, setBusy] = (0, import_react44.useState)(false);
+  const [error, setError] = (0, import_react44.useState)("");
+  const [over, setOver] = (0, import_react44.useState)(false);
+  const fileRef = (0, import_react44.useRef)(null);
+  const readFile = (0, import_react44.useCallback)(async (file) => {
     if (!file) return;
     setError("");
     try {
@@ -6698,7 +7405,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       setError("读取文件失败：" + (e.message || e));
     }
   }, []);
-  const doPreview = (0, import_react41.useCallback)(async () => {
+  const doPreview = (0, import_react44.useCallback)(async () => {
     if (!content.trim() || busy) return;
     setBusy(true);
     setError("");
@@ -6710,7 +7417,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       setBusy(false);
     }
   }, [content, filename, busy]);
-  const doImport = (0, import_react41.useCallback)(async () => {
+  const doImport = (0, import_react44.useCallback)(async () => {
     if (!preview || !preview.valid || busy) return;
     setBusy(true);
     setError("");
@@ -6730,7 +7437,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (file) readFile(file);
   };
-  return /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-import", "data-nodrag": "true" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-import-head" }, /* @__PURE__ */ import_react41.default.createElement("div", null, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-import-title" }, "导入词库"), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-import-sub" }, "CSV/TSV/TXT/JSON")), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-import-actions" }, /* @__PURE__ */ import_react41.default.createElement(
+  return /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-import", "data-nodrag": "true" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-import-head" }, /* @__PURE__ */ import_react44.default.createElement("div", null, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-import-title" }, "导入词库"), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-import-sub" }, "CSV/TSV/TXT/JSON")), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-import-actions" }, /* @__PURE__ */ import_react44.default.createElement(
     "button",
     {
       className: "eg-filebtn",
@@ -6742,7 +7449,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       }
     },
     filename ? "换文件" : "选择文件"
-  ), /* @__PURE__ */ import_react41.default.createElement("button", { className: "eg-import-back", onClick: onClose }, "← 返回"))), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-field" }, /* @__PURE__ */ import_react41.default.createElement("label", { htmlFor: "eg-bank-name" }, "词库名称"), /* @__PURE__ */ import_react41.default.createElement(
+  ), /* @__PURE__ */ import_react44.default.createElement("button", { className: "eg-import-back", onClick: onClose }, "← 返回"))), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-field" }, /* @__PURE__ */ import_react44.default.createElement("label", { htmlFor: "eg-bank-name" }, "词库名称"), /* @__PURE__ */ import_react44.default.createElement(
     "input",
     {
       id: "eg-bank-name",
@@ -6752,7 +7459,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       placeholder: "例如：CET-6 核心词",
       onChange: (e) => setName(e.target.value)
     }
-  )), /* @__PURE__ */ import_react41.default.createElement(
+  )), /* @__PURE__ */ import_react44.default.createElement(
     "div",
     {
       className: "eg-textarea-wrap" + (over ? " over" : ""),
@@ -6767,7 +7474,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
       onDragLeave: () => setOver(false),
       onDrop
     },
-    /* @__PURE__ */ import_react41.default.createElement(
+    /* @__PURE__ */ import_react44.default.createElement(
       "textarea",
       {
         className: "eg-textarea",
@@ -6780,7 +7487,7 @@ function SettingsWordBankImport({ onClose, onImported }) {
         }
       }
     ),
-    /* @__PURE__ */ import_react41.default.createElement(
+    /* @__PURE__ */ import_react44.default.createElement(
       "input",
       {
         ref: fileRef,
@@ -6794,25 +7501,25 @@ function SettingsWordBankImport({ onClose, onImported }) {
         }
       }
     )
-  ), /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-import-foot" }, /* @__PURE__ */ import_react41.default.createElement("button", { className: "eg-btn primary", onClick: doPreview, disabled: busy || !content.trim() }, busy ? "解析中…" : "解析预览"), /* @__PURE__ */ import_react41.default.createElement("button", { className: "eg-btn ghost", onClick: doImport, disabled: busy || !preview || !preview.valid }, preview && preview.valid ? "导入 " + preview.valid + " 条" : "导入")), error ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-err" }, error) : null, preview ? /* @__PURE__ */ import_react41.default.createElement("div", null, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-preview" }, /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-preview-top" }, /* @__PURE__ */ import_react41.default.createElement("strong", null, "识别到 " + preview.valid + " 条"), /* @__PURE__ */ import_react41.default.createElement("span", null, String(preview.format || "").toUpperCase() + (preview.hasHeader ? " · 含表头" : "") + (preview.skippedCount ? " · 跳过 " + preview.skippedCount + " 行" : ""))), (preview.sample || []).map((item, i) => {
+  ), /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-import-foot" }, /* @__PURE__ */ import_react44.default.createElement("button", { className: "eg-btn primary", onClick: doPreview, disabled: busy || !content.trim() }, busy ? "解析中…" : "解析预览"), /* @__PURE__ */ import_react44.default.createElement("button", { className: "eg-btn ghost", onClick: doImport, disabled: busy || !preview || !preview.valid }, preview && preview.valid ? "导入 " + preview.valid + " 条" : "导入")), error ? /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-err" }, error) : null, preview ? /* @__PURE__ */ import_react44.default.createElement("div", null, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-preview" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-preview-top" }, /* @__PURE__ */ import_react44.default.createElement("strong", null, "识别到 " + preview.valid + " 条"), /* @__PURE__ */ import_react44.default.createElement("span", null, String(preview.format || "").toUpperCase() + (preview.hasHeader ? " · 含表头" : "") + (preview.skippedCount ? " · 跳过 " + preview.skippedCount + " 行" : ""))), (preview.sample || []).map((item, i) => {
     const ph = item.uk || item.us ? [item.uk ? "英 /" + item.uk + "/" : "", item.us ? "美 /" + item.us + "/" : ""].filter(Boolean).join(" · ") : item.phonetic ? "/" + item.phonetic + "/" : "";
-    return /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-preview-row", key: i }, /* @__PURE__ */ import_react41.default.createElement("span", { className: "w" }, item.word, ph ? /* @__PURE__ */ import_react41.default.createElement("span", { className: "ph" }, ph) : null), /* @__PURE__ */ import_react41.default.createElement("span", { className: "m" }, item.meaning), item.example ? /* @__PURE__ */ import_react41.default.createElement("span", { className: "ex" }, item.example) : null);
-  })), preview.errors && preview.errors.length ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "eg-preview-errors" }, preview.errors.map((e, i) => /* @__PURE__ */ import_react41.default.createElement("div", { className: "er", key: i }, "第 " + e.line + " 行：" + e.reason))) : null) : null);
+    return /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-preview-row", key: i }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "w" }, item.word, ph ? /* @__PURE__ */ import_react44.default.createElement("span", { className: "ph" }, ph) : null), /* @__PURE__ */ import_react44.default.createElement("span", { className: "m" }, item.meaning), item.example ? /* @__PURE__ */ import_react44.default.createElement("span", { className: "ex" }, item.example) : null);
+  })), preview.errors && preview.errors.length ? /* @__PURE__ */ import_react44.default.createElement("div", { className: "eg-preview-errors" }, preview.errors.map((e, i) => /* @__PURE__ */ import_react44.default.createElement("div", { className: "er", key: i }, "第 " + e.line + " 行：" + e.reason))) : null) : null);
 }
 
 // src/client/features/settings/useSettings.js
-var import_react43 = require("react");
+var import_react46 = require("react");
 
 // src/client/features/settings/useSettingsWordBanks.js
-var import_react42 = require("react");
+var import_react45 = require("react");
 var cachedBanks = null;
 function useSettingsWordBanks({ setError, onWordBankChange }) {
-  const [bankData, setBankData] = (0, import_react42.useState)(() => cachedBanks);
-  const [bankNotice, setBankNotice] = (0, import_react42.useState)("");
-  const bankQueueRef = (0, import_react42.useRef)(Promise.resolve());
-  const bankSeqRef = (0, import_react42.useRef)(0);
-  const lastConfirmedBanksRef = (0, import_react42.useRef)(cachedBanks);
-  const syncBanks = (0, import_react42.useCallback)((banksRes) => {
+  const [bankData, setBankData] = (0, import_react45.useState)(() => cachedBanks);
+  const [bankNotice, setBankNotice] = (0, import_react45.useState)("");
+  const bankQueueRef = (0, import_react45.useRef)(Promise.resolve());
+  const bankSeqRef = (0, import_react45.useRef)(0);
+  const lastConfirmedBanksRef = (0, import_react45.useRef)(cachedBanks);
+  const syncBanks = (0, import_react45.useCallback)((banksRes) => {
     if (banksRes && Array.isArray(banksRes.banks)) {
       cachedBanks = banksRes;
       lastConfirmedBanksRef.current = banksRes;
@@ -6824,7 +7531,7 @@ function useSettingsWordBanks({ setError, onWordBankChange }) {
   const builtinBanks = banks.filter((b) => b.builtin !== false);
   const customBanks = banks.filter((b) => b.builtin === false);
   const activeBankObj = banks.find((b) => b.id === activeBankId);
-  const chooseBank = (0, import_react42.useCallback)(
+  const chooseBank = (0, import_react45.useCallback)(
     (id) => {
       if (!id || id === activeBankId) return void 0;
       const seq = ++bankSeqRef.current;
@@ -6868,7 +7575,7 @@ function useSettingsWordBanks({ setError, onWordBankChange }) {
     },
     [activeBankId, setError, onWordBankChange]
   );
-  const removeBank = (0, import_react42.useCallback)(
+  const removeBank = (0, import_react45.useCallback)(
     async (id) => {
       const wasActive = id === activeBankId;
       setError("");
@@ -6890,7 +7597,7 @@ function useSettingsWordBanks({ setError, onWordBankChange }) {
     },
     [activeBankId, banks, setError, onWordBankChange]
   );
-  const handleBankImported = (0, import_react42.useCallback)(
+  const handleBankImported = (0, import_react45.useCallback)(
     async (res) => {
       setBankNotice("已导入「" + res.bank.name + "」" + res.bank.count + " 条");
       try {
@@ -6934,14 +7641,14 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
     }),
     shallowEqual
   );
-  const [data, setData] = (0, import_react43.useState)(() => cachedSettings);
-  const [weeklyBusy, setWeeklyBusy] = (0, import_react43.useState)(false);
-  const [error, setError] = (0, import_react43.useState)("");
-  const [loading, setLoading] = (0, import_react43.useState)(() => !cachedSettings);
-  const queueRef = (0, import_react43.useRef)(Promise.resolve());
-  const seqRef = (0, import_react43.useRef)(0);
-  const lastConfirmedRef = (0, import_react43.useRef)(cachedSettings);
-  const customTopicsRef = (0, import_react43.useRef)(
+  const [data, setData] = (0, import_react46.useState)(() => cachedSettings);
+  const [weeklyBusy, setWeeklyBusy] = (0, import_react46.useState)(false);
+  const [error, setError] = (0, import_react46.useState)("");
+  const [loading, setLoading] = (0, import_react46.useState)(() => !cachedSettings);
+  const queueRef = (0, import_react46.useRef)(Promise.resolve());
+  const seqRef = (0, import_react46.useRef)(0);
+  const lastConfirmedRef = (0, import_react46.useRef)(cachedSettings);
+  const customTopicsRef = (0, import_react46.useRef)(
     cachedSettings && cachedSettings.settings && cachedSettings.settings.customTopics || []
   );
   const {
@@ -6957,7 +7664,7 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
     removeBank,
     handleBankImported
   } = useSettingsWordBanks({ setError, onWordBankChange });
-  const load = (0, import_react43.useCallback)(async () => {
+  const load = (0, import_react46.useCallback)(async () => {
     if (!cachedSettings) setLoading(true);
     try {
       const [settingsRes, banksRes, weeklyRes] = await Promise.all([
@@ -6981,10 +7688,10 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
       setLoading(false);
     }
   }, [syncBanks]);
-  (0, import_react43.useEffect)(() => {
+  (0, import_react46.useEffect)(() => {
     load();
   }, [load]);
-  const save = (0, import_react43.useCallback)(
+  const save = (0, import_react46.useCallback)(
     (patchOrBuilder, changeScope, optimisticOverride) => {
       const seq = ++seqRef.current;
       setError("");
@@ -7207,10 +7914,10 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
 }
 
 // src/client/features/settings/SettingsPracticeSection.jsx
-var import_react46 = __toESM(require("react"), 1);
+var import_react49 = __toESM(require("react"), 1);
 
 // src/client/components/SegmentedChoice.jsx
-var import_react44 = __toESM(require("react"), 1);
+var import_react47 = __toESM(require("react"), 1);
 function SegmentedChoice({
   className = "eg-effort-list",
   items,
@@ -7223,7 +7930,7 @@ function SegmentedChoice({
   showDetail = true,
   children
 }) {
-  const [hovered, setHovered] = (0, import_react44.useState)(null);
+  const [hovered, setHovered] = (0, import_react47.useState)(null);
   const list = Array.isArray(items) ? items : [];
   const activeObj = list.find((item) => item.id === value) || list[0] || null;
   const shownObj = (hovered ? list.find((item) => item.id === hovered) : null) || activeObj;
@@ -7231,9 +7938,9 @@ function SegmentedChoice({
     setHovered(id);
     if (onHoverChange) onHoverChange(id);
   };
-  return /* @__PURE__ */ import_react44.default.createElement(import_react44.default.Fragment, null, /* @__PURE__ */ import_react44.default.createElement("div", { className, onMouseLeave: () => setHover(null) }, list.map((item) => {
+  return /* @__PURE__ */ import_react47.default.createElement(import_react47.default.Fragment, null, /* @__PURE__ */ import_react47.default.createElement("div", { className, onMouseLeave: () => setHover(null) }, list.map((item) => {
     const isActive = item.id === value;
-    return /* @__PURE__ */ import_react44.default.createElement(
+    return /* @__PURE__ */ import_react47.default.createElement(
       "button",
       {
         type: "button",
@@ -7251,14 +7958,14 @@ function SegmentedChoice({
         },
         onClick: () => onSelect && onSelect(item.id)
       },
-      /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-effort-label" }, item.label),
-      item.desc ? /* @__PURE__ */ import_react44.default.createElement("span", { className: "eg-effort-desc" }, item.desc) : null
+      /* @__PURE__ */ import_react47.default.createElement("span", { className: "eg-effort-label" }, item.label),
+      item.desc ? /* @__PURE__ */ import_react47.default.createElement("span", { className: "eg-effort-desc" }, item.desc) : null
     );
-  })), typeof children === "function" ? children(shownObj, activeObj) : children, showDetail && shownObj && shownObj.detail ? /* @__PURE__ */ import_react44.default.createElement("div", { className: detailClassName }, shownObj.detail) : null);
+  })), typeof children === "function" ? children(shownObj, activeObj) : children, showDetail && shownObj && shownObj.detail ? /* @__PURE__ */ import_react47.default.createElement("div", { className: detailClassName }, shownObj.detail) : null);
 }
 
 // src/client/components/SwitchRow.jsx
-var import_react45 = __toESM(require("react"), 1);
+var import_react48 = __toESM(require("react"), 1);
 function SwitchRow({
   title,
   desc,
@@ -7269,7 +7976,7 @@ function SwitchRow({
   onToggle,
   children
 }) {
-  return /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-title" }, title), desc ? /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-desc" }, desc) : null, note ? /* @__PURE__ */ import_react45.default.createElement("div", { className: "eg-setting-note" }, note) : null), /* @__PURE__ */ import_react45.default.createElement(
+  return /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-head" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-title" }, title), desc ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-desc" }, desc) : null, note ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-note" }, note) : null), /* @__PURE__ */ import_react48.default.createElement(
     "button",
     {
       type: "button",
@@ -7306,7 +8013,7 @@ function SettingsPracticeSection({
   const selectableEfforts = effortOptions.filter((item) => item.id !== "off");
   const currentEffort = activeReasoningEffort || "off";
   const thinkingOn = currentEffort !== "off";
-  const lastEnabledRef = (0, import_react46.useRef)("low");
+  const lastEnabledRef = (0, import_react49.useRef)("low");
   const phoneticOptions = Array.isArray(phoneticModes) ? phoneticModes : [];
   const currentPhoneticMode = activePhoneticMode || "ipa";
   const coachOptions = Array.isArray(liveCoachModes) ? liveCoachModes : [];
@@ -7316,13 +8023,13 @@ function SettingsPracticeSection({
   const weeklyOn = Boolean(weekly ? weekly.enabled : settings && settings.weeklyReport);
   const weeklySchedLabel = formatScheduleLabel(weekly);
   const weeklyDshStatus = formatDshStatusLabel(weekly && weekly.dshStatus);
-  (0, import_react46.useEffect)(() => {
+  (0, import_react49.useEffect)(() => {
     if (currentEffort && currentEffort !== "off") {
       lastEnabledRef.current = currentEffort;
     }
   }, [currentEffort]);
   const activeEffortObj = selectableEfforts.find((item) => item.id === currentEffort) || selectableEfforts[0] || null;
-  return /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-section-label" }, "练习偏好")), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react46.default.createElement(
+  return /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-section-label" }, "练习偏好")), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react49.default.createElement(
     SwitchRow,
     {
       title: "庆祝效果",
@@ -7331,7 +8038,7 @@ function SettingsPracticeSection({
       checked: Boolean(settings.confetti),
       onToggle: () => onSave({ confetti: !settings.confetti }, false)
     }
-  ), /* @__PURE__ */ import_react46.default.createElement(
+  ), /* @__PURE__ */ import_react49.default.createElement(
     SwitchRow,
     {
       title: "单词首字母提醒",
@@ -7339,7 +8046,7 @@ function SettingsPracticeSection({
       checked: Boolean(settings.wordFirstLetterHint),
       onToggle: () => onSave({ wordFirstLetterHint: !settings.wordFirstLetterHint }, false)
     }
-  ), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-title" }, "发音标注"), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-desc" }, "控制单词拼写反馈中的读音展示方式（静音工作场景推荐开启通俗拼读）。")), /* @__PURE__ */ import_react46.default.createElement(
+  ), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-title" }, "发音标注"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-desc" }, "控制单词拼写反馈中的读音展示方式（静音工作场景推荐开启通俗拼读）。")), /* @__PURE__ */ import_react49.default.createElement(
     SegmentedChoice,
     {
       className: "eg-phonetic-mode-list",
@@ -7350,9 +8057,9 @@ function SettingsPracticeSection({
     },
     (shown) => {
       const previewMode = shown && shown.id || currentPhoneticMode;
-      return /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-phonetic-preview", "aria-label": "发音标注示例" }, /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-phonetic-preview-word" }, "accommodate"), previewMode === "ipa" || previewMode === "both" ? /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-phonetic-preview-ipa" }, "/əˈkɑməˌdeɪt/") : null, previewMode === "respelling" || previewMode === "both" ? /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-phonetic-preview-respell" }, "e-", /* @__PURE__ */ import_react46.default.createElement("strong", null, "KA"), "-me-deit") : null);
+      return /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-phonetic-preview", "aria-label": "发音标注示例" }, /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-phonetic-preview-word" }, "accommodate"), previewMode === "ipa" || previewMode === "both" ? /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-phonetic-preview-ipa" }, "/əˈkɑməˌdeɪt/") : null, previewMode === "respelling" || previewMode === "both" ? /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-phonetic-preview-respell" }, "e-", /* @__PURE__ */ import_react49.default.createElement("strong", null, "KA"), "-me-deit") : null);
     }
-  )), /* @__PURE__ */ import_react46.default.createElement(
+  )), /* @__PURE__ */ import_react49.default.createElement(
     SwitchRow,
     {
       title: "深度思考",
@@ -7360,7 +8067,7 @@ function SettingsPracticeSection({
       checked: thinkingOn,
       onToggle: () => onChooseReasoningEffort(thinkingOn ? "off" : lastEnabledRef.current || "low")
     },
-    /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-collapse" + (thinkingOn ? " open" : ""), "aria-hidden": thinkingOn ? "false" : "true" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-sub-title" }, "思考强度"), activeEffortObj ? /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-effort-badge" }, activeEffortObj.label + (activeEffortObj.desc ? " · " + activeEffortObj.desc : "")) : null), /* @__PURE__ */ import_react46.default.createElement(
+    /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse" + (thinkingOn ? " open" : ""), "aria-hidden": thinkingOn ? "false" : "true" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-sub-title" }, "思考强度"), activeEffortObj ? /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-effort-badge" }, activeEffortObj.label + (activeEffortObj.desc ? " · " + activeEffortObj.desc : "")) : null), /* @__PURE__ */ import_react49.default.createElement(
       SegmentedChoice,
       {
         className: "eg-effort-list",
@@ -7370,7 +8077,7 @@ function SettingsPracticeSection({
         onSelect: onChooseReasoningEffort
       }
     ))))
-  ), /* @__PURE__ */ import_react46.default.createElement(
+  ), /* @__PURE__ */ import_react49.default.createElement(
     SwitchRow,
     {
       title: "口语实战伴随",
@@ -7378,7 +8085,7 @@ function SettingsPracticeSection({
       checked: liveCoachOn,
       onToggle: () => onSave({ liveCoach: !liveCoachOn }, false)
     },
-    /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-collapse" + (liveCoachOn ? " open" : ""), "aria-hidden": liveCoachOn ? "false" : "true" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-sub-title" }, "监听方向"), activeCoachObj ? /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-effort-badge" }, activeCoachObj.label + (activeCoachObj.desc ? " · " + activeCoachObj.desc : "")) : null), /* @__PURE__ */ import_react46.default.createElement(
+    /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse" + (liveCoachOn ? " open" : ""), "aria-hidden": liveCoachOn ? "false" : "true" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-sub is-stack" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-effort-head" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-sub-title" }, "监听方向"), activeCoachObj ? /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-effort-badge" }, activeCoachObj.label + (activeCoachObj.desc ? " · " + activeCoachObj.desc : "")) : null), /* @__PURE__ */ import_react49.default.createElement(
       SegmentedChoice,
       {
         className: "eg-phonetic-mode-list",
@@ -7388,7 +8095,7 @@ function SettingsPracticeSection({
         onSelect: onChooseLiveCoachMode
       }
     ))))
-  ), /* @__PURE__ */ import_react46.default.createElement(
+  ), /* @__PURE__ */ import_react49.default.createElement(
     SwitchRow,
     {
       title: "学习周报订阅",
@@ -7397,7 +8104,7 @@ function SettingsPracticeSection({
       disabled: weeklyBusy,
       onToggle: () => onToggleWeekly && onToggleWeekly()
     },
-    /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-collapse" + (weeklyOn ? " open" : ""), "aria-hidden": weeklyOn ? "false" : "true" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-sub-title" }, weeklyDshStatus + " · " + weeklySchedLabel), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-desc" }, "可在 DSH「定时任务」页面统一查看、暂停或修改推送时间；周报正文与历史归档同步保存在「看板 → 学习周报」。")), typeof onOpenWeekly === "function" ? /* @__PURE__ */ import_react46.default.createElement(
+    /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse" + (weeklyOn ? " open" : ""), "aria-hidden": weeklyOn ? "false" : "true" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-sub-title" }, weeklyDshStatus + " · " + weeklySchedLabel), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-desc" }, "可在 DSH「定时任务」页面统一查看、暂停或修改推送时间；周报正文与历史归档同步保存在「看板 → 学习周报」。")), typeof onOpenWeekly === "function" ? /* @__PURE__ */ import_react49.default.createElement(
       "button",
       {
         type: "button",
@@ -7407,7 +8114,7 @@ function SettingsPracticeSection({
       },
       "查看周报"
     ) : null)))
-  ), /* @__PURE__ */ import_react46.default.createElement(
+  ), /* @__PURE__ */ import_react49.default.createElement(
     SwitchRow,
     {
       title: "会话关联",
@@ -7415,7 +8122,7 @@ function SettingsPracticeSection({
       checked: Boolean(settings.sessionLink),
       onToggle: () => onSave({ sessionLink: !settings.sessionLink }, "phrase")
     }
-  ), /* @__PURE__ */ import_react46.default.createElement(
+  ), /* @__PURE__ */ import_react49.default.createElement(
     SwitchRow,
     {
       title: "词库关联",
@@ -7424,13 +8131,13 @@ function SettingsPracticeSection({
       checked: Boolean(settings.bankLink),
       onToggle: () => onSave({ bankLink: !settings.bankLink }, true)
     },
-    /* @__PURE__ */ import_react46.default.createElement(
+    /* @__PURE__ */ import_react49.default.createElement(
       "div",
       {
         className: "eg-collapse" + (settings.bankLink ? " open" : ""),
         "aria-hidden": settings.bankLink ? "false" : "true"
       },
-      /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-sub-title" }, "重试次数"), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-setting-desc" }, "生成的句子或文章没用到词库词时，再试几次（0–5）。")), /* @__PURE__ */ import_react46.default.createElement("div", { className: "eg-stepper" }, /* @__PURE__ */ import_react46.default.createElement(
+      /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-collapse-inner" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-sub" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-sub-title" }, "重试次数"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-desc" }, "生成的句子或文章没用到词库词时，再试几次（0–5）。")), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-stepper" }, /* @__PURE__ */ import_react49.default.createElement(
         "button",
         {
           type: "button",
@@ -7441,7 +8148,7 @@ function SettingsPracticeSection({
           onClick: () => onSetRetries(settings.bankRetries - 1)
         },
         "−"
-      ), /* @__PURE__ */ import_react46.default.createElement("span", { className: "eg-stepper-value" }, String(settings.bankRetries)), /* @__PURE__ */ import_react46.default.createElement(
+      ), /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-stepper-value" }, String(settings.bankRetries)), /* @__PURE__ */ import_react49.default.createElement(
         "button",
         {
           type: "button",
@@ -7458,7 +8165,7 @@ function SettingsPracticeSection({
 }
 
 // src/client/features/settings/SettingsWordBankSection.jsx
-var import_react47 = __toESM(require("react"), 1);
+var import_react50 = __toESM(require("react"), 1);
 function SettingsWordBankSection({
   activeBankId,
   activeBankObj,
@@ -7469,7 +8176,7 @@ function SettingsWordBankSection({
   onRemoveBank,
   onStartImport
 }) {
-  return /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-section-label" }, "单词词库"), activeBankObj ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-active-badge", title: "当前词库：" + activeBankObj.name }, /* @__PURE__ */ import_react47.default.createElement("span", null, shortBankName(activeBankObj.name) + " · " + activeBankObj.count + " 词")) : null), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "选择单词训练与词库关联使用的词库；记忆进度跨词库通用。"), builtinBanks.length ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-bank-list" }, builtinBanks.map((b) => /* @__PURE__ */ import_react47.default.createElement(
+  return /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-section-label" }, "单词词库"), activeBankObj ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-active-badge", title: "当前词库：" + activeBankObj.name }, /* @__PURE__ */ import_react50.default.createElement("span", null, shortBankName(activeBankObj.name) + " · " + activeBankObj.count + " 词")) : null), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "选择单词训练与词库关联使用的词库；记忆进度跨词库通用。"), builtinBanks.length ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-bank-list" }, builtinBanks.map((b) => /* @__PURE__ */ import_react50.default.createElement(
     "button",
     {
       type: "button",
@@ -7479,9 +8186,9 @@ function SettingsWordBankSection({
       title: b.name + "（" + b.count + " 词）",
       onClick: () => onChooseBank(b.id)
     },
-    /* @__PURE__ */ import_react47.default.createElement("span", { className: "eg-bank-name" }, shortBankName(b.name)),
-    /* @__PURE__ */ import_react47.default.createElement("span", { className: "eg-bank-cnt" }, b.count + " 词")
-  ))) : null), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-sub-title" }, "自定义词库"), /* @__PURE__ */ import_react47.default.createElement("button", { type: "button", className: "eg-bankbtn", onClick: onStartImport }, "+ 导入词库")), /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-setting-desc" }, "支持导入 CSV / TSV / TXT / JSON 词表，导入后自动切换，不影响内置词库。"), bankNotice ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-notice eg-bank-notice" }, bankNotice) : null, customBanks.length ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-custom-chips" }, customBanks.map((b) => /* @__PURE__ */ import_react47.default.createElement("div", { className: "eg-custom-chip" + (b.id === activeBankId ? " active" : ""), key: b.id }, /* @__PURE__ */ import_react47.default.createElement(
+    /* @__PURE__ */ import_react50.default.createElement("span", { className: "eg-bank-name" }, shortBankName(b.name)),
+    /* @__PURE__ */ import_react50.default.createElement("span", { className: "eg-bank-cnt" }, b.count + " 词")
+  ))) : null), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-sub-title" }, "自定义词库"), /* @__PURE__ */ import_react50.default.createElement("button", { type: "button", className: "eg-bankbtn", onClick: onStartImport }, "+ 导入词库")), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-desc" }, "支持导入 CSV / TSV / TXT / JSON 词表，导入后自动切换，不影响内置词库。"), bankNotice ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-notice eg-bank-notice" }, bankNotice) : null, customBanks.length ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-custom-chips" }, customBanks.map((b) => /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-custom-chip" + (b.id === activeBankId ? " active" : ""), key: b.id }, /* @__PURE__ */ import_react50.default.createElement(
     "button",
     {
       type: "button",
@@ -7491,7 +8198,7 @@ function SettingsWordBankSection({
       onClick: () => onChooseBank(b.id)
     },
     b.name + "（" + b.count + "）"
-  ), /* @__PURE__ */ import_react47.default.createElement(
+  ), /* @__PURE__ */ import_react50.default.createElement(
     "button",
     {
       type: "button",
@@ -7505,7 +8212,7 @@ function SettingsWordBankSection({
 }
 
 // src/client/features/settings/SettingsChoiceSection.jsx
-var import_react48 = __toESM(require("react"), 1);
+var import_react51 = __toESM(require("react"), 1);
 function SettingsChoiceSection({
   title,
   badgePrefix,
@@ -7516,17 +8223,17 @@ function SettingsChoiceSection({
   fallbackActiveItem,
   onSelect
 }) {
-  const [hoverId, setHoverId] = (0, import_react48.useState)(null);
+  const [hoverId, setHoverId] = (0, import_react51.useState)(null);
   const activeItem = items.find((item) => item.id === activeId) || fallbackActiveItem;
   const shownItem = (hoverId !== null ? items.find((item) => item.id === hoverId) : null) || activeItem;
-  return /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-section-label" }, title), activeItem ? /* @__PURE__ */ import_react48.default.createElement(
+  return /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-section-label" }, title), activeItem ? /* @__PURE__ */ import_react51.default.createElement(
     "div",
     {
       className: "eg-active-badge",
       title: badgePrefix + "：" + activeItem.label + (activeItem.desc ? " · " + activeItem.desc : "")
     },
-    /* @__PURE__ */ import_react48.default.createElement("span", null, activeItem.label + (activeItem.desc ? " · " + activeItem.desc : ""))
-  ) : null), /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-setting-desc eg-lead" }, lead), /* @__PURE__ */ import_react48.default.createElement("div", { className: listClassName, onMouseLeave: () => setHoverId(null) }, items.map((item) => /* @__PURE__ */ import_react48.default.createElement(
+    /* @__PURE__ */ import_react51.default.createElement("span", null, activeItem.label + (activeItem.desc ? " · " + activeItem.desc : ""))
+  ) : null), /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-setting-desc eg-lead" }, lead), /* @__PURE__ */ import_react51.default.createElement("div", { className: listClassName, onMouseLeave: () => setHoverId(null) }, items.map((item) => /* @__PURE__ */ import_react51.default.createElement(
     "button",
     {
       type: "button",
@@ -7539,13 +8246,13 @@ function SettingsChoiceSection({
       onBlur: () => setHoverId((prev) => prev === item.id ? null : prev),
       onClick: () => onSelect(item.id)
     },
-    /* @__PURE__ */ import_react48.default.createElement("span", { className: "eg-level-code" }, item.label),
-    item.desc ? /* @__PURE__ */ import_react48.default.createElement("span", { className: "eg-level-desc" }, item.desc) : null
-  ))), shownItem && shownItem.detail ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "eg-level-detail" }, /* @__PURE__ */ import_react48.default.createElement("strong", null, shownItem.label + (shownItem.desc ? " " + shownItem.desc : "")), /* @__PURE__ */ import_react48.default.createElement("span", null, shownItem.detail)) : null)));
+    /* @__PURE__ */ import_react51.default.createElement("span", { className: "eg-level-code" }, item.label),
+    item.desc ? /* @__PURE__ */ import_react51.default.createElement("span", { className: "eg-level-desc" }, item.desc) : null
+  ))), shownItem && shownItem.detail ? /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-level-detail" }, /* @__PURE__ */ import_react51.default.createElement("strong", null, shownItem.label + (shownItem.desc ? " " + shownItem.desc : "")), /* @__PURE__ */ import_react51.default.createElement("span", null, shownItem.detail)) : null)));
 }
 
 // src/client/features/settings/SettingsDirectionSection.jsx
-var import_react49 = __toESM(require("react"), 1);
+var import_react52 = __toESM(require("react"), 1);
 function SettingsDirectionSection({
   sessionLink,
   activeId,
@@ -7557,8 +8264,8 @@ function SettingsDirectionSection({
   onAddCustom,
   onRemoveCustom
 }) {
-  const [draft, setDraft] = (0, import_react49.useState)("");
-  const [adding, setAdding] = (0, import_react49.useState)(false);
+  const [draft, setDraft] = (0, import_react52.useState)("");
+  const [adding, setAdding] = (0, import_react52.useState)(false);
   const handleAdd = async () => {
     const label = draft.trim();
     if (!label || adding) return;
@@ -7570,7 +8277,7 @@ function SettingsDirectionSection({
       setAdding(false);
     }
   };
-  return /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-section-label" }, "内容方向"), activeDirection ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-active-badge", title: "当前方向：" + activeDirection.label }, /* @__PURE__ */ import_react49.default.createElement("span", null, activeDirection.label)) : null), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-desc eg-lead" }, sessionLink ? "已开启会话关联，短语训练优先按当前会话出题；内容方向用于今日文章及无可用会话时兜底。" : "用于生成短语和今日文章；切换后下一题、下一篇生效。"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-direction-list" }, builtinDirections.map((item) => /* @__PURE__ */ import_react49.default.createElement(
+  return /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-section-label" }, "内容方向"), activeDirection ? /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-active-badge", title: "当前方向：" + activeDirection.label }, /* @__PURE__ */ import_react52.default.createElement("span", null, activeDirection.label)) : null), /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-setting-desc eg-lead" }, sessionLink ? "已开启会话关联，短语训练优先按当前会话出题；内容方向用于今日文章及无可用会话时兜底。" : "用于生成短语和今日文章；切换后下一题、下一篇生效。"), /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-direction-list" }, builtinDirections.map((item) => /* @__PURE__ */ import_react52.default.createElement(
     "button",
     {
       type: "button",
@@ -7581,7 +8288,7 @@ function SettingsDirectionSection({
       onClick: () => onChooseDirection(item.id)
     },
     item.label
-  )))), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-sub-title" }, "自定义方向"), /* @__PURE__ */ import_react49.default.createElement("span", { className: "eg-custom-count" }, customTopicsCount ? customTopicsCount + " / 40" : "最多 40 个")), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-desc" }, "添加你自己的主题，点击即可切换，与内置方向一样用于生成内容。"), customDirections.length ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-custom-chips" }, customDirections.map((item) => /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-custom-chip" + (item.id === activeId ? " active" : ""), key: item.id }, /* @__PURE__ */ import_react49.default.createElement(
+  )))), /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-custom-head" }, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-sub-title" }, "自定义方向"), /* @__PURE__ */ import_react52.default.createElement("span", { className: "eg-custom-count" }, customTopicsCount ? customTopicsCount + " / 40" : "最多 40 个")), /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-setting-desc" }, "添加你自己的主题，点击即可切换，与内置方向一样用于生成内容。"), customDirections.length ? /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-custom-chips" }, customDirections.map((item) => /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-custom-chip" + (item.id === activeId ? " active" : ""), key: item.id }, /* @__PURE__ */ import_react52.default.createElement(
     "button",
     {
       type: "button",
@@ -7591,7 +8298,7 @@ function SettingsDirectionSection({
       onClick: () => onChooseDirection(item.id)
     },
     item.label
-  ), /* @__PURE__ */ import_react49.default.createElement(
+  ), /* @__PURE__ */ import_react52.default.createElement(
     "button",
     {
       type: "button",
@@ -7601,7 +8308,7 @@ function SettingsDirectionSection({
       onClick: () => onRemoveCustom(item.id)
     },
     "×"
-  )))) : null, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-addrow" }, /* @__PURE__ */ import_react49.default.createElement(
+  )))) : null, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-addrow" }, /* @__PURE__ */ import_react52.default.createElement(
     "input",
     {
       className: "eg-text",
@@ -7614,20 +8321,20 @@ function SettingsDirectionSection({
         if (e.key === "Enter") handleAdd();
       }
     }
-  ), /* @__PURE__ */ import_react49.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: adding || !draft.trim(), onClick: handleAdd }, "添加")))));
+  ), /* @__PURE__ */ import_react52.default.createElement("button", { type: "button", className: "eg-btn primary", disabled: adding || !draft.trim(), onClick: handleAdd }, "添加")))));
 }
 
 // src/client/features/settings/SettingsCleanupSection.jsx
-var import_react50 = __toESM(require("react"), 1);
+var import_react53 = __toESM(require("react"), 1);
 function SettingsCleanupSection({ onDataCleared, onError }) {
-  const [cleanRange, setCleanRange] = (0, import_react50.useState)("30d");
-  const [clearMemory, setClearMemory] = (0, import_react50.useState)(false);
-  const [cleanPreview, setCleanPreview] = (0, import_react50.useState)(null);
-  const [displayPreview, setDisplayPreview] = (0, import_react50.useState)(null);
-  const [cleanBusy, setCleanBusy] = (0, import_react50.useState)(false);
-  const [cleanNotice, setCleanNotice] = (0, import_react50.useState)("");
-  const previewClearTimerRef = (0, import_react50.useRef)(null);
-  (0, import_react50.useEffect)(() => {
+  const [cleanRange, setCleanRange] = (0, import_react53.useState)("30d");
+  const [clearMemory, setClearMemory] = (0, import_react53.useState)(false);
+  const [cleanPreview, setCleanPreview] = (0, import_react53.useState)(null);
+  const [displayPreview, setDisplayPreview] = (0, import_react53.useState)(null);
+  const [cleanBusy, setCleanBusy] = (0, import_react53.useState)(false);
+  const [cleanNotice, setCleanNotice] = (0, import_react53.useState)("");
+  const previewClearTimerRef = (0, import_react53.useRef)(null);
+  (0, import_react53.useEffect)(() => {
     clearTimeout(previewClearTimerRef.current);
     if (cleanPreview) {
       setDisplayPreview(cleanPreview);
@@ -7640,7 +8347,7 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
     previewClearTimerRef.current = setTimeout(() => setDisplayPreview(null), 240);
     return () => clearTimeout(previewClearTimerRef.current);
   }, [cleanPreview]);
-  (0, import_react50.useEffect)(() => () => clearTimeout(previewClearTimerRef.current), []);
+  (0, import_react53.useEffect)(() => () => clearTimeout(previewClearTimerRef.current), []);
   const startCleanupPreview = async () => {
     if (cleanBusy) return;
     setCleanBusy(true);
@@ -7676,6 +8383,7 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
       if (rm.coachEntries) parts.push(rm.coachEntries + " 条口语实战记录");
       if (rm.weeklyReports) parts.push(rm.weeklyReports + " 份学习周报");
       if (rm.memoryWords) parts.push(rm.memoryWords + " 个单词记忆进度");
+      if (rm.memoryChunks) parts.push(rm.memoryChunks + " 条语块记忆进度");
       setCleanNotice(parts.length ? "已清理：" + parts.join("、") : "已清理完成");
       if (typeof onDataCleared === "function") onDataCleared({ range: cleanRange, clearMemory });
     } catch (e) {
@@ -7685,7 +8393,7 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
     }
   };
   const activePreview = cleanPreview || displayPreview;
-  const totalItems = activePreview ? (activePreview.recordDays || 0) + (activePreview.reports || 0) + (activePreview.coachEntries || 0) + (activePreview.weeklyReports || 0) + (activePreview.memoryWords || 0) : 0;
+  const totalItems = activePreview ? (activePreview.recordDays || 0) + (activePreview.reports || 0) + (activePreview.coachEntries || 0) + (activePreview.weeklyReports || 0) + (activePreview.memoryWords || 0) + (activePreview.memoryChunks || 0) : 0;
   const rangeObj = activePreview ? CLEANUP_RANGES.find((r) => r.id === activePreview.range) : null;
   const summaryParts = [];
   if (activePreview) {
@@ -7694,8 +8402,9 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
     if (activePreview.coachEntries) summaryParts.push(activePreview.coachEntries + " 条口语实战记录");
     if (activePreview.weeklyReports) summaryParts.push(activePreview.weeklyReports + " 份学习周报");
     if (activePreview.memoryWords) summaryParts.push(activePreview.memoryWords + " 个单词记忆进度");
+    if (activePreview.memoryChunks) summaryParts.push(activePreview.memoryChunks + " 条语块记忆进度");
   }
-  return /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-section-label" }, "数据管理")), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "按时间清理历史学习记录与文章缓存；不会删除你的偏好设置和自定义词库。"), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-clean-ranges" }, CLEANUP_RANGES.map((item) => /* @__PURE__ */ import_react50.default.createElement(
+  return /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-setting-section" }, /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-section-head" }, /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-section-label" }, "数据管理")), /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-setting-card" }, /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-setting-desc eg-lead" }, "按时间清理历史学习记录与文章缓存；不会删除你的偏好设置和自定义词库。"), /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-clean-ranges" }, CLEANUP_RANGES.map((item) => /* @__PURE__ */ import_react53.default.createElement(
     "button",
     {
       type: "button",
@@ -7710,7 +8419,7 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
       }
     },
     item.label
-  ))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-clean-foot" }, /* @__PURE__ */ import_react50.default.createElement("label", { className: "eg-clean-check" }, /* @__PURE__ */ import_react50.default.createElement(
+  ))), /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-clean-foot" }, /* @__PURE__ */ import_react53.default.createElement("label", { className: "eg-clean-check" }, /* @__PURE__ */ import_react53.default.createElement(
     "input",
     {
       type: "checkbox",
@@ -7722,13 +8431,13 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
         setCleanNotice("");
       }
     }
-  ), /* @__PURE__ */ import_react50.default.createElement("span", null, "同时清除对应时间段内学习中的记忆进度（已掌握单词仅在「全部记录」时清除）")), !cleanPreview ? /* @__PURE__ */ import_react50.default.createElement("button", { type: "button", className: "eg-btn danger", disabled: cleanBusy, onClick: startCleanupPreview }, cleanBusy ? "统计中…" : "清理数据") : null), /* @__PURE__ */ import_react50.default.createElement(
+  ), /* @__PURE__ */ import_react53.default.createElement("span", null, "同时清除对应时间段内学习中的记忆进度（已掌握单词仅在「全部记录」时清除）")), !cleanPreview ? /* @__PURE__ */ import_react53.default.createElement("button", { type: "button", className: "eg-btn danger", disabled: cleanBusy, onClick: startCleanupPreview }, cleanBusy ? "统计中…" : "清理数据") : null), /* @__PURE__ */ import_react53.default.createElement(
     "div",
     {
       className: "eg-collapse eg-clean-confirm-collapse" + (cleanPreview ? " open" : ""),
       "aria-hidden": cleanPreview ? "false" : "true"
     },
-    /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-collapse-inner" }, activePreview ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-clean-confirm" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-clean-confirm-text" }, totalItems > 0 ? "将清除「" + (rangeObj ? rangeObj.label : activePreview.range) + "」范围内：" + summaryParts.join("、") + "，操作不可恢复。" : "所选范围内暂无可清理的学习记录或缓存文章。"), /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-clean-confirm-actions" }, /* @__PURE__ */ import_react50.default.createElement(
+    /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-collapse-inner" }, activePreview ? /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-clean-confirm" }, /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-clean-confirm-text" }, totalItems > 0 ? "将清除「" + (rangeObj ? rangeObj.label : activePreview.range) + "」范围内：" + summaryParts.join("、") + "，操作不可恢复。" : "所选范围内暂无可清理的学习记录或缓存文章。"), /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-clean-confirm-actions" }, /* @__PURE__ */ import_react53.default.createElement(
       "button",
       {
         type: "button",
@@ -7738,7 +8447,7 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
         onClick: () => setCleanPreview(null)
       },
       "取消"
-    ), totalItems > 0 ? /* @__PURE__ */ import_react50.default.createElement(
+    ), totalItems > 0 ? /* @__PURE__ */ import_react53.default.createElement(
       "button",
       {
         type: "button",
@@ -7749,12 +8458,12 @@ function SettingsCleanupSection({ onDataCleared, onError }) {
       },
       cleanBusy ? "清理中…" : "确认清理"
     ) : null)) : null)
-  ), cleanNotice ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "eg-notice eg-clean-notice" }, cleanNotice) : null)));
+  ), cleanNotice ? /* @__PURE__ */ import_react53.default.createElement("div", { className: "eg-notice eg-clean-notice" }, cleanNotice) : null)));
 }
 
 // src/client/features/settings/SettingsView.jsx
 function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChange, onWordBankChange, onDataCleared, onOpenWeekly }) {
-  const [importing, setImporting] = (0, import_react51.useState)(false);
+  const [importing, setImporting] = (0, import_react54.useState)(false);
   const {
     data,
     loading,
@@ -7798,10 +8507,10 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
     handleBankImported
   } = useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange, onWordBankChange });
   if (loading && !data) {
-    return /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-settings-loading" }, /* @__PURE__ */ import_react51.default.createElement("span", { className: "eg-spin" }), "正在加载设置…"), error ? /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-settings-error" }, error) : null);
+    return /* @__PURE__ */ import_react54.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react54.default.createElement("div", { className: "eg-settings-loading" }, /* @__PURE__ */ import_react54.default.createElement("span", { className: "eg-spin" }), "正在加载设置…"), error ? /* @__PURE__ */ import_react54.default.createElement("div", { className: "eg-settings-error" }, error) : null);
   }
   if (importing) {
-    return /* @__PURE__ */ import_react51.default.createElement(
+    return /* @__PURE__ */ import_react54.default.createElement(
       SettingsWordBankImport,
       {
         onClose: () => setImporting(false),
@@ -7817,7 +8526,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
   const activeDirection = directions.find((item) => item.id === activeId);
   const fallbackLevel = levels[2] || { id: activeLevel, label: activeLevel, desc: "", detail: "" };
   const fallbackRetention = retentions.find((item) => item.id === 0.9) || { id: activeRetention, label: Math.round(activeRetention * 100) + "%", desc: "自定义", detail: "目标记忆保留率越高，复习安排越紧密。" };
-  return /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react51.default.createElement(
+  return /* @__PURE__ */ import_react54.default.createElement("div", { className: "eg-settings" }, /* @__PURE__ */ import_react54.default.createElement(
     SettingsPracticeSection,
     {
       settings,
@@ -7837,7 +8546,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       onChoosePhoneticMode: choosePhoneticMode,
       onChooseLiveCoachMode: chooseLiveCoachMode
     }
-  ), /* @__PURE__ */ import_react51.default.createElement(
+  ), /* @__PURE__ */ import_react54.default.createElement(
     SettingsWordBankSection,
     {
       activeBankId,
@@ -7852,7 +8561,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
         setImporting(true);
       }
     }
-  ), /* @__PURE__ */ import_react51.default.createElement(
+  ), /* @__PURE__ */ import_react54.default.createElement(
     SettingsChoiceSection,
     {
       title: "记忆调度（FSRS）",
@@ -7864,7 +8573,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       fallbackActiveItem: fallbackRetention,
       onSelect: chooseRetention
     }
-  ), /* @__PURE__ */ import_react51.default.createElement(
+  ), /* @__PURE__ */ import_react54.default.createElement(
     SettingsChoiceSection,
     {
       title: "文章难度",
@@ -7876,7 +8585,7 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       fallbackActiveItem: fallbackLevel,
       onSelect: chooseReportLevel
     }
-  ), /* @__PURE__ */ import_react51.default.createElement(
+  ), /* @__PURE__ */ import_react54.default.createElement(
     SettingsDirectionSection,
     {
       sessionLink: settings.sessionLink,
@@ -7889,10 +8598,19 @@ function SettingsView({ onTopicChange, onPhraseConfigChange, onReportConfigChang
       onAddCustom: addCustom,
       onRemoveCustom: removeCustom
     }
-  ), /* @__PURE__ */ import_react51.default.createElement(SettingsCleanupSection, { onDataCleared, onError: setError }), error ? /* @__PURE__ */ import_react51.default.createElement("div", { className: "eg-settings-error" }, error) : null);
+  ), /* @__PURE__ */ import_react54.default.createElement(SettingsCleanupSection, { onDataCleared, onError: setError }), error ? /* @__PURE__ */ import_react54.default.createElement("div", { className: "eg-settings-error" }, error) : null);
 }
 
 // src/client/shell/EnglishGymBoard.jsx
+var PHRASE_MODE_KEY = "eg-phrase-mode";
+function readInitialPhraseMode() {
+  try {
+    const saved = typeof localStorage !== "undefined" ? localStorage.getItem(PHRASE_MODE_KEY) : "";
+    return saved === "context" ? "context" : "chunk";
+  } catch {
+    return "chunk";
+  }
+}
 var TABS = [
   { id: "word", label: "单词训练" },
   { id: "drill", label: "短语训练" },
@@ -7935,22 +8653,23 @@ function EnglishGymBoard() {
     }),
     shallowEqual
   );
-  const [tab, setTab] = (0, import_react52.useState)("word");
-  const [mounted, setMounted] = (0, import_react52.useState)(open);
-  const [closing, setClosing] = (0, import_react52.useState)(false);
-  const tabsRef = (0, import_react52.useRef)(null);
-  const tabRefs = (0, import_react52.useRef)({});
-  const bodyRef = (0, import_react52.useRef)(null);
-  const prevTabRef = (0, import_react52.useRef)(tab);
-  const tabDirRef = (0, import_react52.useRef)("none");
-  const [slider, setSlider] = (0, import_react52.useState)({ left: 0, width: 0, ready: false });
-  const [confettiKey, setConfettiKey] = (0, import_react52.useState)(0);
-  const lastBurstRef = (0, import_react52.useRef)(burst);
-  const lastWordReqTickRef = (0, import_react52.useRef)(0);
-  const lastCoachReqTickRef = (0, import_react52.useRef)(0);
-  const lastWeeklyReqTickRef = (0, import_react52.useRef)(0);
-  const settingsLoadedRef = (0, import_react52.useRef)(false);
-  const selectTab = (0, import_react52.useCallback)((nextId) => {
+  const [tab, setTab] = (0, import_react55.useState)("word");
+  const [phraseMode, setPhraseModeState] = (0, import_react55.useState)(readInitialPhraseMode);
+  const [mounted, setMounted] = (0, import_react55.useState)(open);
+  const [closing, setClosing] = (0, import_react55.useState)(false);
+  const tabsRef = (0, import_react55.useRef)(null);
+  const tabRefs = (0, import_react55.useRef)({});
+  const bodyRef = (0, import_react55.useRef)(null);
+  const prevTabRef = (0, import_react55.useRef)(tab);
+  const tabDirRef = (0, import_react55.useRef)("none");
+  const [slider, setSlider] = (0, import_react55.useState)({ left: 0, width: 0, ready: false });
+  const [confettiKey, setConfettiKey] = (0, import_react55.useState)(0);
+  const lastBurstRef = (0, import_react55.useRef)(burst);
+  const lastWordReqTickRef = (0, import_react55.useRef)(0);
+  const lastCoachReqTickRef = (0, import_react55.useRef)(0);
+  const lastWeeklyReqTickRef = (0, import_react55.useRef)(0);
+  const settingsLoadedRef = (0, import_react55.useRef)(false);
+  const selectTab = (0, import_react55.useCallback)((nextId) => {
     const prevIdx = TABS.findIndex((item) => item.id === prevTabRef.current);
     const nextIdx = TABS.findIndex((item) => item.id === nextId);
     tabDirRef.current = prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx ? nextIdx > prevIdx ? "next" : "prev" : "none";
@@ -7973,9 +8692,18 @@ function EnglishGymBoard() {
     [mounted, geom.w, reviewCount, liveCoachOn, coachUnread, coachAnalyzing, weeklyUnread, weeklyGenerating],
     "x"
   );
-  const drill = usePhraseDrill({ open, active: tab === "drill" });
+  const drill = usePhraseDrill({ open, active: tab === "drill" && phraseMode === "context" });
+  const chunkDrill = usePhraseChunk({ open, active: tab === "drill" && phraseMode === "chunk" });
   const dailyReport = useReport({ open, active: tab === "report" });
-  (0, import_react52.useEffect)(() => {
+  const switchPhraseMode = (0, import_react55.useCallback)((nextMode) => {
+    const normalized = nextMode === "context" ? "context" : "chunk";
+    setPhraseModeState(normalized);
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(PHRASE_MODE_KEY, normalized);
+    } catch {
+    }
+  }, []);
+  (0, import_react55.useEffect)(() => {
     if (open) {
       setMounted(true);
       setClosing(false);
@@ -8019,42 +8747,42 @@ function EnglishGymBoard() {
   useIsoLayoutEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [tab]);
-  (0, import_react52.useEffect)(() => {
+  (0, import_react55.useEffect)(() => {
     if (!open || settingsLoadedRef.current) return;
     settingsLoadedRef.current = true;
     api("/settings").then((result) => store.setSettings(result.settings)).catch(() => {
       settingsLoadedRef.current = false;
     });
   }, [open]);
-  (0, import_react52.useEffect)(() => {
+  (0, import_react55.useEffect)(() => {
     if (!burst || burst === lastBurstRef.current) return;
     lastBurstRef.current = burst;
     setConfettiKey(burst);
     const timer = setTimeout(() => setConfettiKey(0), 1400);
     return () => clearTimeout(timer);
   }, [burst]);
-  (0, import_react52.useEffect)(() => {
+  (0, import_react55.useEffect)(() => {
     const req = wordModeRequest;
     if (!req || !req.tick || req.tick === lastWordReqTickRef.current) return;
     lastWordReqTickRef.current = req.tick;
     selectTab("word");
   }, [wordModeRequest, selectTab]);
-  (0, import_react52.useEffect)(() => {
+  (0, import_react55.useEffect)(() => {
     const req = openCoachRequest;
     if (!req || !req.tick || req.tick === lastCoachReqTickRef.current) return;
     lastCoachReqTickRef.current = req.tick;
     selectTab("coach");
   }, [openCoachRequest, selectTab]);
-  (0, import_react52.useEffect)(() => {
+  (0, import_react55.useEffect)(() => {
     const req = openWeeklyRequest;
     if (!req || !req.tick || req.tick === lastWeeklyReqTickRef.current) return;
     lastWeeklyReqTickRef.current = req.tick;
     selectTab("dashboard");
   }, [openWeeklyRequest, selectTab]);
-  (0, import_react52.useEffect)(() => {
+  (0, import_react55.useEffect)(() => {
     if (open || !store.stats) refreshStats();
   }, [open]);
-  (0, import_react52.useEffect)(() => {
+  (0, import_react55.useEffect)(() => {
     if (!open) return;
     const onKey = (e) => {
       if (e.key === "Escape" && !e.defaultPrevented) store.setOpen(false);
@@ -8063,7 +8791,7 @@ function EnglishGymBoard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   if (!mounted) return null;
-  return /* @__PURE__ */ import_react52.default.createElement(
+  return /* @__PURE__ */ import_react55.default.createElement(
     "div",
     {
       className: "eg-panel" + (closing ? " is-closing" : "") + (dragging ? " is-dragging" : "") + (resizing ? " is-resizing" : ""),
@@ -8075,13 +8803,13 @@ function EnglishGymBoard() {
       onPointerUp: onPanelUp,
       onPointerCancel: onPanelUp
     },
-    /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-head" }, /* @__PURE__ */ import_react52.default.createElement("span", { className: "eg-grip", "aria-hidden": "true" }, "⠿"), /* @__PURE__ */ import_react52.default.createElement(
+    /* @__PURE__ */ import_react55.default.createElement("div", { className: "eg-head" }, /* @__PURE__ */ import_react55.default.createElement("span", { className: "eg-grip", "aria-hidden": "true" }, "⠿"), /* @__PURE__ */ import_react55.default.createElement(
       "div",
       {
         ref: tabsRef,
         className: "eg-tabs" + (slider.ready ? " has-slider" : "") + (tabsFade.left ? " has-fade-left" : "") + (tabsFade.right ? " has-fade-right" : "")
       },
-      TABS.map((t) => /* @__PURE__ */ import_react52.default.createElement(
+      TABS.map((t) => /* @__PURE__ */ import_react55.default.createElement(
         "button",
         {
           key: t.id,
@@ -8091,12 +8819,12 @@ function EnglishGymBoard() {
           className: "eg-tab" + (tab === t.id ? " active" : ""),
           onClick: () => selectTab(t.id)
         },
-        /* @__PURE__ */ import_react52.default.createElement("span", null, t.label),
-        t.id === "word" && reviewCount > 0 ? /* @__PURE__ */ import_react52.default.createElement("span", { className: "eg-tab-badge", "aria-label": "待复习 " + reviewCount + " 词" }, reviewCount > 99 ? "99+" : reviewCount) : null,
-        t.id === "coach" && liveCoachOn && (coachAnalyzing || coachUnread > 0) ? /* @__PURE__ */ import_react52.default.createElement("i", { className: "eg-tab-dot" + (coachAnalyzing ? " is-pulse" : ""), "aria-hidden": "true" }) : null,
-        t.id === "dashboard" && (weeklyGenerating || weeklyUnread > 0) ? /* @__PURE__ */ import_react52.default.createElement("i", { className: "eg-tab-dot" + (weeklyGenerating ? " is-pulse" : ""), "aria-hidden": "true" }) : null
+        /* @__PURE__ */ import_react55.default.createElement("span", null, t.label),
+        t.id === "word" && reviewCount > 0 ? /* @__PURE__ */ import_react55.default.createElement("span", { className: "eg-tab-badge", "aria-label": "待复习 " + reviewCount + " 词" }, reviewCount > 99 ? "99+" : reviewCount) : null,
+        t.id === "coach" && liveCoachOn && (coachAnalyzing || coachUnread > 0) ? /* @__PURE__ */ import_react55.default.createElement("i", { className: "eg-tab-dot" + (coachAnalyzing ? " is-pulse" : ""), "aria-hidden": "true" }) : null,
+        t.id === "dashboard" && (weeklyGenerating || weeklyUnread > 0) ? /* @__PURE__ */ import_react55.default.createElement("i", { className: "eg-tab-dot" + (weeklyGenerating ? " is-pulse" : ""), "aria-hidden": "true" }) : null
       )),
-      slider.ready ? /* @__PURE__ */ import_react52.default.createElement(
+      slider.ready ? /* @__PURE__ */ import_react55.default.createElement(
         "span",
         {
           className: "eg-tab-indicator",
@@ -8104,8 +8832,21 @@ function EnglishGymBoard() {
           style: { transform: "translateX(" + slider.left + "px)", width: slider.width + "px" }
         }
       ) : null
-    ), /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-head-right" }, /* @__PURE__ */ import_react52.default.createElement("button", { className: "eg-close", onClick: () => store.setOpen(false), title: "收起" }, "✕"))),
-    /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-body", ref: bodyRef }, /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-view", key: tab, "data-dir": tabDirRef.current }, tab === "drill" ? /* @__PURE__ */ import_react52.default.createElement("div", { className: "eg-drill" }, /* @__PURE__ */ import_react52.default.createElement(
+    ), /* @__PURE__ */ import_react55.default.createElement("div", { className: "eg-head-right" }, /* @__PURE__ */ import_react55.default.createElement("button", { className: "eg-close", onClick: () => store.setOpen(false), title: "收起" }, "✕"))),
+    /* @__PURE__ */ import_react55.default.createElement("div", { className: "eg-body", ref: bodyRef }, /* @__PURE__ */ import_react55.default.createElement("div", { className: "eg-view", key: tab, "data-dir": tabDirRef.current }, tab === "drill" ? /* @__PURE__ */ import_react55.default.createElement("div", { className: "eg-drill" }, /* @__PURE__ */ import_react55.default.createElement(
+      PhraseModeBar,
+      {
+        mode: phraseMode,
+        onSwitchMode: switchPhraseMode
+      }
+    ), phraseMode === "chunk" ? /* @__PURE__ */ import_react55.default.createElement(
+      PhraseChunkView,
+      {
+        chunkDrill,
+        open,
+        active: tab === "drill" && phraseMode === "chunk"
+      }
+    ) : /* @__PURE__ */ import_react55.default.createElement(
       PhraseView,
       {
         key: drill.card ? drill.card.turnKey || drill.card.id : drill.feedback ? "fb" : "loading",
@@ -8124,7 +8865,7 @@ function EnglishGymBoard() {
         onRetry: drill.retry,
         onNext: drill.next
       }
-    )) : tab === "word" ? /* @__PURE__ */ import_react52.default.createElement(WordView, { key: "word", bankRev: wordBankRev }) : tab === "coach" ? /* @__PURE__ */ import_react52.default.createElement(CoachView, { open, active: tab === "coach", sessionId }) : tab === "report" ? /* @__PURE__ */ import_react52.default.createElement(
+    )) : tab === "word" ? /* @__PURE__ */ import_react55.default.createElement(WordView, { key: "word", open, bankRev: wordBankRev }) : tab === "coach" ? /* @__PURE__ */ import_react55.default.createElement(CoachView, { open, active: tab === "coach", sessionId }) : tab === "report" ? /* @__PURE__ */ import_react55.default.createElement(
       ReportView,
       {
         report: dailyReport.report,
@@ -8135,7 +8876,7 @@ function EnglishGymBoard() {
         onRefresh: () => dailyReport.refresh(true),
         onRetryEnrich: dailyReport.retryEnrich
       }
-    ) : tab === "dashboard" ? /* @__PURE__ */ import_react52.default.createElement(DashboardView, { key: "dashboard", open, active: tab === "dashboard" }) : /* @__PURE__ */ import_react52.default.createElement(
+    ) : tab === "dashboard" ? /* @__PURE__ */ import_react55.default.createElement(DashboardView, { key: "dashboard", open, active: tab === "dashboard" }) : /* @__PURE__ */ import_react55.default.createElement(
       SettingsView,
       {
         onPhraseConfigChange: drill.reset,
@@ -8151,7 +8892,10 @@ function EnglishGymBoard() {
           invalidateDashboardCache();
           store.bumpCoachRev();
           store.bumpWeeklyRev();
-          if (clearMemory || range === "all") store.notifyWordBankChanged();
+          if (clearMemory || range === "all") {
+            store.notifyWordBankChanged();
+            chunkDrill.reset();
+          }
           if (range === "all") {
             drill.reset();
             dailyReport.invalidate();
@@ -8164,8 +8908,8 @@ function EnglishGymBoard() {
         }
       }
     ))),
-    confettiKey ? /* @__PURE__ */ import_react52.default.createElement(Confetti, { key: confettiKey }) : null,
-    /* @__PURE__ */ import_react52.default.createElement(
+    confettiKey ? /* @__PURE__ */ import_react55.default.createElement(Confetti, { key: confettiKey }) : null,
+    /* @__PURE__ */ import_react55.default.createElement(
       "div",
       {
         className: "eg-resize",

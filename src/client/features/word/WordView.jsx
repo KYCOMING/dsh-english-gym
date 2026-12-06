@@ -10,7 +10,7 @@ import { WordLetterGrid } from './WordLetterGrid.jsx'
 import { WordFeedback } from './WordFeedback.jsx'
 
 // Static word bank drill: FSRS-6 SRS + Chinese gloss + one underline per letter.
-export function WordView({ bankRev = 0 } = {}) {
+export function WordView({ open = true, bankRev = 0 } = {}) {
   const {
     item,
     cells,
@@ -39,7 +39,7 @@ export function WordView({ bankRev = 0 } = {}) {
     toggleReveal,
     setCell,
     onKey,
-  } = useWordPractice({ bankRev })
+  } = useWordPractice({ open, bankRev })
   const mainRef = useRef(null)
   const [layoutTick, setLayoutTick] = useState(0)
   const bumpLayout = useCallback(() => setLayoutTick((n) => n + 1), [])

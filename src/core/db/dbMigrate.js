@@ -28,7 +28,7 @@ function dbHasUserData(db) {
     )
     .all()
   if (metaRows.length > 0) return true
-  const tables = ['daily_stats', 'study_log', 'word_memory', 'pending_items', 'daily_reports', 'wordbanks', 'coach_entries', 'weekly_reports']
+  const tables = ['daily_stats', 'study_log', 'word_memory', 'pending_items', 'daily_reports', 'wordbanks', 'coach_entries', 'weekly_reports', 'chunk_memory']
   for (const t of tables) {
     const row = db.prepare(`SELECT 1 AS ok FROM ${t} LIMIT 1`).get()
     if (row) return true
@@ -125,11 +125,20 @@ export function migrateLegacyJsonIfNeeded(db, dir) {
   })
 }
 
+function ensureChunkMemoryColumns(db) {
+  const cols = db.prepare('PRAGMA table_info(chunk_memory)').all()
+  if (!cols.length) return
+  if (!cols.some((c) => c && c.name === 'last_scene_index')) {
+    db.exec('ALTER TABLE chunk_memory ADD COLUMN last_scene_index INTEGER NOT NULL DEFAULT -1;')
+  }
+}
+
 /**
  * Upgrade SQLite schema data across versions inside a single transaction.
  * Preserves legacy tables (e.g. `wordbanks`) as read-only cold backups.
  */
 export function migrateSchemaIfNeeded(db, targetVersion) {
+  ensureChunkMemoryColumns(db)
   const currentVersion = Number(getMeta(db, 'schema_version', 0)) || 0
   if (currentVersion >= targetVersion) return
 

@@ -108,3 +108,5 @@ MIT。内置词库基于 [KyleBing/english-vocabulary](https://github.com/KyleBi
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 
 [![开放插件市场](https://img.shields.io/endpoint?url=https%3A%2F%2Fdshopen.org%2Fbadge%2Fdsh-english-gym.json)](https://dshopen.org/zh/plugins/dsh-english-gym/)
+
+[![dsh.so risk](https://cdn.dsh.so/badge/dsh-english-gym-kycoming.svg)](https://www.dsh.so/artifact/dsh-english-gym-kycoming/?ref=badge)

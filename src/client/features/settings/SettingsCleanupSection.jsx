@@ -65,6 +65,7 @@ export function SettingsCleanupSection({ onDataCleared, onError }) {
       if (rm.coachEntries) parts.push(rm.coachEntries + ' 条口语实战记录')
       if (rm.weeklyReports) parts.push(rm.weeklyReports + ' 份学习周报')
       if (rm.memoryWords) parts.push(rm.memoryWords + ' 个单词记忆进度')
+      if (rm.memoryChunks) parts.push(rm.memoryChunks + ' 条语块记忆进度')
       setCleanNotice(parts.length ? '已清理：' + parts.join('、') : '已清理完成')
       if (typeof onDataCleared === 'function') onDataCleared({ range: cleanRange, clearMemory })
     } catch (e) {
@@ -80,7 +81,8 @@ export function SettingsCleanupSection({ onDataCleared, onError }) {
       (activePreview.reports || 0) +
       (activePreview.coachEntries || 0) +
       (activePreview.weeklyReports || 0) +
-      (activePreview.memoryWords || 0)
+      (activePreview.memoryWords || 0) +
+      (activePreview.memoryChunks || 0)
     : 0
   const rangeObj = activePreview ? CLEANUP_RANGES.find((r) => r.id === activePreview.range) : null
   const summaryParts = []
@@ -90,6 +92,7 @@ export function SettingsCleanupSection({ onDataCleared, onError }) {
     if (activePreview.coachEntries) summaryParts.push(activePreview.coachEntries + ' 条口语实战记录')
     if (activePreview.weeklyReports) summaryParts.push(activePreview.weeklyReports + ' 份学习周报')
     if (activePreview.memoryWords) summaryParts.push(activePreview.memoryWords + ' 个单词记忆进度')
+    if (activePreview.memoryChunks) summaryParts.push(activePreview.memoryChunks + ' 条语块记忆进度')
   }
 
   return (

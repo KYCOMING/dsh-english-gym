@@ -1,5 +1,5 @@
 export const DB_FILENAME = 'english-gym.db'
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 export const SCHEMA_SQL = `
 -- ============================================================
@@ -267,4 +267,25 @@ CREATE TABLE IF NOT EXISTS word_affix_links (
 );
 CREATE INDEX IF NOT EXISTS idx_word_affix_links_affix ON word_affix_links (affix_kind, affix_key, word_key);
 CREATE INDEX IF NOT EXISTS idx_word_affix_links_word  ON word_affix_links (word_key, position);
+
+-- ============================================================
+-- 16. 口语语块 FSRS-6 隐形复习进度与场景轮换表
+-- ============================================================
+CREATE TABLE IF NOT EXISTS chunk_memory (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT, -- 自增主键 ID
+  chunk_key        TEXT    NOT NULL UNIQUE,           -- 归一化语块唯一键（对应 spokenChunks.json 的 id）
+  state            TEXT    NOT NULL DEFAULT '',       -- FSRS 记忆状态：learning / relearning / review
+  stability        REAL,                              -- FSRS 记忆稳定性 S（单位：天）
+  difficulty       REAL,                              -- FSRS 记忆难度 D（范围 1-10）
+  due_at           INTEGER,                           -- 下次应复练时间戳（毫秒；已掌握为 NULL）
+  last_at          INTEGER NOT NULL DEFAULT 0,        -- 最近一次练习时间戳（毫秒）
+  reps             INTEGER NOT NULL DEFAULT 0,        -- 累计练习次数
+  lapses           INTEGER NOT NULL DEFAULT 0,        -- 累计答错/跳过次数
+  mastered         INTEGER NOT NULL DEFAULT 0,        -- 是否已掌握（0=否，1=是）
+  fsrs_version     INTEGER,                           -- FSRS 算法版本号（新版为 6）
+  last_scene_index INTEGER NOT NULL DEFAULT -1,       -- 上次出题使用的场景索引（用于复练换新句）
+  updated_at       TEXT    NOT NULL                   -- 最近更新时间（ISO-8601）
+);
+CREATE INDEX IF NOT EXISTS idx_chunk_memory_due     ON chunk_memory (mastered, due_at);
+CREATE INDEX IF NOT EXISTS idx_chunk_memory_last_at ON chunk_memory (last_at);
 `

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
+import { useIsoLayoutEffect } from '#client/core/hooks.js'
 import { shallowEqual, store, useSharedSelector } from '#client/core/store.js'
 import { popElement } from '#client/components/motion.js'
+import { focusWordInput } from './wordFocus.js'
 import { shortBankName } from './wordSrsFormat.js'
 
 const PHONETIC_NEXT = {
@@ -23,7 +25,7 @@ const cachedWord = {
 
 let lastConsumedWordReqTick = 0
 
-export function useWordPractice({ bankRev = 0 } = {}) {
+export function useWordPractice({ open = true, bankRev = 0 } = {}) {
   const { wordModeRequest, statsWordSrs, statsWordBankName, firstLetterHint, phoneticMode, wordBankRev } =
     useSharedSelector(
       (s) => ({
@@ -52,6 +54,8 @@ export function useWordPractice({ bankRev = 0 } = {}) {
   const revealedEverRef = useRef(cachedWord.revealedEver)
   const modeRef = useRef(mode)
   modeRef.current = mode
+  const cellsRef = useRef(cells)
+  cellsRef.current = cells
 
   useEffect(() => {
     return () => {
@@ -100,13 +104,6 @@ export function useWordPractice({ bankRev = 0 } = {}) {
         setCells([])
       } else {
         setCells(new Array(Math.max(0, data.letters || 0)).fill(''))
-        setTimeout(() => {
-          try {
-            if (refs.current[0]) refs.current[0].focus()
-          } catch {
-            /* ignore */
-          }
-        }, 0)
       }
     } catch (e) {
       if (gen !== reqGenRef.current || ac.signal.aborted || (e && e.name === 'AbortError')) return
@@ -172,14 +169,27 @@ export function useWordPractice({ bankRev = 0 } = {}) {
     setError('')
     setRevealed(false)
     setCells(new Array(Math.max(0, item.letters || 0)).fill(''))
-    setTimeout(() => {
-      try {
-        if (refs.current[0]) refs.current[0].focus()
-      } catch {
-        /* ignore */
-      }
-    }, 0)
   }, [item, busy])
+
+  const activeItemId = item && !item.done ? item.id : ''
+  const answered = Boolean(res)
+  const cellCount = cells.length
+
+  useIsoLayoutEffect(() => {
+    if (!open || !activeItemId || answered || busy || cellCount <= 0) return undefined
+    let cancelled = false
+    let raf = 0
+    if (!focusWordInput(refs.current, cellsRef.current) && typeof requestAnimationFrame === 'function') {
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        if (!cancelled) focusWordInput(refs.current, cellsRef.current)
+      })
+    }
+    return () => {
+      cancelled = true
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf)
+    }
+  }, [open, activeItemId, answered, busy, cellCount])
 
   // After answering: on correct spelling, Enter advances and 1/2/3 adjust FSRS rating;
   // on miss/reveal, Enter triggers "再试一次" so learners can immediately re-spell.

@@ -10,6 +10,7 @@ import { pickBankCandidates, pickBestBankGeneration } from '#features/word/wordS
 import { explainPhraseTranslation, normalizePhraseAnalysis } from './phraseExplain.js'
 import { generateQuestion } from './phraseGenerate.js'
 import { gradeAnswer } from './phraseGrade.js'
+import { checkChunkDrill, masterChunkDrill, nextChunkDrill } from './phraseChunks.js'
 import {
   getPendingPhrase,
   listRecentPendingPhrases,
@@ -249,5 +250,9 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
     }
   }
 
-  return { nextQuestion, checkAnswer, explainPhrase }
+  const nextChunk = (opts = {}) => nextChunkDrill(dir, opts)
+  const checkChunk = (opts = {}) => checkChunkDrill(dir, opts)
+  const masterChunk = (opts = {}) => masterChunkDrill(dir, opts)
+
+  return { nextQuestion, checkAnswer, explainPhrase, nextChunk, checkChunk, masterChunk }
 }

@@ -5,6 +5,12 @@ import { CLEANUP_RANGES } from '#shared/constants.js'
 import { cleanupActivityBefore, countCleanupActivityMatches } from '#features/activity/activityRepo.js'
 import { countCoachEntriesBefore, deleteCoachEntriesBefore } from '#features/coach/coachRepo.js'
 import { clearPendingPhrases } from '#features/phrase/phraseRepo.js'
+import {
+  clearPendingChunks,
+  deleteChunkMemoryKeys,
+  getAllChunkMemory,
+  writeRecentChunkKeys,
+} from '#features/phrase/phraseChunkRepo.js'
 import { deleteReportsBefore, listReportDays } from '#features/report/reportRepo.js'
 import { countWeeklyReportsBefore, deleteWeeklyReportsBefore } from '#features/weekly/weeklyRepo.js'
 import {
@@ -54,6 +60,19 @@ function computeMatches(dir, { range, clearMemory = false, now = new Date() } = 
     })
   }
 
+  let chunkMemoryKeys = []
+  if (clearMemory === true) {
+    const chunkMemMap = getAllChunkMemory(dir)
+    const cutoffMs = cutoff ? new Date(cutoff + 'T00:00:00').getTime() : null
+    chunkMemoryKeys = Object.keys(chunkMemMap).filter((k) => {
+      const mem = chunkMemMap[k]
+      if (cutoffMs === null) return true
+      if (mem && mem.mastered === true) return false
+      const lastAt = mem && Number(mem.lastAt)
+      return !Number.isFinite(lastAt) || lastAt < cutoffMs
+    })
+  }
+
   return {
     range: normRange,
     cutoff,
@@ -62,6 +81,7 @@ function computeMatches(dir, { range, clearMemory = false, now = new Date() } = 
     coachEntries,
     weeklyReports,
     memoryKeys,
+    chunkMemoryKeys,
   }
 }
 
@@ -77,6 +97,7 @@ export function previewCleanup(dir, { range, clearMemory = false, now = new Date
     coachEntries: m.coachEntries,
     weeklyReports: m.weeklyReports,
     memoryWords: m.memoryKeys.length,
+    memoryChunks: m.chunkMemoryKeys.length,
   }
 }
 
@@ -96,16 +117,20 @@ export function executeCleanup(dir, { range, clearMemory = false, now = new Date
 
     if (m.range === 'all') {
       clearPendingPhrases(dir)
+      clearPendingChunks(dir)
       clearPendingWords(dir)
       writeWordRecent(dir, [])
       writeWordReviewStreak(dir, 0)
+      writeRecentChunkKeys(dir, [])
     }
 
     if (clearMemory === true) {
       deleteWordMemoryKeys(dir, m.memoryKeys)
+      deleteChunkMemoryKeys(dir, m.chunkMemoryKeys)
       if (m.range === 'all') {
         writeWordRecent(dir, [])
         writeWordReviewStreak(dir, 0)
+        writeRecentChunkKeys(dir, [])
       }
     }
 
@@ -123,6 +148,7 @@ export function executeCleanup(dir, { range, clearMemory = false, now = new Date
         coachEntries: removedCoachEntries,
         weeklyReports: removedWeeklyReports,
         memoryWords: m.memoryKeys.length,
+        memoryChunks: m.chunkMemoryKeys.length,
       },
     }
   })
