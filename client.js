@@ -2908,10 +2908,9 @@ function usePhraseDrill({ open, active }) {
 // src/client/features/phrase/usePhraseChunk.js
 var import_react12 = require("react");
 function usePhraseChunk({ open, active }) {
-  const [card, setCard] = (0, import_react12.useState)(null);
-  const [result, setResult] = (0, import_react12.useState)(null);
+  const [drill, setDrill] = (0, import_react12.useState)({ card: null, result: null, selected: "" });
+  const { card, result, selected } = drill;
   const [category, setCategoryState] = (0, import_react12.useState)("all");
-  const [selected, setSelected] = (0, import_react12.useState)("");
   const [busy, setBusy] = (0, import_react12.useState)(false);
   const [masterBusy, setMasterBusy] = (0, import_react12.useState)(false);
   const [error, setError] = (0, import_react12.useState)("");
@@ -2924,8 +2923,6 @@ function usePhraseChunk({ open, active }) {
     const gen = ++genRef.current;
     setBusy(true);
     setError("");
-    setResult(null);
-    setSelected("");
     try {
       const data = await api("/phrase/chunk/next", {
         method: "POST",
@@ -2935,7 +2932,7 @@ function usePhraseChunk({ open, active }) {
         })
       });
       if (gen !== genRef.current) return;
-      setCard(data);
+      setDrill({ card: data, result: null, selected: "" });
     } catch (e) {
       if (gen !== genRef.current) return;
       setError(e && e.message || "加载语块失败");
@@ -2956,7 +2953,7 @@ function usePhraseChunk({ open, active }) {
       const gen = ++genRef.current;
       setBusy(true);
       setError("");
-      setSelected(option);
+      setDrill((prev) => prev.card && prev.card.id === card.id ? { ...prev, selected: option } : prev);
       try {
         const res = await api("/phrase/chunk/check", {
           method: "POST",
@@ -2967,16 +2964,17 @@ function usePhraseChunk({ open, active }) {
           })
         });
         if (gen !== genRef.current) return;
-        setResult(res);
+        setDrill((prev) => prev.card && prev.card.id === card.id ? { ...prev, result: res } : prev);
         if (res.ok) store.celebrate();
         if (res.summary) store.setStats(res.summary);
       } catch (e) {
         if (gen !== genRef.current) return;
-        setSelected("");
         setError(e && e.message || "判定失败");
         if (e && e.status === 409) {
           startedRef.current = false;
-          setCard(null);
+          setDrill({ card: null, result: null, selected: "" });
+        } else {
+          setDrill((prev) => prev.card && prev.card.id === card.id ? { ...prev, selected: "" } : prev);
         }
       } finally {
         if (gen === genRef.current) setBusy(false);
@@ -2985,10 +2983,11 @@ function usePhraseChunk({ open, active }) {
     [card, busy, result]
   );
   const next = (0, import_react12.useCallback)(() => {
+    if (busy) return;
     const excludeChunkKey = card && card.chunkKey ? card.chunkKey : "";
     startedRef.current = true;
     loadNext({ excludeChunkKey });
-  }, [card, loadNext]);
+  }, [busy, card, loadNext]);
   const setCategory = (0, import_react12.useCallback)(
     (nextCat) => {
       const normalized = typeof nextCat === "string" && nextCat ? nextCat : "all";
@@ -3001,33 +3000,36 @@ function usePhraseChunk({ open, active }) {
     [card, loadNext]
   );
   const toggleMaster = (0, import_react12.useCallback)(async () => {
-    if (!result || !result.chunk || !result.chunk.key || masterBusy) return;
+    if (!result || !result.chunk || !result.chunk.key || busy || masterBusy) return;
+    const targetKey = result.chunk.key;
     const nextMastered = !result.mastered;
     setMasterBusy(true);
     try {
       const res = await api("/phrase/chunk/master", {
         method: "POST",
-        body: JSON.stringify({ key: result.chunk.key, mastered: nextMastered })
+        body: JSON.stringify({ key: targetKey, mastered: nextMastered })
       });
       const mastered = Boolean(res && res.mastered);
-      setResult(
-        (prev) => prev ? {
+      setDrill((prev) => {
+        if (!prev.result || !prev.result.chunk || prev.result.chunk.key !== targetKey) return prev;
+        return {
           ...prev,
-          mastered,
-          nextReviewText: mastered ? "已掌握" : prev.nextReviewText || "1 天后复练"
-        } : prev
-      );
+          result: {
+            ...prev.result,
+            mastered,
+            nextReviewText: mastered ? "已掌握" : prev.result.nextReviewText || "1 天后复练"
+          }
+        };
+      });
     } catch (e) {
       setError(e && e.message || "更新语块状态失败");
     } finally {
       setMasterBusy(false);
     }
-  }, [result, masterBusy]);
+  }, [result, busy, masterBusy]);
   const reset = (0, import_react12.useCallback)(() => {
     genRef.current += 1;
-    setCard(null);
-    setResult(null);
-    setSelected("");
+    setDrill({ card: null, result: null, selected: "" });
     setBusy(false);
     setMasterBusy(false);
     setError("");
@@ -3230,10 +3232,10 @@ function PhraseChunkView({ chunkDrill, open, active }) {
     c.label
   ))));
   if (!card) {
-    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage" }, error ? /* @__PURE__ */ import_react15.default.createElement("div", null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-err" }, error), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn primary", onClick: () => reload(), disabled: busy }, "重试"))) : /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-spin" }), "正在加载语块…")));
+    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage", key: "empty" }, error ? /* @__PURE__ */ import_react15.default.createElement("div", null, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-err" }, error), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-foot" }, /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn primary", onClick: () => reload(), disabled: busy }, "重试"))) : /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-loading is-stage" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-spin" }), "正在加载语块…")));
   }
   if (card.done) {
-    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done-title" }, card.category === "all" ? "全部语块都已掌握 🎉" : `「${card.categoryLabel}」已全部掌握 🎉`), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done-sub" }, `已掌握 ${card.masteredCount || 0} / ${card.totalCount || 0} 个高频口语语块。`), card.category !== "all" ? /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn primary", onClick: () => setCategory("all"), disabled: busy }, "查看全部分类") : null)));
+    return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage", key: "done-" + (card.category || "all") }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done-title" }, card.category === "all" ? "全部语块都已掌握 🎉" : `「${card.categoryLabel}」已全部掌握 🎉`), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-done-sub" }, `已掌握 ${card.masteredCount || 0} / ${card.totalCount || 0} 个高频口语语块。`), card.category !== "all" ? /* @__PURE__ */ import_react15.default.createElement("button", { className: "eg-btn primary", onClick: () => setCategory("all"), disabled: busy }, "查看全部分类") : null)));
   }
   const beforeText = result ? result.before : card.before;
   const afterText = result ? result.after : card.after;
@@ -3243,7 +3245,7 @@ function PhraseChunkView({ chunkDrill, open, active }) {
   const options = Array.isArray(card.options) ? card.options : [];
   const correctKey = result ? normOpt(result.correctAnswer) : "";
   const selectedKey = normOpt(selected);
-  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-cap eg-cap-row" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-pill " + (card.status === "review" ? "is-review" : "is-new") }, statusLabel), card.categoryLabel ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-pill" }, card.categoryLabel) : null, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-subcap" }, answered ? result.ok ? "答对了 · 秒懂用法" : "记住这个搭配" : "选出最自然的口语语块（按 1-4）")), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-sentence" }, /* @__PURE__ */ import_react15.default.createElement("span", null, beforeText), /* @__PURE__ */ import_react15.default.createElement(
+  return /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk" }, controls, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-stage", key: card.id || card.chunkKey || "chunk-stage" }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-cap eg-cap-row" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-pill " + (card.status === "review" ? "is-review" : "is-new") }, statusLabel), card.categoryLabel ? /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-pill" }, card.categoryLabel) : null, /* @__PURE__ */ import_react15.default.createElement("span", { className: "eg-chunk-subcap" }, answered ? result.ok ? "答对了 · 秒懂用法" : "记住这个搭配" : "选出最自然的口语语块（按 1-4）")), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-sentence" }, /* @__PURE__ */ import_react15.default.createElement("span", null, beforeText), /* @__PURE__ */ import_react15.default.createElement(
     "span",
     {
       className: "eg-chunk-blank" + (result ? result.ok ? " is-ok" : " is-bad" : " is-empty")

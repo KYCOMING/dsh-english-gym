@@ -3,10 +3,9 @@ import { api } from '#client/core/api.js'
 import { store } from '#client/core/store.js'
 
 export function usePhraseChunk({ open, active }) {
-  const [card, setCard] = useState(null)
-  const [result, setResult] = useState(null)
+  const [drill, setDrill] = useState({ card: null, result: null, selected: '' })
+  const { card, result, selected } = drill
   const [category, setCategoryState] = useState('all')
-  const [selected, setSelected] = useState('')
   const [busy, setBusy] = useState(false)
   const [masterBusy, setMasterBusy] = useState(false)
   const [error, setError] = useState('')
@@ -21,8 +20,6 @@ export function usePhraseChunk({ open, active }) {
     const gen = ++genRef.current
     setBusy(true)
     setError('')
-    setResult(null)
-    setSelected('')
     try {
       const data = await api('/phrase/chunk/next', {
         method: 'POST',
@@ -32,7 +29,7 @@ export function usePhraseChunk({ open, active }) {
         }),
       })
       if (gen !== genRef.current) return
-      setCard(data)
+      setDrill({ card: data, result: null, selected: '' })
     } catch (e) {
       if (gen !== genRef.current) return
       setError((e && e.message) || '加载语块失败')
@@ -55,7 +52,7 @@ export function usePhraseChunk({ open, active }) {
       const gen = ++genRef.current
       setBusy(true)
       setError('')
-      setSelected(option)
+      setDrill((prev) => (prev.card && prev.card.id === card.id ? { ...prev, selected: option } : prev))
       try {
         const res = await api('/phrase/chunk/check', {
           method: 'POST',
@@ -66,16 +63,17 @@ export function usePhraseChunk({ open, active }) {
           }),
         })
         if (gen !== genRef.current) return
-        setResult(res)
+        setDrill((prev) => (prev.card && prev.card.id === card.id ? { ...prev, result: res } : prev))
         if (res.ok) store.celebrate()
         if (res.summary) store.setStats(res.summary)
       } catch (e) {
         if (gen !== genRef.current) return
-        setSelected('')
         setError((e && e.message) || '判定失败')
         if (e && e.status === 409) {
           startedRef.current = false
-          setCard(null)
+          setDrill({ card: null, result: null, selected: '' })
+        } else {
+          setDrill((prev) => (prev.card && prev.card.id === card.id ? { ...prev, selected: '' } : prev))
         }
       } finally {
         if (gen === genRef.current) setBusy(false)
@@ -85,10 +83,11 @@ export function usePhraseChunk({ open, active }) {
   )
 
   const next = useCallback(() => {
+    if (busy) return
     const excludeChunkKey = card && card.chunkKey ? card.chunkKey : ''
     startedRef.current = true
     loadNext({ excludeChunkKey })
-  }, [card, loadNext])
+  }, [busy, card, loadNext])
 
   const setCategory = useCallback(
     (nextCat) => {
@@ -103,36 +102,37 @@ export function usePhraseChunk({ open, active }) {
   )
 
   const toggleMaster = useCallback(async () => {
-    if (!result || !result.chunk || !result.chunk.key || masterBusy) return
+    if (!result || !result.chunk || !result.chunk.key || busy || masterBusy) return
+    const targetKey = result.chunk.key
     const nextMastered = !result.mastered
     setMasterBusy(true)
     try {
       const res = await api('/phrase/chunk/master', {
         method: 'POST',
-        body: JSON.stringify({ key: result.chunk.key, mastered: nextMastered }),
+        body: JSON.stringify({ key: targetKey, mastered: nextMastered }),
       })
       const mastered = Boolean(res && res.mastered)
-      setResult((prev) =>
-        prev
-          ? {
-              ...prev,
-              mastered,
-              nextReviewText: mastered ? '已掌握' : prev.nextReviewText || '1 天后复练',
-            }
-          : prev,
-      )
+      setDrill((prev) => {
+        if (!prev.result || !prev.result.chunk || prev.result.chunk.key !== targetKey) return prev
+        return {
+          ...prev,
+          result: {
+            ...prev.result,
+            mastered,
+            nextReviewText: mastered ? '已掌握' : prev.result.nextReviewText || '1 天后复练',
+          },
+        }
+      })
     } catch (e) {
       setError((e && e.message) || '更新语块状态失败')
     } finally {
       setMasterBusy(false)
     }
-  }, [result, masterBusy])
+  }, [result, busy, masterBusy])
 
   const reset = useCallback(() => {
     genRef.current += 1
-    setCard(null)
-    setResult(null)
-    setSelected('')
+    setDrill({ card: null, result: null, selected: '' })
     setBusy(false)
     setMasterBusy(false)
     setError('')

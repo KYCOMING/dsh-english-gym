@@ -80,7 +80,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
     return (
       <div className="eg-chunk">
         {controls}
-        <div className="eg-chunk-stage">
+        <div className="eg-chunk-stage" key="empty">
           {error ? (
             <div>
               <div className="eg-err">{error}</div>
@@ -105,7 +105,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
     return (
       <div className="eg-chunk">
         {controls}
-        <div className="eg-chunk-stage">
+        <div className="eg-chunk-stage" key={'done-' + (card.category || 'all')}>
           <div className="eg-chunk-done">
             <div className="eg-chunk-done-title">
               {card.category === 'all' ? '全部语块都已掌握 🎉' : `「${card.categoryLabel}」已全部掌握 🎉`}
@@ -136,7 +136,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
   return (
     <div className="eg-chunk">
       {controls}
-      <div className="eg-chunk-stage">
+      <div className="eg-chunk-stage" key={card.id || card.chunkKey || 'chunk-stage'}>
         <div className="eg-cap eg-cap-row">
           <span className={'eg-chunk-pill ' + (card.status === 'review' ? 'is-review' : 'is-new')}>{statusLabel}</span>
           {card.categoryLabel ? <span className="eg-chunk-pill">{card.categoryLabel}</span> : null}
