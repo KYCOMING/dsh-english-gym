@@ -577,3 +577,139 @@ test('english_weekly_report tool, SSE push, /state summary, coach isolation, and
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('analyzeWeeklyData handles high token budgets, truncated JSON retries, max-tokens fallback, and wrapper normalization', async () => {
+  const sampleStats = {
+    period: { startDay: '2026-12-02', endDay: '2026-12-09', days: 7 },
+    overview: { activeDays: 7, prevActiveDays: 6, totalActions: 222, prevTotalActions: 150, streakDays: 7 },
+    word: { count: 113, accuracy: 98, prevCount: 75, prevAccuracy: 95, newlyMasteredCount: 50, reviewForecast: { overdueNow: 3, dueNext7Days: 12 }, weakWords: [] },
+    phrase: { count: 20, accuracy: 90, avgScore: 86, prevCount: 15, prevAvgScore: 82, scoreBuckets: { high: 12, mid: 6, low: 2 }, weakSamples: [], highlightSamples: [] },
+    coach: { total: 89, zh2enCount: 50, en2zhCount: 39, mixedCount: 5, en2zhAvgScore: 88, prevTotal: 32, prevEn2zhAvgScore: 85, verdictDistribution: [], asrHints: [], topHighlights: [], lowScoreSamples: [], zh2enSamples: [] },
+  }
+
+  // 1. Attempt 1 uses maxTokens >= 6000; truncated JSON triggers attempt 2 with maxTokens >= 10000
+  const truncAttempts = []
+  const truncCtx = {
+    get(name) {
+      if (name !== 'llm') return null
+      return {
+        async *stream(opts) {
+          truncAttempts.push({ maxTokens: opts.maxTokens, reasoningEffort: opts.reasoningEffort })
+          if (truncAttempts.length === 1) {
+            yield { type: 'text-delta', text: '{"headline":"本周保持连续打卡","overallSummary":"截断了' }
+            yield { type: 'finish', reason: { kind: 'max-tokens' } }
+            return
+          }
+          yield {
+            type: 'text-delta',
+            text: JSON.stringify({
+              headline: '全勤稳步推进',
+              overallSummary: '本周活跃 7 天，三线均有产出。',
+              wordInsight: '单词正确率 98%。',
+              phraseInsight: '短语均分 86。',
+              coachInsight: '口语伴随 89 条。',
+              weakPatterns: [{ tag: '时态细节', source: 'phrase', detail: '注意从句时态。', example: '' }],
+              topExpressions: [{ en: 'backward compatibility', zh: '向后兼容', source: 'phrase', note: '' }],
+              nextWeekPlan: [{ title: '清理到期词', detail: '优先复习到期 3 词。' }],
+            }),
+          }
+          yield { type: 'finish', reason: { kind: 'stop' } }
+        },
+      }
+    },
+  }
+  const recovered = await analyzeWeeklyData(truncCtx, makeConf(), sampleStats, { reasoningEffort: 'high' })
+  assert.equal(recovered.headline, '全勤稳步推进')
+  assert.equal(truncAttempts.length, 2)
+  assert.ok(truncAttempts[0].maxTokens >= 6000)
+  assert.ok(truncAttempts[1].maxTokens >= 10000)
+
+  // 2. Persistent max-tokens empty reasoning falls back to reasoningEffort='off' on attempt 2; if still exhausted throws clear error
+  const emptyMaxAttempts = []
+  const recoverOffCtx = {
+    get(name) {
+      if (name !== 'llm') return null
+      return {
+        async *stream(opts) {
+          emptyMaxAttempts.push({ maxTokens: opts.maxTokens, reasoningEffort: opts.reasoningEffort })
+          if (opts.reasoningEffort !== 'off') {
+            yield { type: 'reasoning-delta', text: 'thinking forever...' }
+            yield { type: 'finish', reason: { kind: 'max-tokens' } }
+            return
+          }
+          yield {
+            type: 'text-delta',
+            text: JSON.stringify({
+              headline: '关闭推理后顺利生成',
+              overallSummary: '本周稳定打卡。',
+              nextWeekPlan: [{ title: '继续保持', detail: '每日 15 分钟。' }],
+            }),
+          }
+          yield { type: 'finish', reason: { kind: 'stop' } }
+        },
+      }
+    },
+  }
+  const offRecovered = await analyzeWeeklyData(recoverOffCtx, makeConf(), sampleStats, { reasoningEffort: 'high' })
+  assert.equal(offRecovered.headline, '关闭推理后顺利生成')
+  assert.equal(emptyMaxAttempts.at(-1).reasoningEffort, 'off')
+
+  const alwaysMaxEmptyCtx = {
+    get(name) {
+      if (name !== 'llm') return null
+      return {
+        async *stream() {
+          yield { type: 'reasoning-delta', text: 'thinking...' }
+          yield { type: 'finish', reason: { kind: 'max-tokens' } }
+        },
+      }
+    },
+  }
+  await assert.rejects(
+    () => analyzeWeeklyData(alwaysMaxEmptyCtx, makeConf(), sampleStats, { reasoningEffort: 'high' }),
+    /模型思考消耗了全部输出额度/,
+  )
+
+  // 3. Persistent truncated JSON throws friendly Chinese truncation error
+  const alwaysTruncCtx = {
+    get(name) {
+      if (name !== 'llm') return null
+      return {
+        async *stream() {
+          yield { type: 'text-delta', text: '{"headline":"半截' }
+          yield { type: 'finish', reason: { kind: 'max-tokens' } }
+        },
+      }
+    },
+  }
+  await assert.rejects(
+    () => analyzeWeeklyData(alwaysTruncCtx, makeConf(), sampleStats, { reasoningEffort: 'off' }),
+    /输出被截断/,
+  )
+
+  // 4. Generic upstream error fails fast on 1 attempt without retrying
+  let errCalls = 0
+  const errCtx = {
+    get(name) {
+      if (name !== 'llm') return null
+      return {
+        async *stream() {
+          errCalls += 1
+          throw new Error('upstream network down')
+        },
+      }
+    },
+  }
+  await assert.rejects(() => analyzeWeeklyData(errCtx, makeConf(), sampleStats), /upstream network down/)
+  assert.equal(errCalls, 1)
+
+  // 5. normalizeWeeklyAi wrapper + title + fallback headline checks
+  assert.equal(normalizeWeeklyAi({ headline: '' }), null)
+  assert.equal(normalizeWeeklyAi({ headline: '' }, sampleStats), null)
+  const wrapped = normalizeWeeklyAi({ data: { title: '包裹标题', overallSummary: '总结内容' } }, sampleStats)
+  assert.equal(wrapped.headline, '包裹标题')
+  assert.equal(wrapped.overallSummary, '总结内容')
+  const synthesized = normalizeWeeklyAi({ headline: '', overallSummary: '仅返回正文总结' }, sampleStats)
+  assert.match(synthesized.headline, /活跃 7\/7 天/)
+  assert.equal(synthesized.overallSummary, '仅返回正文总结')
+})

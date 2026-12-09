@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { completeText, extractJson } from '#core/llm.js'
+import { completeText, extractJson, looksTruncatedJson } from '#core/llm.js'
 import { FALLBACK_REPORT } from './reportFallback.js'
 import { normalizeReportHighlights } from './reportHighlights.js'
 import { REPORT_SCHEMA, joinParagraphs, normalizeReportParagraphs } from './reportStructure.js'
@@ -20,32 +20,6 @@ const LEVEL_STYLE = {
 
 const REPORT_SYSTEM =
   'You write short, engaging English reading material for Chinese learners. Reply with compact JSON only.'
-
-function looksTruncatedJson(raw) {
-  const s = String(raw || '')
-  const open = s.indexOf('{')
-  if (open < 0) return false
-  if (!s.includes('}')) return true
-  let depth = 0
-  let inStr = false
-  let esc = false
-  for (let i = open; i < s.length; i += 1) {
-    const ch = s[i]
-    if (inStr) {
-      if (esc) esc = false
-      else if (ch === '\\') esc = true
-      else if (ch === '"') inStr = false
-    } else if (ch === '"') {
-      inStr = true
-    } else if (ch === '{') {
-      depth += 1
-    } else if (ch === '}') {
-      depth -= 1
-      if (depth === 0) return false
-    }
-  }
-  return depth > 0
-}
 
 /**
  * Generate Phase 1 of today's AI/tech English mini-report (title, summary,

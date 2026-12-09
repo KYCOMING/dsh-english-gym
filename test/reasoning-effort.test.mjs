@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { completeText, selectSupportedEffort } from '#core/llm.js'
+import { completeText, extractJson, looksTruncatedJson, selectSupportedEffort } from '#core/llm.js'
 import { generateReport } from '#features/report/reportGenerate.js'
 import {
   createSettingsService,
@@ -324,4 +324,78 @@ test('completeText supports resolveModelInfo, retries without rejected reasoning
   }
   const streamed = await completeText(slowStreamCtx, { provider: 'p', model: 'm' }, { prompt: 'hi', timeoutMs: 40 })
   assert.equal(streamed, 'abcd')
+})
+
+test('completeText retries MAX_TOKENS_EMPTY with expanded maxTokens without poisoning reasoningEffort cache', async () => {
+  // 1. When reasoningEffort is omitted and stream exhausts maxTokens on reasoning-delta, retries with >= 8192
+  const noEffortAttempts = []
+  const noEffortCtx = {
+    get(name) {
+      if (name !== 'llm') return null
+      return {
+        async *stream(opts) {
+          noEffortAttempts.push({ maxTokens: opts.maxTokens, hasEffort: 'reasoningEffort' in opts })
+          if (opts.maxTokens < 8192) {
+            yield { type: 'block-start' }
+            yield { type: 'reasoning-delta', text: 'thinking...' }
+            yield { type: 'block-end' }
+            yield { type: 'usage' }
+            yield { type: 'finish', reason: { kind: 'max-tokens' } }
+            return
+          }
+          yield { type: 'text-delta', text: '{"ok":true}' }
+          yield { type: 'finish', reason: { kind: 'stop' } }
+        },
+      }
+    },
+  }
+  const res1 = await completeText(noEffortCtx, { provider: 'p', model: 'm-think' }, { prompt: 'hi', maxTokens: 1600 })
+  assert.equal(res1, '{"ok":true}')
+  assert.equal(noEffortAttempts.length, 2)
+  assert.equal(noEffortAttempts[0].maxTokens, 1600)
+  assert.ok(noEffortAttempts[1].maxTokens >= 8192)
+  assert.equal(noEffortAttempts[1].hasEffort, false)
+
+  // 2. When reasoningEffort IS set and stream exhausts maxTokens, preserves reasoningEffort and does NOT mark it rejected
+  const withEffortAttempts = []
+  let resetCalls = 0
+  const withEffortLlm = {
+    async *stream(opts) {
+      withEffortAttempts.push({ maxTokens: opts.maxTokens, reasoningEffort: opts.reasoningEffort })
+      if (opts.maxTokens < 8192) {
+        yield { type: 'reasoning-delta', text: 'long reasoning...' }
+        yield { type: 'finish', reason: { kind: 'max-tokens' } }
+        return
+      }
+      yield { type: 'text-delta', text: 'done' }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+    },
+  }
+  const withEffortCtx = { get: (n) => (n === 'llm' ? withEffortLlm : null) }
+  const res2 = await completeText(
+    withEffortCtx,
+    { provider: 'p', model: 'm-think-2' },
+    { prompt: 'hi', maxTokens: 1600, reasoningEffort: 'high', onReset: () => { resetCalls += 1 } },
+  )
+  assert.equal(res2, 'done')
+  assert.equal(resetCalls, 1)
+  assert.equal(withEffortAttempts.length, 2)
+  assert.equal(withEffortAttempts[0].reasoningEffort, 'high')
+  assert.equal(withEffortAttempts[1].reasoningEffort, 'high')
+  assert.ok(withEffortAttempts[1].maxTokens >= 8192)
+
+  // Subsequent call still sends reasoningEffort='high' (not poisoned in REJECTED_EFFORT_CACHE)
+  await completeText(
+    withEffortCtx,
+    { provider: 'p', model: 'm-think-2' },
+    { prompt: 'hi', maxTokens: 8192, reasoningEffort: 'high' },
+  )
+  assert.equal(withEffortAttempts[2].reasoningEffort, 'high')
+
+  // 3. extractJson falls back past non-JSON fence and looksTruncatedJson detects incomplete JSON
+  const mixedFences = '```text\nnotes\n```\n{"headline":"周报","overallSummary":"ok"}'
+  assert.deepEqual(extractJson(mixedFences), { headline: '周报', overallSummary: 'ok' })
+  assert.equal(looksTruncatedJson('{"headline":"截断'), true)
+  assert.equal(looksTruncatedJson('{"headline":"完整"}'), false)
+  assert.equal(looksTruncatedJson('plain text without json'), false)
 })

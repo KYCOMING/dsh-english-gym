@@ -29,9 +29,15 @@ function markEffortRejected(llm, provider, model, effort) {
   map.set(`${provider}\0${model}\0${effort}`, Date.now() + REJECTED_EFFORT_TTL_MS)
 }
 
+function isMaxTokensFinish(finishKind) {
+  return finishKind === 'length' || finishKind === 'max_tokens' || finishKind === 'max-tokens'
+}
+
 function isReasoningOptionError(err) {
+  if (err && err.code === 'MAX_TOKENS_EMPTY') return false
   const msg = String((err && err.message) || err || '')
   if (!msg || /timed out|aborted/i.test(msg)) return false
+  if (/finish=(?:length|max[_-]tokens)\b/i.test(msg)) return false
   return /reason|think|effort|unsupported|unknown.*(?:param|field|option)|invalid.*(?:param|field|option|request)|bad request|\b400\b|empty model output/i.test(
     msg,
   )
@@ -279,7 +285,7 @@ export async function completeText(ctx, config, req) {
         } else if (chunk.type === 'finish') {
           const reason = chunk.reason || {}
           finishKind = reason.kind || ''
-          if (finishKind === 'length' || finishKind === 'max_tokens' || finishKind === 'max-tokens') {
+          if (isMaxTokensFinish(finishKind)) {
             console.warn('[english-gym] model output hit maxTokens limit:', streamOpts.maxTokens)
           }
           if (reason.kind === 'error') {
@@ -309,7 +315,11 @@ export async function completeText(ctx, config, req) {
     }
 
     if (!text) {
-      throw new Error('empty model output types=[' + [...seen].join(',') + '] finish=' + finishKind)
+      const emptyErr = new Error('empty model output types=[' + [...seen].join(',') + '] finish=' + finishKind)
+      if (isMaxTokensFinish(finishKind)) emptyErr.code = 'MAX_TOKENS_EMPTY'
+      emptyErr.finishKind = finishKind
+      emptyErr.hadReasoning = [...seen].some((t) => /reason|think/i.test(t))
+      throw emptyErr
     }
     return text
   }
@@ -317,6 +327,21 @@ export async function completeText(ctx, config, req) {
   try {
     return await runStream(options)
   } catch (err) {
+    if (err && err.code === 'MAX_TOKENS_EMPTY' && !ac.signal.aborted) {
+      const curMax = Number(options.maxTokens) || 900
+      const retryMax = Math.min(Math.max(curMax * 2, 8192), 16384)
+      if (retryMax > curMax) {
+        console.warn('[english-gym] retrying after max-tokens empty output with maxTokens=', retryMax)
+        if (typeof req.onReset === 'function') {
+          try {
+            req.onReset()
+          } catch {
+            /* ignore */
+          }
+        }
+        return await runStream({ ...options, maxTokens: retryMax })
+      }
+    }
     if (options.reasoningEffort && !ac.signal.aborted && isReasoningOptionError(err)) {
       markEffortRejected(llm, provider, model, options.reasoningEffort)
       if (typeof req.onReset === 'function') {
@@ -339,4 +364,4 @@ export async function completeText(ctx, config, req) {
   }
 }
 
-export { extractJson } from './llmParse.js'
+export { extractJson, looksTruncatedJson } from './llmParse.js'

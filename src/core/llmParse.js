@@ -96,20 +96,64 @@ function tryParseJsonObject(raw) {
   }
 }
 
+/** Check whether a raw LLM reply appears to contain an incomplete/truncated JSON object. */
+export function looksTruncatedJson(raw) {
+  const s = String(raw || '')
+  const open = s.indexOf('{')
+  if (open < 0) return false
+  if (!s.includes('}')) return true
+  let depth = 0
+  let inStr = false
+  let esc = false
+  for (let i = open; i < s.length; i += 1) {
+    const ch = s[i]
+    if (inStr) {
+      if (esc) esc = false
+      else if (ch === '\\') esc = true
+      else if (ch === '"') inStr = false
+    } else if (ch === '"') {
+      inStr = true
+    } else if (ch === '{') {
+      depth += 1
+    } else if (ch === '}') {
+      depth -= 1
+      if (depth === 0) return false
+    }
+  }
+  return depth > 0 || inStr
+}
+
 /** Pull the first JSON object out of an LLM reply (tolerates code fences / prose). */
 export function extractJson(text) {
   if (!text || typeof text !== 'string') return null
-  let t = text.replace(/^\uFEFF/, '').trim()
-  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i)
-  if (fence) t = fence[1].trim()
-  const start = t.indexOf('{')
-  const end = t.lastIndexOf('}')
-  const sliced = start >= 0 && end > start ? t.slice(start, end + 1) : t
-  const direct = tryParseJsonObject(sliced)
-  if (direct) return direct
-  const balanced = extractBalancedJsonObject(t)
-  if (balanced && balanced !== sliced) {
-    return tryParseJsonObject(balanced)
+  const cleaned = text.replace(/^\uFEFF/, '').trim()
+  const candidates = []
+  const seen = new Set()
+  const addCandidate = (val) => {
+    const c = String(val || '').trim()
+    if (c && !seen.has(c)) {
+      seen.add(c)
+      candidates.push(c)
+    }
+  }
+
+  const jsonFence = cleaned.match(/```json\s*([\s\S]*?)```/i)
+  if (jsonFence) addCandidate(jsonFence[1])
+  const genericFence = cleaned.match(/```(?:[a-z0-9_-]*)\s*([\s\S]*?)```/i)
+  if (genericFence) addCandidate(genericFence[1])
+  addCandidate(cleaned)
+
+  for (const t of candidates) {
+    const start = t.indexOf('{')
+    const end = t.lastIndexOf('}')
+    const sliced = start >= 0 && end > start ? t.slice(start, end + 1) : t
+    const direct = tryParseJsonObject(sliced)
+    if (direct) return direct
+    const balanced = extractBalancedJsonObject(t)
+    if (balanced && balanced !== sliced) {
+      const parsed = tryParseJsonObject(balanced)
+      if (parsed) return parsed
+    }
   }
   return null
 }
