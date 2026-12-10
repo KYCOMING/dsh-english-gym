@@ -25,9 +25,11 @@ export function normalizeReportLevel(value, fallback = 'B1') {
 }
 
 export function normalizeFsrsRetention(value, fallback = 0.9) {
-  const num = Number(value)
+  const isValidNum = value !== null && value !== undefined && value !== '' && typeof value !== 'boolean'
+  const num = isValidNum ? Number(value) : NaN
   if (!Number.isFinite(num)) {
-    const fb = Number(fallback)
+    const fbValid = fallback !== null && fallback !== undefined && fallback !== '' && typeof fallback !== 'boolean'
+    const fb = fbValid ? Number(fallback) : NaN
     return Number.isFinite(fb) ? Math.round(Math.min(0.97, Math.max(0.75, fb)) * 100) / 100 : 0.9
   }
   return Math.round(Math.min(0.97, Math.max(0.75, num)) * 100) / 100

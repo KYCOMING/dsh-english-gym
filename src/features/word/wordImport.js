@@ -63,7 +63,7 @@ function splitDelimited(line, delimiter) {
       } else {
         cur += ch
       }
-    } else if (ch === '"') {
+    } else if (ch === '"' && cur.length === 0) {
       quoted = true
     } else if (ch === delimiter) {
       out.push(cur)
@@ -98,15 +98,38 @@ function headerMapping(fields) {
   }
 }
 
-/** Choose a delimiter from the first meaningful line: tab wins over comma. */
+/** Choose a delimiter from up to 10 non-blank sample lines without letting gloss punctuation hijack whitespace TXT. */
 function detectDelimiter(lines) {
+  const sample = []
   for (const line of lines) {
-    if (!line.trim()) continue
-    if (line.includes('\t')) return '\t'
-    if (line.includes(',')) return ','
-    if (line.includes(';')) return ';'
-    return ''
+    if (line.trim()) {
+      sample.push(line)
+      if (sample.length >= 10) break
+    }
   }
+  if (!sample.length) return ''
+  if (sample.some((line) => line.includes('\t'))) return '\t'
+
+  for (const d of [',', ';']) {
+    if (sample[0].includes(d) && looksLikeHeader(splitDelimited(sample[0], d))) {
+      return d
+    }
+  }
+
+  for (const d of [',', ';']) {
+    let validDelimited = 0
+    for (const line of sample) {
+      if (!line.includes(d)) continue
+      const fields = splitDelimited(line, d)
+      if (fields.length >= 2 && WORD_RE.test(normalizeWord(fields[0]))) {
+        validDelimited += 1
+      }
+    }
+    if (validDelimited >= Math.ceil(sample.length / 2) && validDelimited >= 1) {
+      return d
+    }
+  }
+
   return ''
 }
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
 import { useIsoLayoutEffect } from '#client/core/hooks.js'
+import { isEditableElement } from '#client/core/text.js'
 import { shallowEqual, store, useSharedSelector } from '#client/core/store.js'
 import { popElement } from '#client/components/motion.js'
 import { focusWordInput } from './wordFocus.js'
@@ -139,15 +140,18 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
 
   const rate = useCallback(
     async (rating) => {
-      if (!item || item.done || !res || !res.correct || !res.srs || !res.srs.canRate || rateBusy) return
+      if (!item || item.done || !res || !res.correct || !res.srs || !res.srs.canRate || busy || rateBusy) return
       if (res.srs.rating === rating) return
+      const gen = reqGenRef.current
+      const targetId = item.id
       setRateBusy(true)
       setError('')
       try {
         const r = await api('/word/rate', {
           method: 'POST',
-          body: JSON.stringify({ id: item.id, rating }),
+          body: JSON.stringify({ id: targetId, rating }),
         })
+        if (gen !== reqGenRef.current) return
         if (r && r.srs) {
           setRes((prev) => (prev ? { ...prev, srs: r.srs } : prev))
         }
@@ -155,12 +159,13 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
         if (r && r.summary) store.setStats(r.summary)
         else if (r && r.srsStats) store.setWordSrs(r.srsStats)
       } catch (e) {
+        if (gen !== reqGenRef.current) return
         setError(e.message || '调整评分失败')
       } finally {
-        setRateBusy(false)
+        if (gen === reqGenRef.current) setRateBusy(false)
       }
     },
-    [item, res, rateBusy],
+    [item, res, busy, rateBusy],
   )
 
   const retry = useCallback(() => {
@@ -177,6 +182,15 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
 
   useIsoLayoutEffect(() => {
     if (!open || !activeItemId || answered || busy || cellCount <= 0) return undefined
+    const ae = typeof document !== 'undefined' ? document.activeElement : null
+    if (
+      ae &&
+      ae !== document.body &&
+      ae !== document.documentElement &&
+      (!ae.closest || !ae.closest('.eg-panel'))
+    ) {
+      return undefined
+    }
     let cancelled = false
     let raf = 0
     if (!focusWordInput(refs.current, cellsRef.current) && typeof requestAnimationFrame === 'function') {
@@ -194,26 +208,26 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
   // After answering: on correct spelling, Enter advances and 1/2/3 adjust FSRS rating;
   // on miss/reveal, Enter triggers "再试一次" so learners can immediately re-spell.
   useEffect(() => {
-    if (!res) return undefined
+    if (!open || !res) return undefined
     const onKeyDown = (e) => {
-      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || busy || rateBusy) return
       const el = e.target
       if (e.key === 'Enter') {
-        if (el && el.closest && el.closest('textarea, input:not([disabled]), select, button')) return
+        if (isEditableElement(el) || (el && el.closest && el.closest('button, a'))) return
         e.preventDefault()
         if (res.correct) load()
         else retry()
         return
       }
       if (res.correct && res.srs && res.srs.canRate && (e.key === '1' || e.key === '2' || e.key === '3')) {
-        if (el && el.closest && el.closest('textarea, input:not([disabled]), select')) return
+        if (isEditableElement(el)) return
         e.preventDefault()
         rate(e.key === '1' ? 2 : e.key === '2' ? 3 : 4)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [res, load, rate, retry])
+  }, [open, res, busy, rateBusy, load, rate, retry])
 
   const switchMode = useCallback(
     (nextMode) => {
@@ -226,8 +240,9 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
   )
 
   const submit = useCallback(async () => {
-    if (!item || item.done || busy || res) return
+    if (!item || item.done || busy || rateBusy || res) return
     if (cells.some((c) => !c)) return
+    const gen = reqGenRef.current
     setBusy(true)
     setRateBusy(false)
     setError('')
@@ -241,20 +256,23 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
           revealed: revealedEverRef.current,
         }),
       })
+      if (gen !== reqGenRef.current) return
       setRes(r)
       if (r.correct) store.celebrate()
       if (r.srsStats) setSrsStats(r.srsStats)
       if (r.summary) store.setStats(r.summary)
       else if (r.srsStats) store.setWordSrs(r.srsStats)
     } catch (e) {
+      if (gen !== reqGenRef.current) return
       setError(e.message || '判分失败')
     } finally {
-      setBusy(false)
+      if (gen === reqGenRef.current) setBusy(false)
     }
-  }, [item, cells, busy, res])
+  }, [item, cells, busy, rateBusy, res])
 
   const markMastered = useCallback(async () => {
-    if (!item || item.done || busy) return
+    if (!item || item.done || busy || rateBusy) return
+    const gen = ++reqGenRef.current
     setBusy(true)
     setRateBusy(false)
     setError('')
@@ -263,19 +281,22 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
         method: 'POST',
         body: JSON.stringify({ id: item.id, word: (res && res.reference) || '' }),
       })
+      if (gen !== reqGenRef.current) return
       if (r.srsStats) setSrsStats(r.srsStats)
       if (r.summary) store.setStats(r.summary)
       else if (r.srsStats) store.setWordSrs(r.srsStats)
       setBusy(false)
       load(modeRef.current)
     } catch (e) {
+      if (gen !== reqGenRef.current) return
       setError(e.message || '操作失败')
       setBusy(false)
     }
-  }, [item, res, busy, load])
+  }, [item, res, busy, rateBusy, load])
 
   const revealAnswer = useCallback(async () => {
-    if (!item || item.done || busy || res) return
+    if (!item || item.done || busy || rateBusy || res) return
+    const gen = reqGenRef.current
     setBusy(true)
     setRateBusy(false)
     setError('')
@@ -289,6 +310,7 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
           giveUp: true,
         }),
       })
+      if (gen !== reqGenRef.current) return
       revealedEverRef.current = true
       setRevealed(true)
       setCells(new Array(Math.max(0, item.letters || 0)).fill(''))
@@ -297,11 +319,12 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
       if (r.summary) store.setStats(r.summary)
       else if (r.srsStats) store.setWordSrs(r.srsStats)
     } catch (e) {
+      if (gen !== reqGenRef.current) return
       setError(e.message || '查看答案失败')
     } finally {
-      setBusy(false)
+      if (gen === reqGenRef.current) setBusy(false)
     }
-  }, [item, busy, res])
+  }, [item, busy, rateBusy, res])
 
   const toggleReveal = useCallback(() => {
     setRevealed((v) => {

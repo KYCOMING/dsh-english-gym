@@ -43,16 +43,17 @@ export function WordPhoneticRow({ uk, us, phonetic, word, phoneticMode = 'ipa', 
       }
     }
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault()
+        e.stopPropagation()
         setGuideOpen(false)
       }
     }
     document.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onKeyDown, true)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keydown', onKeyDown, true)
     }
   }, [guideOpen])
 

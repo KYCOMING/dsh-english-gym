@@ -1,20 +1,54 @@
+import { HttpError } from '#core/errors.js'
+
 /** Minimal Node request/response helpers for the widget's JSON & SSE API. */
 
+export const MAX_BODY_BYTES = 5_000_000
+
 export function readBody(req) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let data = ''
+    let bytes = 0
+    let settled = false
+
+    const finishResolve = (val) => {
+      if (settled) return
+      settled = true
+      resolve(val)
+    }
+
+    const finishReject = (err) => {
+      if (settled) return
+      settled = true
+      reject(err)
+    }
+
     req.on('data', (chunk) => {
-      data += chunk
-      if (data.length > 5_000_000) req.destroy()
+      if (settled) return
+      const piece = typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8')
+      bytes += Buffer.byteLength(piece, 'utf8')
+      if (bytes > MAX_BODY_BYTES) {
+        data = ''
+        if (typeof req.resume === 'function') req.resume()
+        finishReject(new HttpError(413, '请求体过大，单次上传不能超过 5MB'))
+        return
+      }
+      data += piece
     })
     req.on('end', () => {
+      if (settled) return
+      if (!data.trim()) {
+        finishResolve({})
+        return
+      }
       try {
-        resolve(data ? JSON.parse(data) : {})
+        finishResolve(JSON.parse(data))
       } catch {
-        resolve({})
+        finishReject(new HttpError(400, '请求体 JSON 格式无效'))
       }
     })
-    req.on('error', () => resolve({}))
+    req.on('error', () => finishResolve({}))
+    req.on('aborted', () => finishResolve({}))
+    req.on('close', () => finishResolve({}))
   })
 }
 

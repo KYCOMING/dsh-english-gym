@@ -229,6 +229,7 @@ export function EnglishGymBoard() {
   useEffect(() => {
     if (!open) return
     const onKey = (e) => {
+      if (e.isComposing || e.keyCode === 229) return
       if (e.key === 'Escape' && !e.defaultPrevented) store.setOpen(false)
     }
     window.addEventListener('keydown', onKey)
@@ -320,6 +321,7 @@ export function EnglishGymBoard() {
               ) : (
                 <PhraseView
                   key={drill.card ? (drill.card.turnKey || drill.card.id) : drill.feedback ? 'fb' : 'loading'}
+                  open={open}
                   card={drill.card}
                   answer={drill.answer}
                   setAnswer={drill.setAnswer}

@@ -114,22 +114,32 @@ export const store = {
       }
     }
     if (s && s.weekly && typeof s.weekly === 'object') {
+      const nextEnabled = Boolean(s.weekly.enabled)
+      const nextScheduleId = s.weekly.scheduleId || ''
+      const sameSchedule =
+        this.weekly.enabled === nextEnabled &&
+        this.weekly.scheduleId === nextScheduleId
       this.settings = {
         ...this.settings,
-        weeklyReport: Boolean(s.weekly.enabled),
+        weeklyReport: nextEnabled,
       }
       this.weekly = {
         ...this.weekly,
-        enabled: Boolean(s.weekly.enabled),
+        enabled: nextEnabled,
         generating: Boolean(s.weekly.generating),
         unread: Number(s.weekly.unread) || 0,
-        scheduleId: s.weekly.scheduleId || '',
-        dshStatus: s.weekly.dshStatus || (s.weekly.enabled ? 'active' : 'off'),
+        scheduleId: nextScheduleId,
+        dshStatus: s.weekly.dshStatus || (nextEnabled ? 'active' : 'off'),
         weekday: s.weekly.weekday || null,
         time: s.weekly.time || '',
         timeZone: s.weekly.timeZone || '',
         anchorAt: s.weekly.anchorAt || null,
-        lastDeliveryAt: s.weekly.lastDeliveryAt || null,
+        lastDeliveryAt:
+          s.weekly.lastDeliveryAt !== undefined && s.weekly.lastDeliveryAt !== null
+            ? s.weekly.lastDeliveryAt
+            : sameSchedule
+              ? this.weekly.lastDeliveryAt
+              : null,
         latest: s.weekly.latest !== undefined ? s.weekly.latest : this.weekly.latest,
       }
     }

@@ -3,7 +3,7 @@ import { dayKey } from '#core/date.js'
 import { getDb, runInTransaction } from '#core/db.js'
 import { HttpError } from '#core/errors.js'
 import { readSessionExcerpt } from '#core/session.js'
-import { recordPhraseStudy } from '#features/activity/activityService.js'
+import { recordPhraseStudy, updatePhraseStudyLog } from '#features/activity/activityService.js'
 import { readSettings } from '#features/settings/settingsRepo.js'
 import { normalizeSettings } from '#features/settings/settingsService.js'
 import { pickBankCandidates, pickBestBankGeneration } from '#features/word/wordSample.js'
@@ -55,6 +55,7 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
     const onZh = typeof optsInput.onZh === 'function' ? optsInput.onZh : undefined
     const onSource = typeof optsInput.onSource === 'function' ? optsInput.onSource : undefined
     const onThinking = typeof optsInput.onThinking === 'function' ? optsInput.onThinking : undefined
+    const onRetrying = typeof optsInput.onRetrying === 'function' ? optsInput.onRetrying : undefined
     const checkAborted = () => {
       if (signal && signal.aborted) throw new Error('model call aborted')
     }
@@ -109,8 +110,15 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
         isFallback: (q) => Boolean(q && q.fallback),
         getUsed: (q) => (q && Array.isArray(q.used) ? q.used : []),
         minUsed: 1,
-        generate: (attempt) =>
-          generateQuestion(ctx, conf, {
+        generate: (attempt) => {
+          if (attempt > 0 && onRetrying) {
+            try {
+              onRetrying(attempt)
+            } catch {
+              /* ignore */
+            }
+          }
+          return generateQuestion(ctx, conf, {
             level: conf.level,
             topic,
             words,
@@ -118,7 +126,8 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
             signal,
             onZh: attempt === 0 ? onZh : undefined,
             onThinking: attempt === 0 ? onThinking : undefined,
-          }),
+          })
+        },
       })
       picked = {
         zh: chosen.zh,
@@ -137,6 +146,9 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
         hint: picked.hint,
         bankWords: picked.bankWords || [],
         source: picked.source || 'topic',
+        graded: false,
+        passedOnce: false,
+        bestScore: -1,
         createdAt: new Date().toISOString(),
       })
       prunePendingPhrases(dir, 30)
@@ -167,22 +179,60 @@ export function createPhraseService({ ctx, conf, dir, getTopic, getReasoningEffo
 
     runInTransaction(getDb(dir), () => {
       const latestPending = getPendingPhrase(dir, id)
-      if (!latestPending) return
-      if (result.analysis) {
+      const scoreVal = Number.isFinite(Number(result.score)) ? Number(result.score) : 0
+      if (!latestPending) {
+        recordPhraseStudy(dir, {
+          zh: pending.zh,
+          en: pending.en,
+          answer,
+          ok: result.correct,
+          score: scoreVal,
+        })
+        return
+      }
+
+      if (!latestPending.graded) {
         savePendingPhrase(dir, id, {
           ...latestPending,
-          analysis: result.analysis,
-          analysisAnswerKey: answerKey,
+          graded: true,
+          passedOnce: Boolean(result.correct),
+          bestScore: scoreVal,
+          ...(result.analysis ? { analysis: result.analysis, analysisAnswerKey: answerKey } : {}),
+        })
+        recordPhraseStudy(dir, {
+          zh: pending.zh,
+          en: pending.en,
+          answer,
+          ok: result.correct,
+          score: scoreVal,
+        })
+        return
+      }
+
+      const prevBest = Number.isFinite(Number(latestPending.bestScore)) ? Number(latestPending.bestScore) : -1
+      const prevPassed = Boolean(latestPending.passedOnce)
+      const improved =
+        (!prevPassed && result.correct) ||
+        (result.correct && scoreVal > prevBest) ||
+        (!prevPassed && !result.correct && scoreVal > prevBest)
+
+      if (improved || result.analysis) {
+        savePendingPhrase(dir, id, {
+          ...latestPending,
+          passedOnce: prevPassed || Boolean(result.correct),
+          bestScore: improved ? Math.max(prevBest, scoreVal) : prevBest,
+          ...(result.analysis ? { analysis: result.analysis, analysisAnswerKey: answerKey } : {}),
         })
       }
-      // Keep the prompt pending (capped by prunePendingPhrases) so “再试一次” can re-check the same sentence.
-      recordPhraseStudy(dir, {
-        zh: pending.zh,
-        en: pending.en,
-        answer,
-        ok: result.correct,
-        score: result.score,
-      })
+      if (improved) {
+        updatePhraseStudyLog(dir, {
+          zh: pending.zh,
+          en: pending.en,
+          answer,
+          ok: result.correct,
+          score: scoreVal,
+        })
+      }
     })
 
     return {

@@ -119,14 +119,14 @@ export function WordView({ open = true, bankRev = 0 } = {}) {
           <button
             className="eg-btn primary"
             onClick={() => load()}
-            disabled={busy}
+            disabled={busy || rateBusy}
             title="回车继续"
             aria-keyshortcuts="Enter"
           >
             下一个
           </button>
           {!(res.srs && res.srs.mastered) ? (
-            <button className="eg-btn" onClick={markMastered} disabled={busy} title="太简单，直接标为已掌握">
+            <button className="eg-btn" onClick={markMastered} disabled={busy || rateBusy} title="太简单，直接标为已掌握">
               已掌握
             </button>
           ) : null}

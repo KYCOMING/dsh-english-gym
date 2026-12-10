@@ -70,7 +70,7 @@ export function usePhraseChunk({ open, active }) {
         if (gen !== genRef.current) return
         setError((e && e.message) || '判定失败')
         if (e && e.status === 409) {
-          startedRef.current = false
+          startedRef.current = true
           setDrill({ card: null, result: null, selected: '' })
         } else {
           setDrill((prev) => (prev.card && prev.card.id === card.id ? { ...prev, selected: '' } : prev))
@@ -105,13 +105,17 @@ export function usePhraseChunk({ open, active }) {
     if (!result || !result.chunk || !result.chunk.key || busy || masterBusy) return
     const targetKey = result.chunk.key
     const nextMastered = !result.mastered
+    const gen = genRef.current
     setMasterBusy(true)
     try {
       const res = await api('/phrase/chunk/master', {
         method: 'POST',
         body: JSON.stringify({ key: targetKey, mastered: nextMastered }),
       })
+      if (gen !== genRef.current) return
       const mastered = Boolean(res && res.mastered)
+      const fallbackText = mastered ? '已掌握' : '1 天后复习'
+      const nextReviewText = (res && res.nextReviewText) || fallbackText
       setDrill((prev) => {
         if (!prev.result || !prev.result.chunk || prev.result.chunk.key !== targetKey) return prev
         return {
@@ -119,14 +123,15 @@ export function usePhraseChunk({ open, active }) {
           result: {
             ...prev.result,
             mastered,
-            nextReviewText: mastered ? '已掌握' : prev.result.nextReviewText || '1 天后复练',
+            nextReviewText,
           },
         }
       })
     } catch (e) {
+      if (gen !== genRef.current) return
       setError((e && e.message) || '更新语块状态失败')
     } finally {
-      setMasterBusy(false)
+      if (gen === genRef.current) setMasterBusy(false)
     }
   }, [result, busy, masterBusy])
 

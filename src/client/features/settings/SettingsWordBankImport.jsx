@@ -2,6 +2,8 @@ import React, { useCallback, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
 import { store } from '#client/core/store.js'
 
+const MAX_IMPORT_BYTES = 4_500_000
+
 // Import a user word bank: file picker / drag-and-drop / paste, with a
 // server-side parse preview (same parser as the real import).
 export function SettingsWordBankImport({ onClose, onImported }) {
@@ -17,6 +19,10 @@ export function SettingsWordBankImport({ onClose, onImported }) {
   const readFile = useCallback(async (file) => {
     if (!file) return
     setError('')
+    if (file.size > MAX_IMPORT_BYTES) {
+      setError('文件过大（超过 4.5MB），请拆分后再导入')
+      return
+    }
     try {
       const buf = await file.arrayBuffer()
       let text = ''
@@ -36,6 +42,10 @@ export function SettingsWordBankImport({ onClose, onImported }) {
 
   const doPreview = useCallback(async () => {
     if (!content.trim() || busy) return
+    if (new Blob([content]).size > MAX_IMPORT_BYTES) {
+      setError('词库内容过大（超过 4.5MB），请拆分后再导入')
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -49,6 +59,10 @@ export function SettingsWordBankImport({ onClose, onImported }) {
 
   const doImport = useCallback(async () => {
     if (!preview || !preview.valid || busy) return
+    if (new Blob([content]).size > MAX_IMPORT_BYTES) {
+      setError('词库内容过大（超过 4.5MB），请拆分后再导入')
+      return
+    }
     setBusy(true)
     setError('')
     try {

@@ -32,6 +32,10 @@ const FACTOR = Math.pow(0.9, 1 / DECAY) - 1
 /** Legacy Ebbinghaus stage intervals in days, used for lazy migration. */
 const LEGACY_STAGE_DAYS = [5 / 1440, 30 / 1440, 0.5, 1, 2, 4, 7, 15, 30]
 
+function isNumericValue(v) {
+  return v !== null && v !== undefined && v !== '' && typeof v !== 'boolean' && Number.isFinite(Number(v))
+}
+
 export function clamp(v, min, max) {
   return Math.min(max, Math.max(min, v))
 }
@@ -54,8 +58,8 @@ export function normalizeRating(rating, fallback = FSRS_RATING.GOOD) {
 }
 
 export function normalizeRetention(r) {
+  if (!isNumericValue(r)) return DEFAULT_REQUEST_RETENTION
   const num = Number(r)
-  if (!Number.isFinite(num)) return DEFAULT_REQUEST_RETENTION
   return Math.round(clamp(num, 0.75, 0.97) * 100) / 100
 }
 
@@ -146,11 +150,11 @@ export function ensureFsrsMemory(mem) {
   if (!mem || typeof mem !== 'object') return null
   const reps = Math.max(0, Number(mem.reps) || 0)
   const lapses = Math.max(0, Number(mem.lapses) || 0)
-  const lastAt = Number.isFinite(Number(mem.lastAt)) ? Number(mem.lastAt) : 0
-  const dueAt = Number.isFinite(Number(mem.dueAt)) ? Number(mem.dueAt) : null
+  const lastAt = isNumericValue(mem.lastAt) ? Number(mem.lastAt) : 0
+  const dueAt = isNumericValue(mem.dueAt) ? Number(mem.dueAt) : null
   const mastered = mem.mastered === true
 
-  if (Number.isFinite(Number(mem.stability)) && Number.isFinite(Number(mem.difficulty))) {
+  if (isNumericValue(mem.stability) && isNumericValue(mem.difficulty)) {
     const rawState = mem.state
     const state =
       rawState === 'learning' || rawState === 'relearning' || rawState === 'review'
@@ -351,7 +355,8 @@ export function applyWordReview(
       difficulty = nextDifficulty(prev.difficulty, FSRS_RATING.AGAIN)
       state = prev.state === 'learning' && reps <= 1 ? 'learning' : 'relearning'
     }
-    const nextLapses = !correct && countLapse ? lapses + 1 : lapses
+    const isExplicitAgain = correct && clean && requestedRating === FSRS_RATING.AGAIN
+    const nextLapses = (!correct && countLapse) || (isExplicitAgain && countLapse !== false) ? lapses + 1 : lapses
     const memory = {
       state,
       stability: roundStat(stability, 4),
@@ -391,7 +396,7 @@ export function applyWordReview(
       difficulty: roundStat(difficulty, 4),
       dueAt: now + SHORT_TERM_MS,
       lastAt: now,
-      reps: reps + 1,
+      reps,
       lapses,
       mastered: false,
       fsrs: 6,
@@ -446,7 +451,7 @@ export function applyWordReview(
     const remainingMs = Math.max(1, prev.dueAt - now)
     const memory = {
       ...prev,
-      lastAt: now,
+      lastAt: prev.lastAt > 0 ? prev.lastAt : now,
       reps: reps + 1,
       mastered: false,
       fsrs: 6,
@@ -581,6 +586,6 @@ export function inspectWordMemory(mem, now = Date.now()) {
     reps: fsrs.reps,
     lapses: fsrs.lapses,
     mastered: fsrs.mastered,
-    isHardWord: !fsrs.mastered && (fsrs.difficulty >= 7.5 || fsrs.lapses >= 2),
+    isHardWord: !fsrs.mastered && (fsrs.state === 'learning' ? fsrs.lapses >= 3 : fsrs.difficulty >= 7.5 || fsrs.lapses >= 2),
   }
 }

@@ -92,3 +92,15 @@ export function splitByTerms(text, terms) {
 export function normalizeEnglish(text) {
   return normalize(text)
 }
+
+/** Check whether an event target is an editable input, textarea, select, or contenteditable region. */
+export function isEditableElement(el) {
+  if (!el) return false
+  if (el.isContentEditable) return true
+  if (typeof el.closest !== 'function') return false
+  return Boolean(
+    el.closest(
+      'textarea, input:not([disabled]), select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"]',
+    ),
+  )
+}

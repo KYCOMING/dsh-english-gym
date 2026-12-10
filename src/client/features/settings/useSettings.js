@@ -34,12 +34,21 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
   const [loading, setLoading] = useState(() => !cachedSettings)
   const queueRef = useRef(Promise.resolve())
   const seqRef = useRef(0)
+  const mountedRef = useRef(true)
   const lastConfirmedRef = useRef(cachedSettings)
   const customTopicsRef = useRef(
     (cachedSettings && cachedSettings.settings && cachedSettings.settings.customTopics) || [],
   )
 
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
   const {
+    getBankSeq,
     syncBanks,
     banks,
     activeBankId,
@@ -55,28 +64,35 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
 
   const load = useCallback(async () => {
     if (!cachedSettings) setLoading(true)
+    const loadSeq = seqRef.current
+    const loadBankSeq = getBankSeq()
     try {
       const [settingsRes, banksRes, weeklyRes] = await Promise.all([
         api('/settings'),
         api('/wordbanks').catch(() => null),
         api('/weekly/status').catch(() => null),
       ])
-      cachedSettings = settingsRes
-      lastConfirmedRef.current = settingsRes
-      customTopicsRef.current = (settingsRes && settingsRes.settings && settingsRes.settings.customTopics) || []
-      setData(settingsRes)
-      store.setSettings(settingsRes.settings)
-      syncBanks(banksRes)
+      if (!mountedRef.current) return
+      if (seqRef.current === loadSeq) {
+        cachedSettings = settingsRes
+        lastConfirmedRef.current = settingsRes
+        customTopicsRef.current = (settingsRes && settingsRes.settings && settingsRes.settings.customTopics) || []
+        setData(settingsRes)
+        store.setSettings(settingsRes.settings)
+      }
+      syncBanks(banksRes, loadBankSeq)
       if (weeklyRes && typeof weeklyRes === 'object') {
         store.setWeekly(weeklyRes)
       }
-      setError('')
+      if (seqRef.current === loadSeq) setError('')
     } catch (e) {
-      setError(e.message || '设置加载失败')
+      if (mountedRef.current && seqRef.current === loadSeq) {
+        setError(e.message || '设置加载失败')
+      }
     } finally {
-      setLoading(false)
+      if (mountedRef.current) setLoading(false)
     }
-  }, [syncBanks])
+  }, [getBankSeq, syncBanks])
 
   useEffect(() => {
     load()
@@ -114,7 +130,21 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
       }
       const hasOptimisticTopics = Boolean(optimisticPatch && Array.isArray(optimisticPatch.customTopics))
       if (Object.keys(scalarPatch).length || hasOptimisticTopics) {
-        if (Object.keys(scalarPatch).length) store.setSettings(scalarPatch)
+        const storePatch = { ...scalarPatch }
+        if (hasOptimisticTopics) {
+          storePatch.customTopics = optimisticPatch.customTopics
+          const keepIds = new Set(optimisticPatch.customTopics.map((item) => item.id).filter(Boolean))
+          const curDirections = (lastConfirmedRef.current && lastConfirmedRef.current.directions) || []
+          const remaining = curDirections.filter((item) => item.builtin !== false || keepIds.has(item.id))
+          const curTopicId =
+            scalarPatch.topicId ||
+            (lastConfirmedRef.current && lastConfirmedRef.current.settings && lastConfirmedRef.current.settings.topicId) ||
+            'ai'
+          if (remaining.length && !remaining.some((item) => item.id === curTopicId)) {
+            storePatch.topicId = 'ai'
+          }
+        }
+        if (Object.keys(storePatch).length) store.setSettings(storePatch)
         setData((prev) => {
           if (!prev || !prev.settings) return prev
           const nextSettings = { ...prev.settings, ...scalarPatch }
@@ -128,7 +158,6 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
             if (nextDirections && !nextDirections.some((item) => item.id === nextSettings.topicId)) {
               nextSettings.topicId = 'ai'
             }
-            store.setSettings({ customTopics: nextSettings.customTopics, topicId: nextSettings.topicId })
           }
           const next = { ...prev, settings: nextSettings, directions: nextDirections }
           cachedSettings = next

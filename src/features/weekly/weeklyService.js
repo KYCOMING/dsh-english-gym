@@ -3,7 +3,7 @@ import { HttpError } from '#core/errors.js'
 import { hasLlm } from '#core/llm.js'
 import { patchSettings, readSettings } from '#features/settings/settingsRepo.js'
 import { normalizeSettings } from '#features/settings/settingsService.js'
-import { aggregateWeeklyData, DAY_MS } from './weeklyAggregate.js'
+import { aggregateWeeklyData } from './weeklyAggregate.js'
 import { analyzeWeeklyData, buildFallbackHeadline, renderWeeklyMarkdown } from './weeklyAnalyze.js'
 import {
   clearWeeklyReports,
@@ -51,6 +51,7 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
   let generating = false
   let inflightGenerate = null
   let closed = false
+  let lastSyncedTask = null
 
   function emit(eventName, payload) {
     for (const fn of Array.from(listeners)) {
@@ -87,6 +88,17 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
     const sub = getWeeklySubscription(dir)
     const unread = countUnreadWeeklyReports(dir)
     const latest = compactWeeklySummary(getLatestWeeklyReport(dir))
+    const cached =
+      lastSyncedTask && sub.enabled && sub.scheduleId && lastSyncedTask.scheduleId === sub.scheduleId
+        ? lastSyncedTask
+        : null
+    const dshStatus = extra.dshStatus || (cached && cached.status) || (sub.enabled ? 'active' : 'off')
+    const lastDeliveryAt =
+      extra.lastDeliveryAt !== undefined
+        ? extra.lastDeliveryAt
+        : cached
+          ? cached.lastDeliveryAt
+          : null
     return {
       enabled: Boolean(sub.enabled),
       generating,
@@ -98,8 +110,8 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
       weekday: sub.weekday,
       time: sub.time || '',
       lastGeneratedAt: sub.lastGeneratedAt,
-      dshStatus: extra.dshStatus || (sub.enabled ? 'active' : 'off'),
-      lastDeliveryAt: extra.lastDeliveryAt || null,
+      dshStatus,
+      lastDeliveryAt,
       latest,
     }
   }
@@ -115,6 +127,7 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
     try {
       const viewRes = await schedule.view(sub.scheduleId)
       if (!viewRes || isScheduleNotFound(viewRes)) {
+        lastSyncedTask = null
         const cleared = saveWeeklySubscription(dir, {
           ...sub,
           enabled: false,
@@ -162,6 +175,11 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
         lastDelivery: viewRes.lastDelivery || null,
         updatedAt: viewRes.updatedAt || null,
       }
+      lastSyncedTask = {
+        scheduleId: updatedSub.scheduleId,
+        status: dshTask.status,
+        lastDeliveryAt: (dshTask.lastDelivery && dshTask.lastDelivery.deliveredAt) || null,
+      }
       return { sub: updatedSub, dshTask }
     } catch {
       return { sub, dshTask: null }
@@ -194,16 +212,24 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
     const targetSessionId =
       (created && created.target && typeof created.target.sessionId === 'string' && created.target.sessionId) || ''
 
+    const createdScheduleId = String((created && created.id) || '')
     saveWeeklySubscription(dir, {
       ...current,
       enabled: true,
-      scheduleId: String((created && created.id) || ''),
+      scheduleId: createdScheduleId,
       targetSessionId,
       anchorAt,
       timeZone,
       weekday,
       time,
     })
+    lastSyncedTask = createdScheduleId
+      ? {
+          scheduleId: createdScheduleId,
+          status: (created && created.status) || 'active',
+          lastDeliveryAt: (created && created.lastDelivery && created.lastDelivery.deliveredAt) || null,
+        }
+      : null
     if (syncSetting) syncSettingsFlag(true)
 
     const status = await getStatus({ sync: false, dshTask: created })
@@ -217,6 +243,7 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
       await schedule.deleteById(current.scheduleId, { ignoreNotFound: true })
     }
 
+    lastSyncedTask = null
     saveWeeklySubscription(dir, {
       ...current,
       enabled: false,
@@ -267,8 +294,7 @@ export function createWeeklyService({ ctx, conf, dir, getReasoningEffort, nowFn 
       emit('generating', { generating: true, trigger: normTrigger })
       try {
         const endMs = nowFn()
-        const startMs = endMs - safeDays * DAY_MS
-        const stats = aggregateWeeklyData(dir, { startMs, endMs, days: safeDays })
+        const stats = aggregateWeeklyData(dir, { endMs, days: safeDays })
 
         if (!stats.overview || stats.overview.totalActions === 0) {
           return {

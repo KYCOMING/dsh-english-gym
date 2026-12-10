@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
 
+function localDayKey(date = new Date()) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
 export function useReport({ open, active }) {
   const [report, setReport] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -24,7 +31,7 @@ export function useReport({ open, active }) {
     }
   }, [])
 
-  const runEnrich = useCallback(async (target, gen) => {
+  const runEnrich = useCallback(async (target, gen, hop = 0) => {
     if (!target || target.fallback || target.enriched !== false) return
     if (enrichAbortRef.current) enrichAbortRef.current.abort()
     const ac = new AbortController()
@@ -38,7 +45,17 @@ export function useReport({ open, active }) {
         signal: ac.signal,
       })
       if (gen !== genRef.current || ac.signal.aborted) return
-      if (target.id && next && next.id && next.id !== target.id) return
+      if (target.id && next && next.id && next.id !== target.id) {
+        if (!next.fallback && next.body) {
+          setReport(next)
+          if (next.enriched === false && hop < 1) {
+            runEnrich(next, gen, hop + 1)
+          }
+          return
+        }
+        setEnrichError('文章已更新，请点击重试')
+        return
+      }
       setReport(next)
     } catch (e) {
       if (gen !== genRef.current || ac.signal.aborted || (e && e.name === 'AbortError')) return
@@ -93,17 +110,21 @@ export function useReport({ open, active }) {
   }, [runEnrich])
 
   useEffect(() => {
-    if (open && active && !report && !loading && !error && !startedRef.current) {
+    if (!open || !active || loading || error) return
+    const today = localDayKey()
+    const staleDate = Boolean(report && report.date && report.date !== today)
+    const retryFallback = Boolean(report && report.fallback && !startedRef.current)
+    if ((!report && !startedRef.current) || staleDate || retryFallback) {
       refresh(false)
     }
   }, [open, active, report, loading, error, refresh])
 
   useEffect(() => {
-    if (!open && error) {
+    if (!open && (error || (report && report.fallback))) {
       startedRef.current = false
-      setError('')
+      if (error) setError('')
     }
-  }, [open, error])
+  }, [open, error, report])
 
   const invalidate = useCallback(() => {
     genRef.current += 1

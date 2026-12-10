@@ -34,12 +34,23 @@ export function cleanSessionText(raw) {
     /^(system|reminder|context|tool|attachment|metadata|thinking|user_settings)/i.test(tag) ? ' ' : m,
   )
   text = text.replace(/<\/?[a-zA-Z][\w:-]*(?:\s[^>]*)?>/g, ' ')
-  // Redact URLs, deep local file paths, and token/key-like strings.
-  text = text.replace(/https?:\/\/\S+/gi, ' ')
+  // Redact URLs (HTTP & DB/service credential URIs), deep local file paths, and token/key-like strings.
+  text = text.replace(
+    /\b(?:https?|wss?|ftp|ftps|postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqp|amqps|mssql|jdbc:[a-z0-9+.-]+):\/\/\S+/gi,
+    ' ',
+  )
   text = text.replace(/(?:^|\s)(?:\/[\w.@+-]+){3,}/g, ' ')
   text = text.replace(/[A-Za-z]:\\[^\s]+/g, ' ')
-  text = text.replace(/\b(?:sk|pk|gh[pousr]|xox[baprs])-[A-Za-z0-9_-]{10,}\b/g, ' ')
-  text = text.replace(/\b[A-Za-z0-9+/_=-]{32,}\b/g, ' ')
+  text = text.replace(/\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, ' ')
+  text = text.replace(
+    /\b(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token)\s*[:=]\s*['"]?[^\s'",;]{4,}['"]?/gi,
+    ' ',
+  )
+  text = text.replace(/\b(?:sk|pk|gh[pousr]|xox[baprs]|AKIA|AIza)[_-]?[A-Za-z0-9_-]{10,}\b/g, ' ')
+  text = text.replace(
+    /(?<![A-Za-z0-9+/_=-])(?=[A-Za-z0-9+/_=-]{32,}(?![A-Za-z0-9+/_=-]))[A-Za-z0-9+/_-]+={0,2}(?![A-Za-z0-9+/_=-])/g,
+    ' ',
+  )
   // Strip lightweight markdown formatting markers while keeping the words.
   text = text.replace(/^[#>*\-\d.]+\s+/gm, '')
   text = text.replace(/[*_~`]+/g, '')

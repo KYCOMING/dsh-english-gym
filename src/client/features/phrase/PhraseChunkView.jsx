@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { isEditableElement } from '#client/core/text.js'
 import { bounceButton } from '#client/components/motion.js'
 
 const CATEGORIES = [
@@ -37,7 +38,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
     const onKeyDown = (e) => {
       if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
       const el = e.target
-      const inInput = Boolean(el && el.closest && el.closest('textarea, input, select'))
+      const inInput = isEditableElement(el)
       if (!answered) {
         if (!inInput && !busy) {
           const idx = ['1', '2', '3', '4'].indexOf(e.key)
@@ -66,7 +67,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
             type="button"
             className={'eg-chunk-cat' + (category === c.id ? ' active' : '')}
             aria-pressed={category === c.id ? 'true' : 'false'}
-            disabled={busy}
+            disabled={busy || masterBusy}
             onClick={() => setCategory(c.id)}
           >
             {c.label}
@@ -232,7 +233,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
                 className="eg-btn primary"
                 onClick={next}
                 onPointerDown={bounceButton}
-                disabled={busy}
+                disabled={busy || masterBusy}
                 title="回车或空格进入下一题"
               >
                 下一题 →

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { filterRespellingGuide } from '#shared/respelling.js'
 
 function GuideGroup({ title, items }) {
@@ -20,10 +20,23 @@ function GuideGroup({ title, items }) {
 
 export function WordRespellingGuide({ hidden = false, onClose }) {
   const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
   const filteredGuide = useMemo(() => filterRespellingGuide(query), [query])
   const vowelGuide = useMemo(() => filteredGuide.filter((item) => item.group === 'vowel'), [filteredGuide])
   const consonantGuide = useMemo(() => filteredGuide.filter((item) => item.group === 'consonant'), [filteredGuide])
   const tabIndex = hidden ? -1 : undefined
+
+  useEffect(() => {
+    if (!hidden) return
+    try {
+      const el = inputRef.current
+      if (el && typeof document !== 'undefined' && document.activeElement === el) {
+        el.blur()
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [hidden])
 
   return (
     <div className="eg-respell-guide" role="region" aria-label="通俗拼读速查">
@@ -43,9 +56,11 @@ export function WordRespellingGuide({ hidden = false, onClose }) {
       </div>
       <div className="eg-respell-search-wrap">
         <input
+          ref={inputRef}
           type="text"
           className="eg-respell-search"
           value={query}
+          disabled={hidden}
           tabIndex={tabIndex}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="搜索拼读符号（共 39 种），如 air / th / zh…"

@@ -61,14 +61,20 @@ export function createCoreRoutes({ ctx, conf, dir, settings, coach, weekly, getS
       path: '/settings',
       handler: async ({ req, res }) => {
         const body = await readBody(req)
+        const prevSettings = settings.get().settings
         if (body && typeof body.weeklyReport === 'boolean') {
-          const curEnabled = Boolean(settings.get().settings.weeklyReport)
+          const curEnabled = Boolean(prevSettings.weeklyReport)
           if (body.weeklyReport !== curEnabled) {
             await weekly.setSubscribed(body.weeklyReport, { syncSetting: false })
           }
         }
         const updated = settings.update(body || {})
-        coach.onSettingsChange(updated.settings)
+        if (
+          updated.settings.liveCoach !== prevSettings.liveCoach ||
+          updated.settings.liveCoachMode !== prevSettings.liveCoachMode
+        ) {
+          coach.onSettingsChange(updated.settings)
+        }
         return sendJson(res, 200, { ...updated, weekly: weekly.getQuickSummary() })
       },
     },

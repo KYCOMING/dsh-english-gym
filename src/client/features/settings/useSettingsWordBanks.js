@@ -11,7 +11,10 @@ export function useSettingsWordBanks({ setError, onWordBankChange }) {
   const bankSeqRef = useRef(0)
   const lastConfirmedBanksRef = useRef(cachedBanks)
 
-  const syncBanks = useCallback((banksRes) => {
+  const getBankSeq = useCallback(() => bankSeqRef.current, [])
+
+  const syncBanks = useCallback((banksRes, expectedSeq) => {
+    if (expectedSeq !== undefined && expectedSeq !== bankSeqRef.current) return
     if (banksRes && Array.isArray(banksRes.banks)) {
       cachedBanks = banksRes
       lastConfirmedBanksRef.current = banksRes
@@ -70,24 +73,36 @@ export function useSettingsWordBanks({ setError, onWordBankChange }) {
   )
 
   const removeBank = useCallback(
-    async (id) => {
+    (id) => {
+      if (!id) return Promise.resolve()
+      const seq = ++bankSeqRef.current
       const wasActive = id === activeBankId
       setError('')
       setBankNotice('')
-      try {
-        const res = await api('/wordbanks/delete', { method: 'POST', body: JSON.stringify({ id }) })
-        const next = {
-          active: res.active,
-          banks: Array.isArray(res.banks) ? res.banks : banks.filter((b) => b.id !== id),
+      const task = bankQueueRef.current.then(async () => {
+        try {
+          const res = await api('/wordbanks/delete', { method: 'POST', body: JSON.stringify({ id }) })
+          const base = lastConfirmedBanksRef.current || cachedBanks
+          const prevBanks = base && Array.isArray(base.banks) ? base.banks : banks
+          const next = {
+            active: res.active,
+            banks: Array.isArray(res.banks) ? res.banks : prevBanks.filter((b) => b.id !== id),
+          }
+          lastConfirmedBanksRef.current = next
+          if (seq === bankSeqRef.current) {
+            cachedBanks = next
+            setBankData(next)
+            if (res.summary) store.setStats(res.summary)
+            if (wasActive && typeof onWordBankChange === 'function') onWordBankChange()
+          }
+        } catch (e) {
+          if (seq === bankSeqRef.current) {
+            setError(e.message || '删除词库失败')
+          }
         }
-        cachedBanks = next
-        lastConfirmedBanksRef.current = next
-        setBankData(next)
-        if (res.summary) store.setStats(res.summary)
-        if (wasActive && typeof onWordBankChange === 'function') onWordBankChange()
-      } catch (e) {
-        setError(e.message || '删除词库失败')
-      }
+      })
+      bankQueueRef.current = task.catch(() => {})
+      return task
     },
     [activeBankId, banks, setError, onWordBankChange],
   )
@@ -107,6 +122,7 @@ export function useSettingsWordBanks({ setError, onWordBankChange }) {
   )
 
   return {
+    getBankSeq,
     syncBanks,
     banks,
     activeBankId,

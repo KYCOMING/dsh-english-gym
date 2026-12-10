@@ -1,4 +1,4 @@
-import { clamp } from '#client/components/motion.js'
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi)
 
 export const GEOM_KEY = 'eg-board-geom-v3'
 export const MIN_TOP = 44
@@ -7,7 +7,17 @@ export const EDGE_PAD = 8
 export function loadGeom() {
   try {
     const g = JSON.parse(localStorage.getItem(GEOM_KEY) || 'null')
-    if (g && g.w && g.h) return g
+    if (
+      g &&
+      Number.isFinite(g.x) &&
+      Number.isFinite(g.y) &&
+      Number.isFinite(g.w) &&
+      Number.isFinite(g.h) &&
+      g.w > 0 &&
+      g.h > 0
+    ) {
+      return g
+    }
   } catch {
     /* ignore */
   }

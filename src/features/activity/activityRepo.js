@@ -215,7 +215,7 @@ export function queryStudyLogRange(dir, { startIso, endIso, startDay, endDay, in
       `SELECT day, kind, item_key, en, zh, pos, answer, ok, score, studied_at
        FROM study_log
        WHERE (studied_at != '' AND studied_at >= ? AND studied_at ${op} ?)
-          OR (studied_at = '' AND day >= ? AND day <= ?)
+          OR (studied_at = '' AND day >= ? AND day ${op} ?)
        ORDER BY day ASC, id ASC`,
     )
     .all(String(startIso), String(endIso), String(startDay), String(endDay))
@@ -255,9 +255,22 @@ export function cleanupActivityBefore(dir, cutoffDay) {
       : db.prepare('SELECT day, answered, correct FROM daily_stats WHERE day < ?').all(String(cutoffDay))
     let removedPhraseAnswered = 0
     let removedPhraseCorrect = 0
+    const dailyDaySet = new Set()
     for (const row of dailyRows) {
+      if (row.day) dailyDaySet.add(row.day)
       removedPhraseAnswered += Math.max(0, Number(row.answered) || 0)
       removedPhraseCorrect += Math.max(0, Number(row.correct) || 0)
+    }
+    if (!isAll) {
+      const orphanedPhraseRows = db
+        .prepare("SELECT day, ok FROM study_log WHERE kind = 'phrase' AND day < ?")
+        .all(String(cutoffDay))
+      for (const row of orphanedPhraseRows) {
+        if (!dailyDaySet.has(row.day)) {
+          removedPhraseAnswered += 1
+          if (row.ok) removedPhraseCorrect += 1
+        }
+      }
     }
 
     const wordRows = isAll
@@ -289,8 +302,10 @@ export function cleanupActivityBefore(dir, cutoffDay) {
         writeTotals(dir, { answered: nextAnswered, correct: nextCorrect })
       }
 
-      const remainingStudyCount = Number(db.prepare('SELECT COUNT(*) AS cnt FROM study_log').get()?.cnt || 0)
-      if (remainingStudyCount === 0) {
+      const remainingWordCount = Number(
+        db.prepare("SELECT COUNT(*) AS cnt FROM study_log WHERE kind = 'word'").get()?.cnt || 0,
+      )
+      if (remainingWordCount === 0) {
         writeWordTotals(dir, { answered: 0, correct: 0 })
       } else {
         const prevWord = readWordTotals(dir)

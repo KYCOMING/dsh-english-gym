@@ -6,6 +6,7 @@ import { PhraseFeedback } from './PhraseFeedback.jsx'
 const INPUT_LINE_HEIGHT = 40
 
 export function PhraseView({
+  open = true,
   card,
   answer,
   setAnswer,
@@ -68,6 +69,7 @@ export function PhraseView({
   if (feedback) {
     return (
       <PhraseFeedback
+        open={open}
         card={card}
         answer={answer}
         submittedAnswer={submittedAnswer}
@@ -107,7 +109,9 @@ export function PhraseView({
       <div className="eg-cap eg-cap-row">
         <span>把这句话译成英文</span>
         {isStreaming ? (
-          <span className="eg-stream-pill">{card.stage === 'thinking' ? '思考中…' : '出题中…'}</span>
+          <span className="eg-stream-pill">
+            {card.stage === 'retrying' ? '匹配词库中…' : card.stage === 'thinking' ? '思考中…' : '出题中…'}
+          </span>
         ) : null}
         {card.source === 'session' ? (
           <span className="eg-source-pill" title="根据当前会话内容生成">
@@ -117,7 +121,12 @@ export function PhraseView({
         {attempt > 0 ? <span className="eg-attempt-pill">{'第 ' + (attempt + 1) + ' 次尝试'}</span> : null}
       </div>
       <div className={'eg-zh' + (isStreaming && !card.zh ? ' is-pending' : '')} aria-busy={isStreaming ? 'true' : undefined}>
-        {card.zh || (card.stage === 'thinking' ? '正在构思短语…' : '正在生成短语…')}
+        {card.zh ||
+          (card.stage === 'retrying'
+            ? '正在换一句融入词库词…'
+            : card.stage === 'thinking'
+              ? '正在构思短语…'
+              : '正在生成短语…')}
         {isStreaming && !card.zhDone ? <span className="eg-stream-caret" aria-hidden="true" /> : null}
       </div>
       {card.hint ? (
@@ -149,7 +158,8 @@ export function PhraseView({
           rows={1}
           className={'eg-input' + (error ? ' error' : '')}
           value={answer}
-          placeholder="在这里写下你的英文…"
+          disabled={isStreaming}
+          placeholder={isStreaming ? '正在生成题目…' : '在这里写下你的英文…'}
           onChange={(e) => setAnswer(e.target.value)}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || e.altKey) return

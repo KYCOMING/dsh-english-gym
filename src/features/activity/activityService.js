@@ -66,8 +66,18 @@ export function recordPhraseStudy(dir, { zh, en = '', answer = '', ok = false, s
     incrementPhraseStats(dir, { day, correct: Boolean(ok), nowIso: at })
     upsertStudyLog(dir, { day, kind: 'phrase', zh, en, answer, ok: Boolean(ok), score, at })
     advanceStreakInDb(dir, now)
-    pruneDailyStats(dir, 120)
+    pruneDailyStats(dir, MAX_DAYS)
     pruneStudyLog(dir, MAX_DAYS)
+  })
+}
+
+/** Update today's phrase study_log entry on retry without double-counting totals/daily_stats. */
+export function updatePhraseStudyLog(dir, { zh, en = '', answer = '', ok = false, score = 0 } = {}) {
+  const now = new Date()
+  const day = dayKey(now)
+  const at = now.toISOString()
+  runInTransaction(getDb(dir), () => {
+    upsertStudyLog(dir, { day, kind: 'phrase', zh, en, answer, ok: Boolean(ok), score, at })
   })
 }
 

@@ -62,7 +62,10 @@ export function pickBankCandidates(dir, state, count = 24, options = {}) {
     state && state.wordMemory && typeof state.wordMemory === 'object'
       ? state.wordMemory
       : getAllWordMemory(dir)
-  const now = Number.isFinite(Number(options && options.now)) ? Number(options.now) : Date.now()
+  const rawNow = options && options.now
+  const hasNow =
+    rawNow !== null && rawNow !== undefined && rawNow !== '' && typeof rawNow !== 'boolean' && Number.isFinite(Number(rawNow))
+  const now = hasNow ? Number(rawNow) : Date.now()
   const recentRaw =
     state && Array.isArray(state.wordRecent)
       ? state.wordRecent

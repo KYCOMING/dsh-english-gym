@@ -23,6 +23,10 @@ function buildBankLookup(bankEntries) {
   return map
 }
 
+function localDayStartMs(date, offsetDays = 0) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offsetDays, 0, 0, 0, 0).getTime()
+}
+
 function buildWindowDays(endMs, dayCount) {
   const count = Math.max(1, Math.min(31, Math.trunc(Number(dayCount) || 7)))
   const endDate = new Date(endMs)
@@ -43,9 +47,9 @@ function aggregateDailyBreakdown(studyRows, coachRows, endMs, dayCount) {
   }
 
   for (const row of studyRows) {
-    if (row.day) activeDaySet.add(row.day)
     const bucket = dailyMap.get(row.day)
     if (!bucket) continue
+    activeDaySet.add(row.day)
     if (row.kind === 'word') {
       bucket.words += 1
       bucket.total += 1
@@ -56,9 +60,9 @@ function aggregateDailyBreakdown(studyRows, coachRows, endMs, dayCount) {
   }
 
   for (const entry of coachRows) {
-    if (entry.day) activeDaySet.add(entry.day)
     const bucket = dailyMap.get(entry.day)
     if (bucket) {
+      activeDaySet.add(entry.day)
       bucket.coach += 1
       bucket.total += 1
     }
@@ -399,13 +403,19 @@ function buildReviewForecast(wordMemory, nowMs) {
  */
 export function aggregateWeeklyData(dir, { startMs, endMs, nowMs, days = 7 } = {}) {
   const safeDays = Math.max(1, Math.min(31, Math.trunc(Number(days) || 7)))
-  const windowMs = safeDays * DAY_MS
   const resolvedEndMs = Number.isFinite(Number(endMs))
     ? Number(endMs)
     : Number.isFinite(Number(nowMs))
       ? Number(nowMs)
       : Date.now()
-  const resolvedStartMs = Number.isFinite(Number(startMs)) ? Number(startMs) : resolvedEndMs - windowMs
+  const endDate = new Date(resolvedEndMs)
+  const alignedStartMs = localDayStartMs(endDate, -(safeDays - 1))
+  const hasExplicitStart =
+    startMs !== null && startMs !== undefined && startMs !== '' && Number.isFinite(Number(startMs))
+  const resolvedStartMs = hasExplicitStart
+    ? Math.max(Number(startMs), alignedStartMs)
+    : alignedStartMs
+  const prevStartMs = localDayStartMs(new Date(resolvedStartMs), -safeDays)
 
   const wordMemory = getAllWordMemory(dir)
   const bank = resolveActiveBank(dir)
@@ -413,7 +423,7 @@ export function aggregateWeeklyData(dir, { startMs, endMs, nowMs, days = 7 } = {
   const bankLookup = buildBankLookup(bankEntries)
 
   const cur = aggregateWindowLogs(dir, wordMemory, bankLookup, resolvedStartMs, resolvedEndMs, safeDays, true)
-  const prev = aggregateWindowLogs(dir, wordMemory, bankLookup, resolvedStartMs - windowMs, resolvedStartMs, safeDays, false)
+  const prev = aggregateWindowLogs(dir, wordMemory, bankLookup, prevStartMs, resolvedStartMs, safeDays, false)
 
   const bankSummary = summarizeBankMemory(bankEntries, wordMemory, resolvedEndMs)
   const reviewForecast = buildReviewForecast(wordMemory, resolvedEndMs)

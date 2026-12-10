@@ -18,6 +18,12 @@ import {
 const MAX_QUEUE_SIZE = 3
 const RECENT_DEDUP_MS = 15_000
 const FALLBACK_POLL_MS = 2_500
+const MAX_WATERMARK_SESSIONS = 64
+const MAX_SEEN_KEYS_PER_SESSION = 500
+
+function isModeAllowed(taskMode, liveCoachMode) {
+  return !liveCoachMode || liveCoachMode === 'both' || taskMode === liveCoachMode
+}
 
 function hashText(text) {
   return crypto.createHash('sha256').update(String(text || '')).digest('hex').slice(0, 16)
@@ -89,9 +95,12 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
   let activePreview = null
   let closed = false
   let watcherDisposer = null
+  let sessionEventOff = null
   let nativeEventsSeen = false
   let pollTimer = null
   let watchFloorMs = Date.now()
+  let lastKnownEnabled = false
+  let lastKnownMode = 'both'
 
   function emit(eventName, payload) {
     for (const fn of Array.from(listeners)) {
@@ -131,8 +140,32 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     if (!wm) {
       wm = { count: 0, seenKeys: new Set() }
       watermarks.set(sessionId, wm)
+      pruneWatermarks()
     }
     return wm
+  }
+
+  function rememberSeenKey(wm, key) {
+    if (!wm || !key) return
+    if (wm.seenKeys.has(key)) {
+      wm.seenKeys.delete(key)
+    }
+    wm.seenKeys.add(key)
+    while (wm.seenKeys.size > MAX_SEEN_KEYS_PER_SESSION) {
+      const oldest = wm.seenKeys.values().next().value
+      if (oldest === undefined) break
+      wm.seenKeys.delete(oldest)
+    }
+  }
+
+  function pruneWatermarks() {
+    if (watermarks.size <= MAX_WATERMARK_SESSIONS) return
+    for (const sid of Array.from(watermarks.keys())) {
+      if (watermarks.size <= MAX_WATERMARK_SESSIONS) break
+      if (activeSessions.has(sid)) continue
+      watermarks.delete(sid)
+      persistedChecked.delete(sid)
+    }
   }
 
   function seedSessionWatermark(sessionId, forceReset = false) {
@@ -147,10 +180,12 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
       return false
     }
     const wm = { count: events.length, seenKeys: new Set() }
-    for (let i = 0; i < events.length; i += 1) {
-      wm.seenKeys.add(eventIdentifier(events[i], i))
+    const startIdx = Math.max(0, events.length - MAX_SEEN_KEYS_PER_SESSION)
+    for (let i = startIdx; i < events.length; i += 1) {
+      rememberSeenKey(wm, eventIdentifier(events[i], i))
     }
     watermarks.set(sid, wm)
+    pruneWatermarks()
     return true
   }
 
@@ -166,10 +201,12 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
         const prev = watermarks.get(sid)
         const wm = prev || { count: 0, seenKeys: new Set() }
         wm.count = Math.max(wm.count, events.length)
-        for (let i = 0; i < events.length; i += 1) {
-          wm.seenKeys.add(eventIdentifier(events[i], i))
+        const startIdx = Math.max(0, events.length - MAX_SEEN_KEYS_PER_SESSION)
+        for (let i = startIdx; i < events.length; i += 1) {
+          rememberSeenKey(wm, eventIdentifier(events[i], i))
         }
         watermarks.set(sid, wm)
+        pruneWatermarks()
       })
       .catch(() => {
         /* ignore unavailable sessionQuery */
@@ -230,7 +267,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
         const ev = events[i]
         const evKey = eventIdentifier(ev, i)
         if (wm.seenKeys.has(evKey)) continue
-        wm.seenKeys.add(evKey)
+        rememberSeenKey(wm, evKey)
         if (isHistoricalEvent(ev)) continue
         enqueueEvent(sid, ev, i)
       }
@@ -305,6 +342,7 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
         }
         const task = queue.shift()
         if (!task) continue
+        if (!isModeAllowed(task.mode, settings.liveCoachMode)) continue
         lastSessionId = task.sessionId || ''
 
         activePreview = { sessionId: task.sessionId, mode: task.mode }
@@ -319,7 +357,15 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
             mixed: task.mixed,
             signal: ac.signal,
           })
-          if (closed || ac.signal.aborted || !readSettings().liveCoach) continue
+          const latestSettings = readSettings()
+          if (
+            closed ||
+            ac.signal.aborted ||
+            !latestSettings.liveCoach ||
+            !isModeAllowed(task.mode, latestSettings.liveCoachMode)
+          ) {
+            continue
+          }
 
           const createdAt = new Date().toISOString()
           const inserted = insertCoachEntry(dir, {
@@ -373,27 +419,32 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
     nativeEventsSeen = true
     stopPollTimer()
     const { sessionId, event } = resolveSessionArg(arg1, arg2)
-    if (!event) return
+    if (!event || event.type !== 'user/message') return
+    if (!readSettings().liveCoach) return
 
     const sid = sessionId || ''
+    let fallbackIndex
     if (sid) {
       const wm = ensureWatermark(sid)
-      const evKey = eventIdentifier(event, wm.count)
+      fallbackIndex = wm.count
+      const evKey = eventIdentifier(event, fallbackIndex)
       if (wm.seenKeys.has(evKey)) return
-      wm.seenKeys.add(evKey)
+      rememberSeenKey(wm, evKey)
       wm.count += 1
     }
 
-    if (event.type !== 'user/message') return
     if (isHistoricalEvent(event)) return
-    enqueueEvent(sid, event)
+    enqueueEvent(sid, event, fallbackIndex)
   }
 
   function startWatcher() {
     if (watcherDisposer) return watcherDisposer
     closed = false
     watchFloorMs = Date.now()
-    if (readSettings().liveCoach) {
+    const initSettings = readSettings()
+    lastKnownEnabled = initSettings.liveCoach
+    lastKnownMode = initSettings.liveCoachMode
+    if (initSettings.liveCoach) {
       seedAllKnownSessions(true)
     }
 
@@ -405,16 +456,10 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
         console.warn('[english-gym] session/event listener skipped:', err && err.message)
       }
     }
+    sessionEventOff = typeof off === 'function' ? off : null
 
     watcherDisposer = () => {
       stopWatcher()
-      if (typeof off === 'function') {
-        try {
-          off()
-        } catch {
-          /* ignore */
-        }
-      }
     }
     return watcherDisposer
   }
@@ -422,11 +467,21 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
   function stopWatcher() {
     closed = true
     queue.length = 0
+    watermarks.clear()
+    recentHashes.clear()
     seedingSessions.clear()
     persistedChecked.clear()
     activeSessions.clear()
     trackedClients = 0
     stopPollTimer()
+    if (sessionEventOff) {
+      try {
+        sessionEventOff()
+      } catch {
+        /* ignore */
+      }
+      sessionEventOff = null
+    }
     if (activeAbort) {
       try {
         activeAbort.abort()
@@ -441,32 +496,57 @@ export function createCoachService({ ctx, conf, dir, getSettings, shouldIgnoreSe
   function onSettingsChange(nextSettings) {
     const enabled = Boolean(nextSettings && nextSettings.liveCoach === true)
     const mode = (nextSettings && nextSettings.liveCoachMode) || 'both'
+    const wasEnabled = lastKnownEnabled
+    const prevMode = lastKnownMode
+    lastKnownEnabled = enabled
+    lastKnownMode = mode
+
     if (enabled) {
-      watchFloorMs = Date.now()
-      watermarks.clear()
-      seedingSessions.clear()
-      persistedChecked.clear()
-      seedAllKnownSessions(true)
-      ensureFallbackPoll()
-      emit('init', {
-        ...getSummary(),
-        enabled: true,
-        mode,
-      })
-    } else {
-      queue.length = 0
-      watermarks.clear()
-      seedingSessions.clear()
-      persistedChecked.clear()
-      stopPollTimer()
-      if (activeAbort) {
-        try {
-          activeAbort.abort()
-        } catch {
-          /* ignore */
-        }
-        activeAbort = null
+      if (!wasEnabled) {
+        watchFloorMs = Date.now()
+        watermarks.clear()
+        seedingSessions.clear()
+        persistedChecked.clear()
+        seedAllKnownSessions(true)
+        ensureFallbackPoll()
+        emit('init', {
+          ...getSummary(),
+          enabled: true,
+          mode,
+        })
+        return
       }
+      if (mode !== prevMode) {
+        for (let i = queue.length - 1; i >= 0; i -= 1) {
+          if (!isModeAllowed(queue[i].mode, mode)) {
+            queue.splice(i, 1)
+          }
+        }
+        emit('init', {
+          ...getSummary(),
+          enabled: true,
+          mode,
+        })
+      }
+      return
+    }
+
+    const hadRuntime =
+      wasEnabled || queue.length > 0 || watermarks.size > 0 || Boolean(activeAbort) || Boolean(pollTimer)
+    queue.length = 0
+    watermarks.clear()
+    seedingSessions.clear()
+    persistedChecked.clear()
+    stopPollTimer()
+    if (activeAbort) {
+      try {
+        activeAbort.abort()
+      } catch {
+        /* ignore */
+      }
+      activeAbort = null
+    }
+    if (hadRuntime) {
       emit('init', {
         ...getSummary(),
         enabled: false,

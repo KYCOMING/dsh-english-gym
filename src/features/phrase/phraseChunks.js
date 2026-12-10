@@ -9,8 +9,10 @@ import { normalizeSettings } from '#features/settings/settingsService.js'
 import {
   applyWordReview,
   ensureFsrsMemory,
+  formatIntervalZh,
   FSRS_RATING,
-  markWordMastered,
+  nextIntervalDays,
+  SHORT_TERM_MS,
 } from '#features/word/wordFsrs.js'
 import { categoryLabel, getSpokenChunkById, loadSpokenChunks } from './phraseChunkBank.js'
 import {
@@ -251,27 +253,48 @@ export function masterChunkDrill(dir, { key, mastered = true, now = Date.now() }
   }
   const { memory: prevMem, lastSceneIndex } = getChunkMemory(dir, chunk.id)
   if (mastered) {
-    const nextMem = markWordMastered(prevMem, now)
+    const prev = prevMem ? ensureFsrsMemory(prevMem) : null
+    const nextMem = prev
+      ? { ...prev, dueAt: null, lastAt: now, mastered: true, fsrs: 6 }
+      : {
+          state: 'learning',
+          stability: 0.212,
+          difficulty: 5.0,
+          dueAt: null,
+          lastAt: now,
+          reps: 0,
+          lapses: 0,
+          mastered: true,
+          fsrs: 6,
+        }
     saveChunkMemory(dir, chunk.id, nextMem, lastSceneIndex, new Date(now).toISOString())
-    return { ok: true, key: chunk.id, mastered: true }
+    return { ok: true, key: chunk.id, mastered: true, nextReviewText: '已掌握' }
   }
 
   if (!prevMem || !prevMem.reps) {
     deleteChunkMemoryByKey(dir, chunk.id)
-    return { ok: true, key: chunk.id, mastered: false }
+    return { ok: true, key: chunk.id, mastered: false, nextReviewText: '待重新学习' }
   }
 
   const normalized = ensureFsrsMemory(prevMem)
+  const opts = normalizeSettings(readSettings(dir))
+  let intervalMs = SHORT_TERM_MS
+  let nextReviewText = '5 分钟后再次巩固'
+  if (normalized.state !== 'learning' && normalized.state !== 'relearning') {
+    const days = nextIntervalDays(normalized.stability, opts.fsrsRetention)
+    intervalMs = Math.max(DAY_MS, Math.round(days) * DAY_MS)
+    nextReviewText = formatIntervalZh(intervalMs, false)
+  }
   saveChunkMemory(
     dir,
     chunk.id,
     {
       ...normalized,
-      dueAt: now + DAY_MS,
+      dueAt: now + intervalMs,
       mastered: false,
     },
     lastSceneIndex,
     new Date(now).toISOString(),
   )
-  return { ok: true, key: chunk.id, mastered: false }
+  return { ok: true, key: chunk.id, mastered: false, nextReviewText }
 }

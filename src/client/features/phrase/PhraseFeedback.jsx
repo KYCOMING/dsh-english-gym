@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
 import { useCopyFeedback } from '#client/core/clipboard.js'
 import { useScrollFade } from '#client/core/hooks.js'
-import { normalizeEnglish, splitByTerms } from '#client/core/text.js'
+import { isEditableElement, normalizeEnglish, splitByTerms } from '#client/core/text.js'
 import { bounceButton, clamp, useCountUp } from '#client/components/motion.js'
 import { ScoreRing } from '#client/components/ScoreRing.jsx'
 import { phraseVerdict } from './phraseVerdict.js'
@@ -17,6 +17,7 @@ function hasAnalysisContent(data) {
 }
 
 export function PhraseFeedback({
+  open = true,
   card,
   answer,
   submittedAnswer,
@@ -61,18 +62,18 @@ export function PhraseFeedback({
 
   // Enter triggers the primary action on the feedback card (retry when missed, next when passed).
   useEffect(() => {
-    if (!feedback || busy) return undefined
+    if (!open || !feedback || busy) return undefined
     const onKeyDown = (e) => {
       if (e.key !== 'Enter' || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
       const el = e.target
-      if (el && el.closest && el.closest('textarea, input, select, button, a')) return
+      if (isEditableElement(el) || (el && el.closest && el.closest('button, a'))) return
       e.preventDefault()
       if (feedback.correct) onNext()
       else if (onRetry) onRetry()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [feedback, busy, onNext, onRetry])
+  }, [open, feedback, busy, onNext, onRetry])
 
   const handleCopy = () => {
     if (feedback && feedback.reference) copy(feedback.reference)

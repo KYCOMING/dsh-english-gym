@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { dayKey } from '#core/date.js'
 import { completeText, extractJson, looksTruncatedJson } from '#core/llm.js'
 import { FALLBACK_REPORT } from './reportFallback.js'
 import { normalizeReportHighlights } from './reportHighlights.js'
@@ -30,7 +31,7 @@ export async function generateReport(ctx, config, { level, date, topic, words, r
   const lvl = pickLevel(level, config && config.level)
   const levelGuide = LEVEL_STYLE[lvl.toUpperCase()] || LEVEL_STYLE.B1
   const theme = topic || (config && config.topic) || 'AI and technology'
-  const day = date || new Date().toISOString().slice(0, 10)
+  const day = date || dayKey()
   const candidates = Array.isArray(words) ? words : []
   let prompt =
     `Write a short English article for ${day} about ${theme}, for a Chinese learner at CEFR ${lvl}.\n` +

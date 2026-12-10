@@ -57,7 +57,14 @@ export function usePhraseDrill({ open, active }) {
         onEvent(event, payload) {
           if (gen !== genRef.current || ac.signal.aborted) return
           if (event === 'status' && payload && typeof payload.stage === 'string') {
-            setCard((prev) => (prev && prev.turnKey === gen && !prev.zh ? { ...prev, stage: payload.stage } : prev))
+            if (payload.stage === 'retrying') {
+              setAnswer('')
+              setCard((prev) =>
+                prev && prev.turnKey === gen ? { ...prev, zh: '', zhDone: false, stage: 'retrying' } : prev,
+              )
+            } else {
+              setCard((prev) => (prev && prev.turnKey === gen && !prev.zh ? { ...prev, stage: payload.stage } : prev))
+            }
           } else if (event === 'meta' && payload && typeof payload.source === 'string') {
             pendingSource = payload.source
             setCard((prev) => (prev && prev.turnKey === gen ? { ...prev, source: payload.source } : prev))
@@ -146,12 +153,12 @@ export function usePhraseDrill({ open, active }) {
       if (gen !== genRef.current || ac.signal.aborted || (e && e.name === 'AbortError')) return
       setError(e.message || '判分失败')
       if (e.status === 409) {
-        setCard(null)
+        setCard((prev) => (prev ? { ...prev, id: '' } : prev))
         setFeedback(null)
         setAttempt(0)
         setPrevScore(null)
         lastScoreRef.current = null
-        startedRef.current = false
+        startedRef.current = true
       }
     } finally {
       if (gen === genRef.current) {

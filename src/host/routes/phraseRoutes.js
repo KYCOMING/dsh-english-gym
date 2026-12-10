@@ -28,6 +28,9 @@ export function createPhraseRoutes({ phrase, getSummary }) {
             onThinking: () => {
               if (!ac.signal.aborted) sendSse(res, 'status', { stage: 'thinking' })
             },
+            onRetrying: () => {
+              if (!ac.signal.aborted) sendSse(res, 'status', { stage: 'retrying' })
+            },
             onSource: (source) => {
               if (!ac.signal.aborted) sendSse(res, 'meta', { source })
             },

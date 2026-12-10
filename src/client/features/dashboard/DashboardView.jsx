@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '#client/core/api.js'
 import { useIsoLayoutEffect } from '#client/core/hooks.js'
-import { shallowEqual, useSharedSelector } from '#client/core/store.js'
+import { shallowEqual, store, useSharedSelector } from '#client/core/store.js'
 import { SlidingTabs } from '#client/components/SlidingTabs.jsx'
 import { buildContributionGrid, getPageItems } from './dashboardHeatmap.js'
 import { DashboardHeatmapCard } from './DashboardHeatmapCard.jsx'
@@ -12,6 +12,7 @@ import { WeeklyView } from '#client/features/weekly/WeeklyView.jsx'
 const PAGE_SIZE = 5
 
 let cachedDashboard = null
+let cachedDashboardRev = 0
 
 export function invalidateDashboardCache() {
   cachedDashboard = null
@@ -55,6 +56,7 @@ export function DashboardView({ open = true, active = true }) {
     try {
       const next = await api('/dashboard')
       cachedDashboard = next
+      cachedDashboardRev = store.dataRev || 0
       setData(next)
     } catch (e) {
       setError(e.message || '看板加载失败')
@@ -64,7 +66,7 @@ export function DashboardView({ open = true, active = true }) {
   }, [])
 
   useEffect(() => {
-    if (dataRev > 0) invalidateDashboardCache()
+    if (dataRev !== cachedDashboardRev) invalidateDashboardCache()
     load()
   }, [dataRev, load])
 

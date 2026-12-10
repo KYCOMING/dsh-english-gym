@@ -42,20 +42,29 @@ export function useBoardGeom(open) {
   const [dragging, setDragging] = useState(false)
   const [resizing, setResizing] = useState(false)
 
-  // Drag via pointer capture: the browser routes all subsequent pointer
-  // events to the element that captured the pointer, even outside it.
+  useEffect(() => {
+    if (open) return
+    dragRef.current = null
+    resizeRef.current = null
+    setDragging(false)
+    setResizing(false)
+  }, [open])
+
+  // Drag via pointer capture: only initiate from the header bar (`.eg-head`),
+  // leaving `.eg-body` free for text selection, labels, and scrollbar dragging.
   const onPanelDown = useCallback((e) => {
     if (e.button !== 0 || dragRef.current) return
     const t = e.target
     const el = t && t.nodeType === 1 ? t : t && t.parentElement
+    if (!el || !el.closest || !el.closest('.eg-head')) return
     if (
-      el &&
-      el.closest &&
-      el.closest('button, textarea, input, select, a, summary, [contenteditable="true"], [data-nodrag], .eg-resize')
+      el.closest(
+        'button, textarea, input, select, label, a, summary, [contenteditable], [data-nodrag], .eg-resize',
+      )
     )
       return
     e.preventDefault()
-    dragRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current }
+    dragRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current, moved: false }
     setDragging(true)
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -67,9 +76,14 @@ export function useBoardGeom(open) {
   const onPanelMove = useCallback((e) => {
     const d = dragRef.current
     if (!d || d.id !== e.pointerId) return
-    const x = clamp(d.g0.x + (e.clientX - d.sx), EDGE_PAD, Math.max(EDGE_PAD, window.innerWidth - d.g0.w - EDGE_PAD))
-    const y = clamp(d.g0.y + (e.clientY - d.sy), MIN_TOP, Math.max(MIN_TOP, window.innerHeight - 44))
-    setGeom({ x, y, w: d.g0.w, h: d.g0.h })
+    const dx = e.clientX - d.sx
+    const dy = e.clientY - d.sy
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) d.moved = true
+    const x = clamp(d.g0.x + dx, EDGE_PAD, Math.max(EDGE_PAD, window.innerWidth - d.g0.w - EDGE_PAD))
+    const y = clamp(d.g0.y + dy, MIN_TOP, Math.max(MIN_TOP, window.innerHeight - 44))
+    const next = { x, y, w: d.g0.w, h: d.g0.h }
+    geomRef.current = next
+    setGeom(next)
   }, [])
 
   const onPanelUp = useCallback(
@@ -83,7 +97,7 @@ export function useBoardGeom(open) {
       } catch {
         /* ignore */
       }
-      saveGeom()
+      if (d.moved) saveGeom()
     },
     [saveGeom],
   )
@@ -92,7 +106,7 @@ export function useBoardGeom(open) {
     if (e.button !== 0 || resizeRef.current) return
     e.preventDefault()
     e.stopPropagation()
-    resizeRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current }
+    resizeRef.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, g0: geomRef.current, moved: false }
     setResizing(true)
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -104,11 +118,19 @@ export function useBoardGeom(open) {
   const onResizeMove = useCallback((e) => {
     const d = resizeRef.current
     if (!d || d.id !== e.pointerId) return
-    const maxW = window.innerWidth - d.g0.x - EDGE_PAD
-    const maxH = window.innerHeight - d.g0.y - EDGE_PAD
-    const w = clamp(d.g0.w + (e.clientX - d.sx), 240, Math.max(240, maxW))
-    const h = clamp(d.g0.h + (e.clientY - d.sy), 170, Math.max(170, maxH))
-    setGeom({ x: d.g0.x, y: d.g0.y, w, h })
+    const dx = e.clientX - d.sx
+    const dy = e.clientY - d.sy
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) d.moved = true
+    const maxW = Math.max(240, window.innerWidth - d.g0.x - EDGE_PAD)
+    const maxH = Math.max(
+      170,
+      Math.min(window.innerHeight - MIN_TOP - EDGE_PAD, Math.max(d.g0.h, window.innerHeight - d.g0.y - EDGE_PAD)),
+    )
+    const w = clamp(d.g0.w + dx, 240, maxW)
+    const h = clamp(d.g0.h + dy, 170, maxH)
+    const next = { x: d.g0.x, y: d.g0.y, w, h }
+    geomRef.current = next
+    setGeom(next)
   }, [])
 
   const onResizeUp = useCallback(
@@ -122,7 +144,7 @@ export function useBoardGeom(open) {
       } catch {
         /* ignore */
       }
-      saveGeom()
+      if (d.moved) saveGeom()
     },
     [saveGeom],
   )

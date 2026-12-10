@@ -34,6 +34,7 @@ export function createReportService({ ctx, conf, dir, getTopic, getReportLevel, 
   const reportInflight = new Map()
   const enrichInflight = new Map()
   const explainInflight = new Map()
+  const dayGen = new Map()
 
   const resolveReasoningEffort = () =>
     typeof getReasoningEffort === 'function' ? getReasoningEffort() : normalizeSettings(readSettings(dir)).reasoningEffort
@@ -67,6 +68,8 @@ export function createReportService({ ctx, conf, dir, getTopic, getReportLevel, 
 
     const key = `${day}|${level}|${topic}|${bankLink ? bankId : 'off'}`
     if (reportInflight.has(key)) return reportInflight.get(key)
+    const gen = (dayGen.get(day) || 0) + 1
+    dayGen.set(day, gen)
     const job = (async () => {
       const words = bankLink ? pickBankCandidates(dir, null, 15) : []
       const retries = bankLink ? opts.bankRetries : 0
@@ -84,11 +87,25 @@ export function createReportService({ ctx, conf, dir, getTopic, getReportLevel, 
       report.bankId = bankId
       if (!Array.isArray(report.bankWords)) report.bankWords = []
       if (!report.fallback) {
-        saveReport(dir, day, report)
-        try {
-          pruneOldReports(dir, 90)
-        } catch {
-          /* ignore */
+        const latestOpts = normalizeSettings(readSettings(dir))
+        const latestBankLink = latestOpts.bankLink !== false
+        const latestBankId = latestBankLink ? readWordBankId(dir) || 'builtin' : null
+        const latestLevel = typeof getReportLevel === 'function' ? getReportLevel() : conf.level
+        const latestTopic = typeof getTopic === 'function' ? getTopic() : conf.topic
+        const stillMatches =
+          dayGen.get(day) === gen &&
+          day === dayKey() &&
+          latestLevel === level &&
+          latestTopic === topic &&
+          latestBankLink === bankLink &&
+          (!bankLink || latestBankId === bankId)
+        if (stillMatches) {
+          saveReport(dir, day, report)
+          try {
+            pruneOldReports(dir, 90)
+          } catch {
+            /* ignore */
+          }
         }
       }
       return report

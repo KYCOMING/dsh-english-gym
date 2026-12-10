@@ -131,6 +131,7 @@ export function createWordService({ dir, ctx = null, conf = null, getReasoningEf
         createdAt: new Date().toISOString(),
         hadMiss: false,
         missRecorded: false,
+        studyRecorded: false,
         checked: false,
       })
       prunePendingWords(dir, 10)
@@ -211,12 +212,15 @@ export function createWordService({ dir, ctx = null, conf = null, getReasoningEf
 
     runInTransaction(getDb(dir), () => {
       upsertWordMemory(dir, key, outcome.memory)
-      recordWordStudy(dir, { en: pending.en, zh: pending.zh, pos: pending.pos || '', ok: correct })
+      if (!pending.studyRecorded) {
+        recordWordStudy(dir, { en: pending.en, zh: pending.zh, pos: pending.pos || '', ok: correct })
+      }
       if (correct) {
         if (ratingPreviews) {
           savePendingWord(dir, id, {
             ...pending,
             checked: true,
+            studyRecorded: true,
             beforeMem,
             checkedAt: now,
             retention: requestRetention,
@@ -230,6 +234,7 @@ export function createWordService({ dir, ctx = null, conf = null, getReasoningEf
           ...pending,
           hadMiss: true,
           missRecorded: true,
+          studyRecorded: true,
         })
       }
     })
