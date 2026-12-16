@@ -30,6 +30,7 @@ export function WordView({ open = true, bankRev = 0 } = {}) {
     masteredCount,
     bankLabel,
     load,
+    swap,
     rate,
     switchMode,
     submit,
@@ -177,7 +178,7 @@ export function WordView({ open = true, bankRev = 0 } = {}) {
       >
         查看答案
       </button>
-      <button className="eg-btn" onClick={() => load()} disabled={busy}>
+      <button className="eg-btn" onClick={swap} disabled={busy}>
         换一个
       </button>
       <button className="eg-btn" onClick={markMastered} disabled={busy} title="太简单，直接标为已掌握">

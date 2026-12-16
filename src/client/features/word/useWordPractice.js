@@ -74,7 +74,7 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
     cachedWord.srsStats = srsStats
   }, [item, cells, res, revealed, mode, srsStats])
 
-  const load = useCallback(async (requestedMode) => {
+  const load = useCallback(async (requestedMode, { swap = false } = {}) => {
     const gen = ++reqGenRef.current
     if (abortRef.current) abortRef.current.abort()
     const ac = new AbortController()
@@ -92,7 +92,7 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
     try {
       const data = await api('/word/next', {
         method: 'POST',
-        body: JSON.stringify({ mode: targetMode }),
+        body: JSON.stringify({ mode: targetMode, swap }),
         signal: ac.signal,
       })
       if (gen !== reqGenRef.current || ac.signal.aborted) return
@@ -238,6 +238,9 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
     },
     [busy, load],
   )
+
+  // "换一个": skip the unanswered word and rotate to one not shown in this pass.
+  const swap = useCallback(() => load(modeRef.current, { swap: true }), [load])
 
   const submit = useCallback(async () => {
     if (!item || item.done || busy || rateBusy || res) return
@@ -416,6 +419,7 @@ export function useWordPractice({ open = true, bankRev = 0 } = {}) {
     masteredCount,
     bankLabel,
     load,
+    swap,
     rate,
     cyclePhoneticMode,
     switchMode,

@@ -4038,7 +4038,7 @@ function useWordPractice({ open = true, bankRev = 0 } = {}) {
     cachedWord.mode = mode;
     cachedWord.srsStats = srsStats;
   }, [item, cells, res, revealed, mode, srsStats]);
-  const load = (0, import_react21.useCallback)(async (requestedMode) => {
+  const load = (0, import_react21.useCallback)(async (requestedMode, { swap: swap2 = false } = {}) => {
     const gen = ++reqGenRef.current;
     if (abortRef.current) abortRef.current.abort();
     const ac = new AbortController();
@@ -4053,7 +4053,7 @@ function useWordPractice({ open = true, bankRev = 0 } = {}) {
     try {
       const data = await api("/word/next", {
         method: "POST",
-        body: JSON.stringify({ mode: targetMode }),
+        body: JSON.stringify({ mode: targetMode, swap: swap2 }),
         signal: ac.signal
       });
       if (gen !== reqGenRef.current || ac.signal.aborted) return;
@@ -4185,6 +4185,7 @@ function useWordPractice({ open = true, bankRev = 0 } = {}) {
     },
     [busy, load]
   );
+  const swap = (0, import_react21.useCallback)(() => load(modeRef.current, { swap: true }), [load]);
   const submit = (0, import_react21.useCallback)(async () => {
     if (!item || item.done || busy || rateBusy || res) return;
     if (cells.some((c) => !c)) return;
@@ -4351,6 +4352,7 @@ function useWordPractice({ open = true, bankRev = 0 } = {}) {
     masteredCount,
     bankLabel,
     load,
+    swap,
     rate,
     cyclePhoneticMode,
     switchMode,
@@ -5400,6 +5402,7 @@ function WordView({ open = true, bankRev = 0 } = {}) {
     masteredCount,
     bankLabel,
     load,
+    swap,
     rate,
     switchMode,
     submit,
@@ -5489,7 +5492,7 @@ function WordView({ open = true, bankRev = 0 } = {}) {
       title: "直接查看答案并按错误记录，方便记下后重新拼写"
     },
     "查看答案"
-  ), /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: () => load(), disabled: busy }, "换一个"), /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握"), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-kbd", title: "回车提交" }, /* @__PURE__ */ import_react28.default.createElement("kbd", null, "↵")));
+  ), /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: swap, disabled: busy }, "换一个"), /* @__PURE__ */ import_react28.default.createElement("button", { className: "eg-btn", onClick: markMastered, disabled: busy, title: "太简单，直接标为已掌握" }, "已掌握"), /* @__PURE__ */ import_react28.default.createElement("span", { className: "eg-kbd", title: "回车提交" }, /* @__PURE__ */ import_react28.default.createElement("kbd", null, "↵")));
   return /* @__PURE__ */ import_react28.default.createElement("div", { className: "eg-word" }, topBar, /* @__PURE__ */ import_react28.default.createElement(
     "div",
     {

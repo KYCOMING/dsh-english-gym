@@ -89,6 +89,7 @@ export function createWordService({ dir, ctx = null, conf = null, getReasoningEf
       throw new HttpError(500, '词库数据缺失或为空，请检查词库文件或重新安装插件。')
     }
     const mode = options && (options.mode === 'review' || options.mode === 'new') ? options.mode : 'smart'
+    const swap = Boolean(options && options.swap === true)
     const now = Date.now()
     const wordMemory = getAllWordMemory(dir)
     const wordRecent = readWordRecent(dir)
@@ -99,6 +100,7 @@ export function createWordService({ dir, ctx = null, conf = null, getReasoningEf
       recent: wordRecent,
       reviewStreak: wordReviewStreak,
       now,
+      swap,
     })
 
     if (!pick.entry) {

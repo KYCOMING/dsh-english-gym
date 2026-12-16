@@ -20,6 +20,7 @@ import {
   summarizeBankMemory,
 } from '#features/word/wordSrs.js'
 import { createWordService } from '#features/word/wordService.js'
+import { upsertWordMemory } from '#features/word/wordRepo.js'
 import { createSettingsService } from '#features/settings/settingsService.js'
 import { countDueBankWords, pickBankCandidates } from '#features/word/wordSample.js'
 import { formatPos, formatMeaning } from '#client/core/text.js'
@@ -221,6 +222,139 @@ test('pickWordSrs prioritizes short-term consolidation, then lowest retrievabili
   assert.equal(pDone.entry, null)
   assert.equal(pDone.kind, 'done')
   assert.equal(pDone.reason, 'no_due')
+})
+
+// "换一个" (swap) leaves the skipped word due and most urgent, so the default 3-word avoid window made
+// the picker loop over the 4 most urgent due words forever. Swap must rotate through the whole pool.
+const SWAP_NOW = 1_700_000_000_000
+const swapDueEntries = Array.from({ length: 8 }, (_, i) => ({ word: 'w' + (i + 1), meaning: 'm' + (i + 1) }))
+const swapDueMemory = Object.fromEntries(
+  swapDueEntries.map((e, i) => [
+    e.word,
+    {
+      state: 'review',
+      stability: 2 + i,
+      difficulty: 5,
+      lastAt: SWAP_NOW - (10 + i) * DAY,
+      dueAt: SWAP_NOW - (1000 + i * 1000),
+      reps: 2,
+      lapses: 0,
+      mastered: false,
+    },
+  ]),
+)
+const runSwapSequence = (entries, mem, opts, count) => {
+  const recent = []
+  const seq = []
+  for (let i = 0; i < count; i += 1) {
+    const pick = pickWordSrs(entries, mem, { mode: 'review', recent, now: SWAP_NOW, ...opts })
+    seq.push(pick.entry.word)
+    recent.push(pick.entry.word)
+  }
+  return seq
+}
+
+test('pickWordSrs swap shows every due word once per pass instead of looping over the 4 most urgent', () => {
+  const seq = runSwapSequence(swapDueEntries, swapDueMemory, { swap: true }, 18)
+  assert.deepEqual(seq.slice(0, 8), ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8'])
+  assert.equal(new Set(seq.slice(0, 8)).size, 8)
+  assert.deepEqual(seq.slice(8, 16), ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8'])
+  for (let i = 1; i < seq.length; i += 1) assert.notEqual(seq[i], seq[i - 1])
+})
+
+test('pickWordSrs swap never returns the current word and keeps small pools rotating', () => {
+  const twoEntries = [
+    { word: 'alpha', meaning: 'a' },
+    { word: 'beta', meaning: 'b' },
+  ]
+  const twoMem = {
+    alpha: { state: 'review', stability: 2, difficulty: 5, lastAt: SWAP_NOW - 10 * DAY, dueAt: SWAP_NOW - 20_000, reps: 1, lapses: 1, mastered: false },
+    beta: { state: 'review', stability: 3, difficulty: 5, lastAt: SWAP_NOW - 10 * DAY, dueAt: SWAP_NOW - 10_000, reps: 1, lapses: 1, mastered: false },
+  }
+  assert.deepEqual(runSwapSequence(twoEntries, twoMem, { swap: true }, 6), ['alpha', 'beta', 'alpha', 'beta', 'alpha', 'beta'])
+
+  const threeEntries = [...twoEntries, { word: 'gamma', meaning: 'g' }]
+  const threeMem = {
+    ...twoMem,
+    gamma: { state: 'review', stability: 4, difficulty: 5, lastAt: SWAP_NOW - 10 * DAY, dueAt: SWAP_NOW - 5_000, reps: 1, lapses: 1, mastered: false },
+  }
+  assert.deepEqual(runSwapSequence(threeEntries, threeMem, { swap: true }, 6), ['alpha', 'beta', 'gamma', 'alpha', 'beta', 'gamma'])
+
+  // Only one candidate: nothing to swap to, still returns it.
+  const single = pickWordSrs([twoEntries[0]], { alpha: twoMem.alpha }, { mode: 'review', recent: ['alpha'], now: SWAP_NOW, swap: true })
+  assert.equal(single.entry.word, 'alpha')
+})
+
+test('pickWordSrs swap window ignores non-pool recent words and duplicate bank entries', () => {
+  const entries = [...swapDueEntries, { word: 'w1', meaning: 'duplicate' }]
+  const recent = ['mastered_word', 'upcoming_word']
+  const seq = []
+  for (let i = 0; i < 8; i += 1) {
+    const pick = pickWordSrs(entries, swapDueMemory, { mode: 'review', recent, now: SWAP_NOW, swap: true })
+    seq.push(pick.entry.word)
+    recent.push(pick.entry.word)
+  }
+  assert.equal(new Set(seq).size, 8)
+  assert.deepEqual(seq, ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8'])
+})
+
+test('pickWordSrs without swap keeps the short 3-word avoid window and urgency order', () => {
+  // Answered flow: only the last 3 shown words are avoided, so a word due again after a few
+  // answers (e.g. 5m short-term consolidation) comes back first.
+  const afterThree = pickWordSrs(swapDueEntries, swapDueMemory, { mode: 'review', recent: ['w1', 'w2', 'w3'], now: SWAP_NOW })
+  assert.equal(afterThree.entry.word, 'w4')
+  const afterFour = pickWordSrs(swapDueEntries, swapDueMemory, { mode: 'review', recent: ['w1', 'w2', 'w3', 'w4'], now: SWAP_NOW })
+  assert.equal(afterFour.entry.word, 'w1')
+
+  // A relearning word shown 4 picks ago returns immediately in the answered flow (short-term first),
+  // while an explicit swap defers it until the rest of the due pool has had a turn.
+  const relearningMemory = { ...swapDueMemory, w1: { ...swapDueMemory.w1, state: 'relearning', stability: 0.212 } }
+  const relearning = pickWordSrs(swapDueEntries, relearningMemory, {
+    mode: 'review',
+    recent: ['w1', 'w2', 'w3', 'w4'],
+    now: SWAP_NOW,
+  })
+  assert.equal(relearning.entry.word, 'w1')
+  const relearningSwap = pickWordSrs(swapDueEntries, relearningMemory, {
+    mode: 'review',
+    recent: ['w1', 'w2', 'w3', 'w4'],
+    now: SWAP_NOW,
+    swap: true,
+  })
+  assert.equal(relearningSwap.entry.word, 'w5')
+})
+
+test('createWordService nextWord with swap rotates due words without repeating', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-word-swap-'))
+  try {
+    const svc = createWordService({ dir })
+    const content = ['alpha\t阿尔法', 'beta\t贝塔', 'gamma\t伽马', 'delta\t德尔塔', 'epsilon\t艾普西隆'].join('\n') + '\n'
+    assert.equal(svc.importBank({ name: 'Swap Bank', content }).ok, true)
+    const now = Date.now()
+    for (const [i, word] of ['alpha', 'beta', 'gamma', 'delta', 'epsilon'].entries()) {
+      upsertWordMemory(dir, word, {
+        state: 'review',
+        stability: 2 + i,
+        difficulty: 5,
+        lastAt: now - (10 + i) * DAY,
+        dueAt: now - (1000 + i * 1000),
+        reps: 2,
+        lapses: 0,
+        mastered: false,
+        fsrs: 6,
+      })
+    }
+
+    const first = svc.nextWord({ mode: 'review' })
+    assert.equal(first.srsStats.due, 5)
+    const seen = [first.zh]
+    for (let i = 0; i < 4; i += 1) seen.push(svc.nextWord({ mode: 'review', swap: true }).zh)
+    assert.equal(new Set(seen).size, 5)
+    // A full pass later the most urgent due word comes back around.
+    assert.equal(svc.nextWord({ mode: 'review', swap: true }).zh, first.zh)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('createWordService end-to-end FSRS flow, rateWord adjustment without double-counting, and markMastered', () => {

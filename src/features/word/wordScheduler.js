@@ -63,11 +63,16 @@ export function summarizeBankMemory(entries, wordMemory, now = Date.now()) {
  *    interleaving 1 unseen word after 3 consecutive reviews
  *  - 'review': only due words; returns { entry: null, kind: 'done', reason: 'no_due' } when clear
  *  - 'new': unseen words first, falling back to due/upcoming/mastered when all seen
+ * Options:
+ *  - swap: true when the learner skipped the current word without answering ("换一个"). The skipped word
+ *    stays due and keeps its urgency, so the avoid window widens to the whole candidate pool: every
+ *    candidate is shown once per pass (most urgent first) before any repeat. Default (false) keeps the
+ *    short 3-word avoid window so answered words and 5m short-term consolidation stay urgent.
  */
 export function pickWordSrs(
   entries,
   wordMemory,
-  { mode = 'smart', recent = [], reviewStreak = 0, now = Date.now(), rng = Math.random } = {},
+  { mode = 'smart', recent = [], reviewStreak = 0, now = Date.now(), rng = Math.random, swap = false } = {},
 ) {
   const list = Array.isArray(entries) ? entries : []
   if (!list.length) return { entry: null, kind: 'done', reason: 'empty', nextReviewStreak: 0 }
@@ -75,7 +80,6 @@ export function pickWordSrs(
   const normMode = mode === 'review' || mode === 'new' ? mode : 'smart'
   const memMap = wordMemory && typeof wordMemory === 'object' ? wordMemory : {}
   const recentKeys = (Array.isArray(recent) ? recent : []).map(normalizeWordKey).filter(Boolean)
-  const avoid = new Set(recentKeys.slice(-3))
   const lastKey = recentKeys.length ? recentKeys[recentKeys.length - 1] : ''
 
   const dueList = []
@@ -108,6 +112,20 @@ export function pickWordSrs(
   const choose = (pool, randomPick) => {
     if (!pool.length) return null
     if (pool.length === 1) return pool[0]
+    let avoid
+    if (swap) {
+      // Swap: avoid every pool word shown in the last (distinct pool size - 1) picks, newest first.
+      // Only pool words count toward the window, so interleaved new/mastered words do not shrink it,
+      // and at least one candidate always survives. Words never shown (or shown a full pass ago) win.
+      const poolKeys = new Set(pool.map((e) => normalizeWordKey(e && e.word)).filter(Boolean))
+      const windowSize = Math.max(3, poolKeys.size - 1)
+      avoid = new Set()
+      for (let i = recentKeys.length - 1; i >= 0 && avoid.size < windowSize; i -= 1) {
+        if (poolKeys.has(recentKeys[i])) avoid.add(recentKeys[i])
+      }
+    } else {
+      avoid = new Set(recentKeys.slice(-3))
+    }
     const filtered = pool.filter((e) => !avoid.has(normalizeWordKey(e.word)))
     if (filtered.length) {
       return randomPick ? filtered[Math.floor(rng() * filtered.length)] : filtered[0]
