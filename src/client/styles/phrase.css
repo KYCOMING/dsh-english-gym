@@ -654,6 +654,9 @@
   color: var(--eg-ink-2);
   text-align: center;
 }
+.eg-chunk-reveal-btn {
+  margin-top: 8px;
+}
 
 .eg-chunk-opts {
   width: 100%;

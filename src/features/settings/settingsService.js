@@ -118,6 +118,7 @@ export function normalizeSettings(raw, fallbackLevel) {
     liveCoachMode: normalizeLiveCoachMode(source.liveCoachMode, DEFAULT_SETTINGS.liveCoachMode),
     weeklyReport: source.weeklyReport === true,
     wordFirstLetterHint: source.wordFirstLetterHint === true,
+    phraseChunkHideZh: source.phraseChunkHideZh !== false,
   }
 }
 
@@ -179,6 +180,7 @@ export function createSettingsService({ dir, conf }) {
     }
     if (typeof body.weeklyReport === 'boolean') next.weeklyReport = body.weeklyReport
     if (typeof body.wordFirstLetterHint === 'boolean') next.wordFirstLetterHint = body.wordFirstLetterHint
+    if (typeof body.phraseChunkHideZh === 'boolean') next.phraseChunkHideZh = body.phraseChunkHideZh
     if (Array.isArray(body.customTopics)) next.customTopics = normalizeCustomTopics(body.customTopics)
     if (typeof body.topicId === 'string' && body.topicId) {
       const known = listDirections(next).some((item) => item.id === body.topicId)

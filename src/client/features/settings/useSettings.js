@@ -125,6 +125,7 @@ export function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfi
         'liveCoach',
         'liveCoachMode',
         'wordFirstLetterHint',
+        'phraseChunkHideZh',
       ]) {
         if (optimisticPatch && optimisticPatch[key] !== undefined) scalarPatch[key] = optimisticPatch[key]
       }

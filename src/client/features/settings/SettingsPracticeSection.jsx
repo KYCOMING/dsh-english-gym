@@ -66,6 +66,13 @@ export function SettingsPracticeSection({
           onToggle={() => onSave({ wordFirstLetterHint: !settings.wordFirstLetterHint }, false)}
         />
 
+        <SwitchRow
+          title="极速语块隐藏中文翻译"
+          desc="默认开启。开启后，短语训练「极速语块」出题时先隐藏中文翻译，点击按钮或作答后再显示；关闭后出题即直接显示中文。"
+          checked={settings.phraseChunkHideZh !== false}
+          onToggle={() => onSave({ phraseChunkHideZh: settings.phraseChunkHideZh === false }, false)}
+        />
+
         <div className="eg-setting-row">
           <div className="eg-setting-info">
             <div className="eg-setting-title">发音标注</div>

@@ -68,6 +68,7 @@ export const DEFAULT_SETTINGS = {
   liveCoachMode: 'both',
   weeklyReport: false,
   wordFirstLetterHint: false,
+  phraseChunkHideZh: true,
 }
 
 export const CLEANUP_RANGES = [

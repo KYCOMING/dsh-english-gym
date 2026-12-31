@@ -18,6 +18,8 @@ import {
   nextChunkDrill,
   normalizeChunkAnswer,
 } from '#features/phrase/phraseChunks.js'
+import { DEFAULT_SETTINGS } from '#shared/constants.js'
+import { createSettingsService } from '#features/settings/settingsService.js'
 import { createEnglishGym } from '#host/plugin.js'
 
 function createMockReq(method, url, body) {
@@ -301,3 +303,58 @@ test('getDb heals pre-existing chunk_memory missing last_scene_index even when s
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('phraseChunkHideZh setting defaults to true, persists across updates, and syncs via /state and /settings', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-chunk-hide-zh-'))
+  try {
+    assert.equal(DEFAULT_SETTINGS.phraseChunkHideZh, true)
+
+    const settingsSvc = createSettingsService({ dir, conf: { level: 'B1' } })
+    assert.equal(settingsSvc.get().settings.phraseChunkHideZh, true)
+
+    // Existing persisted settings lacking the new key must default to true.
+    const db = getDb(dir)
+    const now = new Date().toISOString()
+    db.prepare(
+      'INSERT INTO kv_meta (meta_key, value_json, created_at, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(meta_key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at',
+    ).run('settings', JSON.stringify({ confetti: true }), now, now)
+    assert.equal(settingsSvc.get().settings.phraseChunkHideZh, true)
+
+    const updatedOff = settingsSvc.update({ phraseChunkHideZh: false })
+    assert.equal(updatedOff.settings.phraseChunkHideZh, false)
+    assert.equal(settingsSvc.get().settings.phraseChunkHideZh, false)
+
+    const updatedOn = settingsSvc.update({ phraseChunkHideZh: true })
+    assert.equal(updatedOn.settings.phraseChunkHideZh, true)
+    assert.equal(settingsSvc.get().settings.phraseChunkHideZh, true)
+
+    const ctx = { get: () => null, on: () => () => {} }
+    const gym = createEnglishGym(ctx, { dataDir: dir, provider: 'mock', model: 'mock', level: 'B1' })
+    const peer = { id: 'owner' }
+
+    const getState = async () => {
+      const res = createMockRes()
+      await gym.route.handler(createMockReq('GET', '/api/english-gym/state'), res, peer)
+      assert.equal(res.statusCode, 200)
+      return JSON.parse(res.chunks.join(''))
+    }
+    const postSettings = async (body) => {
+      const res = createMockRes()
+      await gym.route.handler(createMockReq('POST', '/api/english-gym/settings', body), res, peer)
+      assert.equal(res.statusCode, 200)
+      return JSON.parse(res.chunks.join(''))
+    }
+
+    assert.equal((await getState()).phrase.chunkHideZh, true)
+    assert.equal((await postSettings({ phraseChunkHideZh: false })).settings.phraseChunkHideZh, false)
+    assert.equal((await getState()).phrase.chunkHideZh, false)
+    assert.equal((await postSettings({ phraseChunkHideZh: true })).settings.phraseChunkHideZh, true)
+    assert.equal((await getState()).phrase.chunkHideZh, true)
+
+    gym.close()
+  } finally {
+    closeDb(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+

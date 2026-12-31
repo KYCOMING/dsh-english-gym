@@ -709,6 +709,9 @@ var phrase_default = `/* ===== drill ===== */
   color: var(--eg-ink-2);
   text-align: center;
 }
+.eg-chunk-reveal-btn {
+  margin-top: 8px;
+}
 
 .eg-chunk-opts {
   width: 100%;
@@ -1371,7 +1374,8 @@ var DEFAULT_SETTINGS = {
   liveCoach: false,
   liveCoachMode: "both",
   weeklyReport: false,
-  wordFirstLetterHint: false
+  wordFirstLetterHint: false,
+  phraseChunkHideZh: true
 };
 var CLEANUP_RANGES = [
   { id: "7d", label: "7 天前", days: 7 },
@@ -1597,6 +1601,12 @@ var store = {
       this.settings = {
         ...this.settings,
         wordFirstLetterHint: s.word.firstLetterHint
+      };
+    }
+    if (s && s.phrase && typeof s.phrase.chunkHideZh === "boolean") {
+      this.settings = {
+        ...this.settings,
+        phraseChunkHideZh: s.phrase.chunkHideZh
       };
     }
     if (s && s.coach && typeof s.coach === "object") {
@@ -3336,7 +3346,14 @@ function PhraseChunkView({ chunkDrill, open, active }) {
     toggleMaster,
     reload
   } = chunkDrill;
+  const hideZh = useSharedSelector((s) => !(s.settings && s.settings.phraseChunkHideZh === false));
   const answered = Boolean(result);
+  const cardKey = card && !card.done ? card.id || card.chunkKey || "chunk-stage" : "";
+  const [revealedCardKey, setRevealedCardKey] = (0, import_react15.useState)("");
+  const translationRevealed = !hideZh || answered || Boolean(selected) || Boolean(cardKey) && revealedCardKey === cardKey;
+  const revealTranslation = (0, import_react15.useCallback)(() => {
+    if (cardKey) setRevealedCardKey(cardKey);
+  }, [cardKey]);
   (0, import_react15.useEffect)(() => {
     if (!open || !active || !card || card.done) return void 0;
     const onKeyDown = (e) => {
@@ -3393,7 +3410,16 @@ function PhraseChunkView({ chunkDrill, open, active }) {
       className: "eg-chunk-blank" + (result ? result.ok ? " is-ok" : " is-bad" : " is-empty")
     },
     blankText
-  ), /* @__PURE__ */ import_react15.default.createElement("span", null, afterText)), /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-zh-line" }, zhText), options.length ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-opts", "data-nodrag": "true" }, options.map((opt, idx) => {
+  ), /* @__PURE__ */ import_react15.default.createElement("span", null, afterText)), zhText ? translationRevealed ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-zh-line" }, zhText) : /* @__PURE__ */ import_react15.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "eg-hintbtn eg-chunk-reveal-btn",
+      onClick: revealTranslation
+    },
+    /* @__PURE__ */ import_react15.default.createElement("span", { className: "caret", "aria-hidden": "true" }, "▸"),
+    "显示中文翻译"
+  ) : null, options.length ? /* @__PURE__ */ import_react15.default.createElement("div", { className: "eg-chunk-opts", "data-nodrag": "true" }, options.map((opt, idx) => {
     const key = normOpt(opt);
     const isCorrect = answered && key === correctKey;
     const isWrong = answered && selectedKey && key === selectedKey && !isCorrect;
@@ -3441,7 +3467,7 @@ var import_react18 = __toESM(require("react"), 1);
 
 // src/client/core/clipboard.js
 var import_react16 = __toESM(require("react"), 1);
-var { useState: useState11, useRef: useRef9, useCallback: useCallback6, useEffect: useEffect13 } = import_react16.default;
+var { useState: useState12, useRef: useRef9, useCallback: useCallback7, useEffect: useEffect13 } = import_react16.default;
 async function copyToClipboard(text) {
   const s = String(text ?? "");
   if (!s) return false;
@@ -3469,12 +3495,12 @@ async function copyToClipboard(text) {
   }
 }
 function useCopyFeedback(durationMs = 1500) {
-  const [copiedKey, setCopiedKey] = useState11(null);
+  const [copiedKey, setCopiedKey] = useState12(null);
   const timerRef = useRef9(null);
   useEffect13(() => () => {
     if (timerRef.current) clearTimeout(timerRef.current);
   }, []);
-  const copy = useCallback6(async (text, key = true) => {
+  const copy = useCallback7(async (text, key = true) => {
     const ok = await copyToClipboard(text);
     if (!ok) return false;
     setCopiedKey(key);
@@ -3485,7 +3511,7 @@ function useCopyFeedback(durationMs = 1500) {
     }, durationMs);
     return true;
   }, [durationMs]);
-  const reset = useCallback6(() => {
+  const reset = useCallback7(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -7868,7 +7894,8 @@ function useSettings({ onTopicChange, onPhraseConfigChange, onReportConfigChange
         "phoneticMode",
         "liveCoach",
         "liveCoachMode",
-        "wordFirstLetterHint"
+        "wordFirstLetterHint",
+        "phraseChunkHideZh"
       ]) {
         if (optimisticPatch && optimisticPatch[key] !== void 0) scalarPatch[key] = optimisticPatch[key];
       }
@@ -8214,6 +8241,14 @@ function SettingsPracticeSection({
       desc: "默认关闭。开启后，单词训练的第一个字母格会以浅色提示该词的首字母（仍需完整拼写）。",
       checked: Boolean(settings.wordFirstLetterHint),
       onToggle: () => onSave({ wordFirstLetterHint: !settings.wordFirstLetterHint }, false)
+    }
+  ), /* @__PURE__ */ import_react49.default.createElement(
+    SwitchRow,
+    {
+      title: "极速语块隐藏中文翻译",
+      desc: "默认开启。开启后，短语训练「极速语块」出题时先隐藏中文翻译，点击按钮或作答后再显示；关闭后出题即直接显示中文。",
+      checked: settings.phraseChunkHideZh !== false,
+      onToggle: () => onSave({ phraseChunkHideZh: settings.phraseChunkHideZh === false }, false)
     }
   ), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-row" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-info" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-title" }, "发音标注"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "eg-setting-desc" }, "控制单词拼写反馈中的读音展示方式（静音工作场景推荐开启通俗拼读）。")), /* @__PURE__ */ import_react49.default.createElement(
     SegmentedChoice,

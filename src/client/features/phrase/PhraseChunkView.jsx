@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { useSharedSelector } from '#client/core/store.js'
 import { isEditableElement } from '#client/core/text.js'
 import { bounceButton } from '#client/components/motion.js'
 
@@ -30,24 +31,18 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
     reload,
   } = chunkDrill
 
+  const hideZh = useSharedSelector((s) => !(s.settings && s.settings.phraseChunkHideZh === false))
   const answered = Boolean(result)
   const cardKey = card && !card.done ? card.id || card.chunkKey || 'chunk-stage' : ''
-  // The Chinese translation is hidden by default and revealed per card: by its button,
-  // or as soon as any option is chosen. A new card starts hidden again.
+  // When phraseChunkHideZh is enabled, hide the Chinese translation per card until
+  // the user reveals it manually, picks an option, or gets the answer result.
   const [revealedCardKey, setRevealedCardKey] = useState('')
-  const translationRevealed = answered || (Boolean(cardKey) && revealedCardKey === cardKey)
+  const translationRevealed =
+    !hideZh || answered || Boolean(selected) || (Boolean(cardKey) && revealedCardKey === cardKey)
 
   const revealTranslation = useCallback(() => {
     if (cardKey) setRevealedCardKey(cardKey)
   }, [cardKey])
-
-  const handleChoose = useCallback(
-    (option) => {
-      if (cardKey) setRevealedCardKey(cardKey)
-      chooseOption(option)
-    },
-    [cardKey, chooseOption],
-  )
 
   // Keyboard shortcuts: 1-4 to pick options when unanswered; Enter/Space to advance when answered.
   useEffect(() => {
@@ -61,7 +56,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
           const idx = ['1', '2', '3', '4'].indexOf(e.key)
           if (idx >= 0 && Array.isArray(card.options) && card.options[idx]) {
             e.preventDefault()
-            handleChoose(card.options[idx])
+            chooseOption(card.options[idx])
           }
         }
         return
@@ -73,7 +68,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, active, card, answered, busy, handleChoose, next])
+  }, [open, active, card, answered, busy, chooseOption, next])
 
   const controls = (
     <div className="eg-chunk-controls" data-nodrag="true">
@@ -176,20 +171,22 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
           <span>{afterText}</span>
         </div>
 
-        {translationRevealed ? (
-          <div className="eg-chunk-zh-line">{zhText}</div>
-        ) : (
-          <button
-            type="button"
-            className="eg-hintbtn eg-chunk-reveal-btn"
-            onClick={revealTranslation}
-          >
-            <span className="caret" aria-hidden="true">
-              ▸
-            </span>
-            显示中文翻译
-          </button>
-        )}
+        {zhText ? (
+          translationRevealed ? (
+            <div className="eg-chunk-zh-line">{zhText}</div>
+          ) : (
+            <button
+              type="button"
+              className="eg-hintbtn eg-chunk-reveal-btn"
+              onClick={revealTranslation}
+            >
+              <span className="caret" aria-hidden="true">
+                ▸
+              </span>
+              显示中文翻译
+            </button>
+          )
+        ) : null}
 
         {options.length ? (
           <div className="eg-chunk-opts" data-nodrag="true">
@@ -209,7 +206,7 @@ export function PhraseChunkView({ chunkDrill, open, active }) {
                     (isDim ? ' is-dim' : '')
                   }
                   disabled={busy || answered}
-                  onClick={() => handleChoose(opt)}
+                  onClick={() => chooseOption(opt)}
                 >
                   <kbd aria-hidden="true">{idx + 1}</kbd>
                   <span className="txt">{opt}</span>

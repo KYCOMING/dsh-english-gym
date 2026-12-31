@@ -43,6 +43,9 @@ function formatSummary({
       accuracy: wordAnswered ? Math.round((wordCorrect / wordAnswered) * 100) : 0,
       firstLetterHint: normSettings.wordFirstLetterHint,
     },
+    phrase: {
+      chunkHideZh: normSettings.phraseChunkHideZh,
+    },
     wordBankSize: bankCount,
     wordBank: { id: (bank && bank.id) || 'builtin', name: (bank && bank.name) || '单词', count: bankCount },
     coach: {

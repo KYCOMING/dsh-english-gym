@@ -98,6 +98,12 @@ export const store = {
         wordFirstLetterHint: s.word.firstLetterHint,
       }
     }
+    if (s && s.phrase && typeof s.phrase.chunkHideZh === 'boolean') {
+      this.settings = {
+        ...this.settings,
+        phraseChunkHideZh: s.phrase.chunkHideZh,
+      }
+    }
     if (s && s.coach && typeof s.coach === 'object') {
       this.settings = {
         ...this.settings,
